@@ -17,7 +17,7 @@
     <div class="loading-overlay" id="loading-overlay">
       <div class="loading-card-spinner">
         <div class="logo-wrapper">
-          <img src="https://assets.tmastudy.io.vn/assets/tma-tsa.png" class="lobby-logo" alt="TMA TSA Logo">
+          <img src="https://assets.tmastudy.io.vn/assets/tsa.png" class="lobby-logo" alt="TMA TSA Logo">
         </div>
         <div class="loading-title" id="loading-title-text">Xác nhận thông tin dự thi</div>
         
@@ -41,7 +41,7 @@
     <main class="confirm-shell">
       <section class="confirm-card" aria-labelledby="confirm-title">
         <div class="confirm-logo-slot" aria-label="Logo hệ thống">
-          <img src="https://assets.tmastudy.io.vn/assets/tma-tsa.png" alt="TMA TSA Logo">
+          <img src="https://assets.tmastudy.io.vn/assets/tsa.png" alt="TMA TSA Logo">
         </div>
         <h1 id="confirm-title">Xác nhận thông tin dự thi</h1>
 
@@ -297,43 +297,75 @@
           const numStr = String(num).padStart(2, "0");
           targetCode = `TSA_PRACTICE_FULL_${numStr}`;
         }
-        
+
+        // 1. Kiểm tra bộ nhớ cục bộ trước (0ms)
+        let rawExam = null;
         try {
-          const storageUrl = `${window.TMA_STORAGE_CONFIG.examsBaseUrl}${encodeURIComponent(targetCode)}.json`;
-          const response = await fetch(storageUrl, { cache: "default" });
-          if (response.ok) {
-            const rawExam = await response.json();
-            let qCount = 0;
-            let duration = rawExam.duration_minutes || 45;
-            
-            if (Array.isArray(rawExam.sections)) {
-              const section = rawExam.sections.find(s => s.section_id === subjectKey);
-              if (section) {
-                if (subjectKey === "math") {
-                  qCount = Array.isArray(section.questions) ? section.questions.length : 0;
-                } else {
-                  if (Array.isArray(section.groups)) {
-                    section.groups.forEach(g => {
-                      if (Array.isArray(g.questions)) {
-                        qCount += g.questions.length;
-                      }
-                    });
-                  }
-                }
+          const codes = [examCode, targetCode, tsaMatch ? `TSA${parseInt(tsaMatch[1], 10)}` : null].filter(Boolean);
+          for (const c of codes) {
+            const str = localStorage.getItem(`tma_exam_preload_${c}`) ||
+                        localStorage.getItem(`tma_tsa_exam_cache_${c}`) ||
+                        localStorage.getItem(`tma_tsa_teacher_draft_${c}`) ||
+                        localStorage.getItem(`tma_tsa_exam_${c}`);
+            if (str) {
+              const parsed = JSON.parse(str);
+              if (parsed && (parsed.sections || parsed.questions)) {
+                rawExam = parsed;
+                break;
               }
-            } else {
-              if (Array.isArray(rawExam.questions)) {
-                qCount = rawExam.questions.length;
-              }
-            }
-            
-            if (qCount > 0) {
-              elements.examDuration.textContent = `${duration} phút`;
-              elements.totalQuestions.textContent = `${qCount} câu`;
             }
           }
-        } catch (e) {
-          console.warn("Could not fetch real exam details for confirm screen:", e);
+        } catch (e) {}
+        
+        // 2. Nếu chưa có, tải từ máy chủ R2 và lưu ngay vào cache
+        if (!rawExam) {
+          try {
+            const baseUrl = (window.TMA_STORAGE_CONFIG && window.TMA_STORAGE_CONFIG.examsBaseUrl) || 'https://assets.tmastudy.io.vn/data/exams/';
+            const storageUrl = `${baseUrl}${encodeURIComponent(targetCode)}.json`;
+            const response = await fetch(storageUrl, { cache: "default" });
+            if (response.ok) {
+              rawExam = await response.json();
+              if (rawExam && (rawExam.sections || rawExam.questions)) {
+                try {
+                  localStorage.setItem(`tma_tsa_exam_cache_${examCode}`, JSON.stringify(rawExam));
+                  localStorage.setItem(`tma_tsa_exam_cache_${targetCode}`, JSON.stringify(rawExam));
+                } catch (e) {}
+              }
+            }
+          } catch (e) {
+            console.warn("Could not fetch real exam details for confirm screen:", e);
+          }
+        }
+
+        if (rawExam) {
+          let qCount = 0;
+          let duration = rawExam.duration_minutes || (subjectKey === "reading" ? 30 : 60);
+          
+          if (Array.isArray(rawExam.sections)) {
+            const section = rawExam.sections.find(s => s.section_id === subjectKey);
+            if (section) {
+              if (subjectKey === "math") {
+                qCount = Array.isArray(section.questions) ? section.questions.length : 0;
+              } else {
+                if (Array.isArray(section.groups)) {
+                  section.groups.forEach(g => {
+                    if (Array.isArray(g.questions)) {
+                      qCount += g.questions.length;
+                    }
+                  });
+                }
+              }
+            }
+          } else {
+            if (Array.isArray(rawExam.questions)) {
+              qCount = rawExam.questions.length;
+            }
+          }
+          
+          if (qCount > 0) {
+            elements.examDuration.textContent = `${duration} phút`;
+            elements.totalQuestions.textContent = `${qCount} câu`;
+          }
         }
       }
 

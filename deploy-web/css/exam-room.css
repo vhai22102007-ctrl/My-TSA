@@ -319,6 +319,15 @@ button {
   white-space: pre-wrap;
 }
 
+/* Fast image display & anti-flicker rendering */
+.tsa-auto-img,
+.tma-inline-img,
+.question-image-wrap img {
+  content-visibility: auto;
+  image-rendering: -webkit-optimize-contrast;
+  border-radius: 4px;
+}
+
 .question-action-column {
   display: flex;
   align-items: center;

@@ -8,17 +8,26 @@ echo  [1] Dong bo De thi tu Local len Web (Upload Exams)
 echo  [2] Dong bo Anh minh hoa tu Local len Web (Upload Assets)
 echo  [3] TAI TOAN BO DE THI & ANH VE MAY (Backup / Download)
 echo  [4] CAP NHAT GIAO DIEN CODE WEB (Deploy to Pages)
-echo  [5] Thoat
+echo  [5] Dang nhap lai Cloudflare (Wrangler Login)
+echo  [6] Thoat
 echo ======================================================
-set /p choice=Nhap lua chon cua ban (1-5): 
+set /p choice=Nhap lua chon cua ban (1-6): 
 
 if "%choice%"=="1" goto sync_exams
 if "%choice%"=="2" goto sync_assets
 if "%choice%"=="3" goto backup
 if "%choice%"=="4" goto deploy
-if "%choice%"=="5" exit
+if "%choice%"=="5" goto login
+if "%choice%"=="6" exit
 
 echo Lua chon khong hop le!
+pause
+goto menu
+
+:login
+cls
+echo Dang khoi dong trinh dang nhap Cloudflare...
+cmd /c npx.cmd wrangler login
 pause
 goto menu
 

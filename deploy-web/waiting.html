@@ -709,7 +709,7 @@
   <div class="loading-overlay" id="loading-overlay">
     <div class="loading-card-spinner">
       <div class="logo-wrapper">
-        <img src="https://assets.tmastudy.io.vn/assets/tma-tsa.png" class="lobby-logo" alt="TMA TSA Logo">
+        <img src="https://assets.tmastudy.io.vn/assets/tsa.png" class="lobby-logo" alt="TMA TSA Logo">
       </div>
       <div class="loading-title">Phòng chờ thi</div>
       
@@ -734,7 +734,7 @@
 
     <section class="lobby-card" id="lobby-card" aria-labelledby="lobby-title">
       <div class="lobby-logo-wrapper">
-        <img src="https://assets.tmastudy.io.vn/assets/tma-tsa.png" class="lobby-logo" alt="TMA TSA Logo">
+        <img src="https://assets.tmastudy.io.vn/assets/tsa.png" class="lobby-logo" alt="TMA TSA Logo">
       </div>
 
       <h1 class="lobby-title" id="lobby-title">
@@ -1135,6 +1135,44 @@
         showSubmitSuccessToast();
       }
     }, overlayDelay);
+
+    // Tự động tải trước (preload) dữ liệu đề thi vào cache ngay khi học sinh ở phòng chờ
+    (function preloadExamInBackground() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const examCode = params.get("exam") || params.get("examCode") || params.get("code");
+        if (!examCode) return;
+
+        let targetCode = examCode;
+        const tsaMatch = examCode.match(/^TSA(\d+)$/i);
+        if (tsaMatch) {
+          const num = parseInt(tsaMatch[1], 10);
+          targetCode = `TSA_PRACTICE_FULL_${String(num).padStart(2, "0")}`;
+        }
+
+        const isAlreadyCached = localStorage.getItem(`tma_tsa_exam_cache_${examCode}`) ||
+                                localStorage.getItem(`tma_tsa_exam_cache_${targetCode}`) ||
+                                localStorage.getItem(`tma_tsa_teacher_draft_${examCode}`) ||
+                                localStorage.getItem(`tma_tsa_exam_${examCode}`);
+        if (isAlreadyCached) return;
+
+        const baseUrl = "https://assets.tmastudy.io.vn/data/exams/";
+        fetch(`${baseUrl}${encodeURIComponent(targetCode)}.json`, { cache: "default" })
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data && (data.sections || data.questions)) {
+              try {
+                localStorage.setItem(`tma_tsa_exam_cache_${examCode}`, JSON.stringify(data));
+                localStorage.setItem(`tma_tsa_exam_cache_${targetCode}`, JSON.stringify(data));
+                console.log("⚡ [Waiting Room] Đã tải trước đề thi vào RAM/LocalStorage:", examCode);
+              } catch (e) {}
+            }
+          })
+          .catch(() => {});
+      } catch (err) {
+        console.warn("Background preload error:", err);
+      }
+    })();
   </script>
 </body>
 </html>

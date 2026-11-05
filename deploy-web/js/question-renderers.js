@@ -50,7 +50,15 @@
         src = "assets/" + folder + "/" + filename;
       }
 
-      return '<img class="tsa-auto-img" style="width: ' + width + '; max-width: 100%; height: auto; display: block; margin: 15px auto;" src="' + src + '">';
+      if (window.location.protocol !== "file:" && !src.startsWith("http://") && !src.startsWith("https://") && !src.startsWith("data:")) {
+        if (src.startsWith("assets/")) {
+          src = "https://assets.tmastudy.io.vn/" + src;
+        } else {
+          src = "https://assets.tmastudy.io.vn/assets/" + src;
+        }
+      }
+
+      return '<img class="tsa-auto-img" loading="eager" fetchpriority="high" decoding="async" style="width: ' + width + '; max-width: 100%; height: auto; display: block; margin: 15px auto;" src="' + src + '">';
     });
 
     // Strip Markdown bold **text** or ++text++ -> <strong>text</strong>
@@ -387,10 +395,20 @@
     holder.className = "question-image-wrap";
     holder.style.textAlign = "center"; // Center align by default
 
+    var finalUrl = url || "";
+    if (finalUrl && window.location.protocol !== "file:" && !finalUrl.startsWith("http://") && !finalUrl.startsWith("https://") && !finalUrl.startsWith("data:")) {
+      if (finalUrl.startsWith("assets/")) {
+        finalUrl = "https://assets.tmastudy.io.vn/" + finalUrl;
+      } else {
+        finalUrl = "https://assets.tmastudy.io.vn/assets/" + finalUrl;
+      }
+    }
+
     var img = document.createElement("img");
-    img.src = url;
+    img.src = finalUrl;
     img.alt = altText || "Ảnh câu hỏi";
-    img.loading = "lazy";
+    img.loading = "eager";
+    img.fetchPriority = "high";
     img.decoding = "async";
     img.draggable = false;
 
@@ -1687,6 +1705,117 @@
     return box;
   }
 
+  // Preload and pre-decode all exam images into RAM (Memory Cache) for instant 0ms rendering
+  function preloadAllExamImages(examData) {
+    if (!examData) return;
+    global.__tmaExamImageCache = global.__tmaExamImageCache || new Map();
+
+    var isLocal = (window.location.protocol === "file:");
+    var folder = (examData.exam_code || (new URLSearchParams(window.location.search).get("exam")) || "TSA_PRACTICE_FULL_01").trim().toUpperCase().replace(/_TEACHER_DRAFT/g, "");
+    var urls = new Set();
+
+    function normalizeUrl(src) {
+      if (!src || typeof src !== "string") return null;
+      src = src.trim();
+      if (!src || src.startsWith("data:")) return null;
+
+      if (src.startsWith("http://") || src.startsWith("https://")) {
+        if (isLocal && src.startsWith("https://assets.tmastudy.io.vn/assets/")) {
+          return src.replace("https://assets.tmastudy.io.vn/", "");
+        }
+        return src;
+      }
+
+      if (isLocal) {
+        return src.startsWith("assets/") ? src : ("assets/" + src);
+      }
+
+      if (src.startsWith("assets/")) {
+        return "https://assets.tmastudy.io.vn/" + src;
+      }
+      return "https://assets.tmastudy.io.vn/assets/" + src;
+    }
+
+    function scanText(str) {
+      if (!str || typeof str !== "string") return;
+
+      var imgRegex = /<img\s+[^>]*?src=["']([^"'\s]+)["']/gi;
+      var m;
+      while ((m = imgRegex.exec(str)) !== null) {
+        var u = normalizeUrl(m[1]);
+        if (u) urls.add(u);
+      }
+
+      var shortImgRegex = /\[IMG:\s*([^\]\|]+)/gi;
+      while ((m = shortImgRegex.exec(str)) !== null) {
+        var fn = m[1].trim();
+        if (!fn.includes(".") && !fn.startsWith("data:")) {
+          fn += ".png";
+        }
+        var fullSrc = (fn.startsWith("http") || fn.startsWith("assets/")) 
+          ? fn 
+          : ("assets/" + folder + "/" + fn);
+        var u2 = normalizeUrl(fullSrc);
+        if (u2) urls.add(u2);
+      }
+    }
+
+    function scanObject(obj) {
+      if (!obj) return;
+      if (typeof obj === "string") {
+        scanText(obj);
+        return;
+      }
+      if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) {
+          scanObject(obj[i]);
+        }
+        return;
+      }
+      if (typeof obj === "object") {
+        if (obj.image_url) {
+          var u = normalizeUrl(obj.image_url);
+          if (u) urls.add(u);
+        }
+        if (obj.passage_image_url) {
+          var uPassage = normalizeUrl(obj.passage_image_url);
+          if (uPassage) urls.add(uPassage);
+        }
+        for (var key in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            if (key === "question" || key === "prompt" || key === "passage" || key === "content" || key === "explanation" || key === "solution" || key === "text" || key === "body" || key === "options" || key === "statements" || key === "questions" || key === "sections" || key === "groups" || key === "stimulus") {
+              scanObject(obj[key]);
+            }
+          }
+        }
+      }
+    }
+
+    try {
+      scanObject(examData);
+    } catch (err) {
+      console.warn("Lỗi khi quét ảnh đề thi để preload:", err);
+    }
+
+    urls.forEach(function (url) {
+      if (global.__tmaExamImageCache.has(url)) return;
+      try {
+        var img = new Image();
+        img.decoding = "async";
+        img.src = url;
+        if (typeof img.decode === "function") {
+          img.decode().catch(function () {});
+        }
+        global.__tmaExamImageCache.set(url, img);
+      } catch (e) {}
+    });
+
+    if (urls.size > 0) {
+      console.log("[TMA Preload] Đã nạp trước " + urls.size + " ảnh vào RAM để hiển thị tức thì.");
+    }
+  }
+
+  global.preloadAllExamImages = preloadAllExamImages;
   global.QUESTION_RENDERERS = QUESTION_RENDERERS;
   global.renderQuestion = renderQuestion;
   global.renderQuestionTo = renderQuestionTo;

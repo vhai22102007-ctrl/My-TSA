@@ -237,7 +237,7 @@
           frame.removeEventListener("load", onFrameReady);
           const elapsed = Date.now() - overlayShowStart;
           const isSolution = redirectUrl.includes("mode=solution") || redirectUrl.includes("view_solution");
-          const minDelay = isSolution ? 200 : 2000;
+          const minDelay = isSolution ? 150 : 250;
           const remaining = Math.max(0, minDelay - elapsed);
           setTimeout(() => {
             shell.style.transition = "opacity 0.25s ease";
@@ -384,13 +384,39 @@
         sessionStorage.setItem('tsaShouldFullscreen', '1');
         sessionStorage.removeItem('tsaFullscreenStarted');
 
+        // Tải trước đề thi ngay lập tức vào cache của trình duyệt khi học sinh vừa ấn "Bắt đầu"
+        try {
+          const match = redirectUrl.match(/[?&]exam=([^&]+)/);
+          if (match && match[1]) {
+            const code = decodeURIComponent(match[1]);
+            let target = code;
+            const tsaMatch = code.match(/^TSA(\d+)$/i);
+            if (tsaMatch) {
+              target = `TSA_PRACTICE_FULL_${String(parseInt(tsaMatch[1], 10)).padStart(2, "0")}`;
+            }
+            if (!localStorage.getItem(`tma_tsa_exam_cache_${code}`) && !localStorage.getItem(`tma_tsa_teacher_draft_${code}`)) {
+              fetch(`https://assets.tmastudy.io.vn/data/exams/${encodeURIComponent(target)}.json`, { cache: "default" })
+                .then(r => r.ok ? r.json() : null)
+                .then(d => {
+                  if (d && (d.sections || d.questions)) {
+                    try {
+                      localStorage.setItem(`tma_tsa_exam_cache_${code}`, JSON.stringify(d));
+                      localStorage.setItem(`tma_tsa_exam_cache_${target}`, JSON.stringify(d));
+                    } catch (e) {}
+                  }
+                })
+                .catch(() => {});
+            }
+          }
+        } catch (e) {}
+
         requestRootFullscreen()
             .then(() => {
               sessionStorage.setItem('tsaFullscreenStarted', '1');
               examShellWasFullscreen = true;
               setTimeout(() => {
                 launchExamShell(redirectUrl);
-              }, 250);
+              }, 200);
             })
             .catch((err) => {
               console.warn("Fullscreen request rejected:", err);
@@ -853,32 +879,30 @@
         }
 
         // Detailed profile fields
-        const fullNameEl = document.getElementById("account-full-name");
-        if (fullNameEl) fullNameEl.textContent = studentInfo.name || "Chưa cập nhật";
-        
-        const usernameEl = document.getElementById("account-username");
-        if (usernameEl) usernameEl.textContent = studentInfo.username || "Chưa cập nhật";
+        const profileFields = [
+          { id: "account-full-name", val: studentInfo.name },
+          { id: "account-username", val: studentInfo.username },
+          { id: "account-dob", val: studentInfo.dob ? formatDate(studentInfo.dob) : "" },
+          { id: "account-gender", val: studentInfo.gender },
+          { id: "account-phone", val: studentInfo.phone },
+          { id: "account-email", val: studentInfo.email },
+          { id: "account-school", val: studentInfo.school },
+          { id: "account-facebook", val: studentInfo.facebook },
+          { id: "account-province", val: studentInfo.province }
+        ];
 
-        const dobEl = document.getElementById("account-dob");
-        if (dobEl) dobEl.textContent = studentInfo.dob ? formatDate(studentInfo.dob) : "Chưa cập nhật";
-
-        const genderEl = document.getElementById("account-gender");
-        if (genderEl) genderEl.textContent = studentInfo.gender || "Chưa cập nhật";
-
-        const phoneEl = document.getElementById("account-phone");
-        if (phoneEl) phoneEl.textContent = studentInfo.phone || "Chưa cập nhật";
-
-        const emailEl = document.getElementById("account-email");
-        if (emailEl) emailEl.textContent = studentInfo.email || "Chưa cập nhật";
-
-        const schoolEl = document.getElementById("account-school");
-        if (schoolEl) schoolEl.textContent = studentInfo.school || "Chưa cập nhật";
-
-        const facebookEl = document.getElementById("account-facebook");
-        if (facebookEl) facebookEl.textContent = studentInfo.facebook || "Chưa cập nhật";
-
-        const provinceEl = document.getElementById("account-province");
-        if (provinceEl) provinceEl.textContent = studentInfo.province || "Chưa cập nhật";
+        profileFields.forEach(({ id, val }) => {
+          const el = document.getElementById(id);
+          if (el) {
+            if (val && String(val).trim()) {
+              el.textContent = String(val).trim();
+              el.classList.remove("is-empty");
+            } else {
+              el.textContent = "Chưa cập nhật";
+              el.classList.add("is-empty");
+            }
+          }
+        });
 
         // Profile summary and avatar text
         const displayProfName = document.getElementById("account-profile-display-name");
@@ -886,6 +910,12 @@
 
         const displayProfEmail = document.getElementById("account-profile-display-email");
         if (displayProfEmail) displayProfEmail.textContent = studentInfo.email || "";
+
+        const displayFullName = document.getElementById("account-display-full-name");
+        if (displayFullName) displayFullName.textContent = displayName;
+
+        const displayEmailSub = document.getElementById("account-display-email");
+        if (displayEmailSub) displayEmailSub.textContent = studentInfo.email || "";
 
         const avatarPlaceholder = document.getElementById("account-avatar-placeholder");
         if (avatarPlaceholder) {
@@ -935,6 +965,25 @@
         if (subTabId === "my-courses" && typeof window.renderAccountRegisteredCourses === "function") {
           window.renderAccountRegisteredCourses();
         }
+      };
+
+      window.copyAccountId = function() {
+        const el = document.getElementById("account-username");
+        if (!el) return;
+        const text = el.textContent.trim();
+        if (!text || text === "Chưa cập nhật") {
+          alert("Chưa có mã tài khoản để sao chép!");
+          return;
+        }
+        navigator.clipboard.writeText(text).then(() => {
+          const tip = document.getElementById("copy-code-tooltip");
+          if (tip) {
+            tip.textContent = "Đã chép!";
+            setTimeout(() => { tip.textContent = "Sao chép"; }, 2000);
+          }
+        }).catch(() => {
+          alert("Đã sao chép: " + text);
+        });
       };
 
       // KHO TÀI LIỆU INTEGRATION
@@ -1597,6 +1646,71 @@
         return ["LUYỆN", "THI"];
       }
 
+      function escapeCourseHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getCourseCardVisuals(course) {
+        const cat = (course.category || "").toUpperCase().trim();
+        const title = (course.title || "").toLowerCase();
+
+        // Validate custom cover_image
+        let rawCover = (course.cover_image || "").trim();
+        if (
+          !rawCover ||
+          rawCover.includes(".emptyFolderPlaceholder") ||
+          rawCover.startsWith("/asset/") ||
+          rawCover.includes("supabase.co/storage")
+        ) {
+          rawCover = "";
+        }
+
+        let badgeText = cat || "TSA";
+        let themeClass = "theme-tsa";
+        let fallbackImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
+
+        if (cat.includes("LÝ") || cat.includes("VẬT") || title.includes("lý") || title.includes("lí") || title.includes("physics")) {
+          badgeText = "VẬT LÍ";
+          themeClass = "theme-physics";
+          fallbackImage = "https://assets.tmastudy.io.vn/assets/ly.png";
+        } else if (cat.includes("HSA") || title.includes("hsa") || title.includes("đhqghn")) {
+          badgeText = "HSA";
+          themeClass = "theme-hsa";
+          fallbackImage = "https://assets.tmastudy.io.vn/assets/thpt.png";
+        } else if (cat.includes("VACT") || title.includes("vact")) {
+          badgeText = "VACT";
+          themeClass = "theme-vact";
+          fallbackImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
+        } else if (cat.includes("QDA") || title.includes("qda")) {
+          badgeText = "QDA";
+          themeClass = "theme-qda";
+          fallbackImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
+        } else if (cat.includes("THPT") || title.includes("thpt") || title.includes("tốt nghiệp")) {
+          badgeText = "THPTQG";
+          themeClass = "theme-thpt";
+          fallbackImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
+        } else {
+          badgeText = "TSA";
+          themeClass = "theme-tsa";
+          if (title.includes("tổng ôn") || title.includes("về đích")) {
+            fallbackImage = "https://assets.tmastudy.io.vn/assets/tongontsa.png";
+          } else {
+            fallbackImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
+          }
+        }
+
+        return {
+          image: rawCover || fallbackImage,
+          badge: badgeText,
+          themeClass: themeClass
+        };
+      }
+
       function renderExamRoomCourses() {
         const grid = document.getElementById("exam-room-courses-grid");
         if (!grid) return;
@@ -1605,9 +1719,22 @@
         grid.innerHTML = "";
 
         const filtered = COURSES_DATA.filter((course) => {
-          // Filter by category (case-insensitive)
-          const catMatch = course.category.toLowerCase() === currentExamCategory.toLowerCase();
-          if (!catMatch) return false;
+          // Filter by category (if not "all")
+          if (currentExamCategory && currentExamCategory !== "all") {
+            const cat = (course.category || "").toLowerCase();
+            const title = (course.title || "").toLowerCase();
+            let matches = false;
+            if (currentExamCategory === "tsa") {
+              matches = cat === "tsa" || title.includes("tsa") || title.includes("livevip") || title.includes("cẩm nang") || title.includes("đề leak");
+            } else if (currentExamCategory === "hsa") {
+              matches = cat === "hsa" || cat === "vact" || cat === "qda" || title.includes("hsa") || title.includes("vact") || title.includes("qda");
+            } else if (currentExamCategory === "thpt") {
+              matches = cat === "thpt" || title.includes("thpt") || title.includes("vật lí") || title.includes("vật lý") || title.includes("lí");
+            } else {
+              matches = cat === currentExamCategory.toLowerCase();
+            }
+            if (!matches) return false;
+          }
 
           // Filter by sub-tab (my courses vs all courses)
           if (currentSubtab === "my") {
@@ -1620,17 +1747,18 @@
           const emptyCard = document.createElement("div");
           emptyCard.className = "no-courses-message";
           if (currentSubtab === "my") {
-            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 55vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
+            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 45vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
             emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Chưa tham gia khóa học nào" style="max-width: 180px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Bạn chưa tham gia khóa học nào</div>
+              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Chưa tham gia khóa học nào" style="max-width: 160px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
+              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Bạn chưa tham gia khóa học nào${currentExamCategory !== "all" ? " thuộc danh mục này" : ""}</div>
+              <button type="button" class="btn btn-primary btn-sm" style="margin-top: 14px; background: var(--brand-red, #135c97); border-color: var(--brand-red, #135c97); cursor: pointer;" onclick="switchTab('courses')">Khám phá khóa học</button>
             `;
           } else {
-            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 55vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
+            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 45vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
             emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Không tìm thấy khóa học nào" style="max-width: 180px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
+              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Không tìm thấy khóa học nào" style="max-width: 160px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
               <div style="font-size: 15px; font-weight: 600; color: #64748b;">Không tìm thấy khóa học nào</div>
-              <p style="font-size: 12px; margin: 4px 0 0; color: var(--muted);">Các khóa học đang được cập nhật.</p>
+              <p style="font-size: 12px; margin: 4px 0 0; color: var(--muted);">Các khóa học đang được cập nhật liên tục.</p>
             `;
           }
           grid.appendChild(emptyCard);
@@ -1640,46 +1768,71 @@
         filtered.forEach((course, idx) => {
           const card = document.createElement("article");
           card.className = "course-card";
-          card.style.setProperty("--delay", `${idx * 80}ms`);
+          card.style.setProperty("--delay", `${idx * 60}ms`);
           card.style.cursor = "pointer";
           card.title = course.title;
           card.setAttribute("aria-label", course.title);
 
-          let heroImage = course.cover_image || "";
-          if (!heroImage) {
-            const titleLower = course.title.toLowerCase();
-            if (titleLower.includes("tsa")) {
-              heroImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
-            } else if (titleLower.includes("lý") || titleLower.includes("physics")) {
-              heroImage = "https://assets.tmastudy.io.vn/assets/ly.png";
-            } else {
-              heroImage = "https://assets.tmastudy.io.vn/assets/thpt.png";
-            }
+          const visuals = getCourseCardVisuals(course);
+          const isRegistered = registeredIds.includes(course.id);
+
+          let statusPill = "";
+          if (isRegistered) {
+            statusPill = `<span class="course-status-pill pill-enrolled"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Đã mua</span>`;
+          } else if (course.isOnline) {
+            statusPill = `<span class="course-status-pill pill-online">Miễn phí</span>`;
           }
 
-          const isRegistered = registeredIds.includes(course.id);
-          const actionBtn = isRegistered
-            ? `<button type="button" class="enter-btn enter-class-btn">Vào học</button>`
-            : `<button type="button" class="enter-btn enter-class-btn not-registered">Xem thêm</button>`;
+          let actionBtn = "";
+          if (isRegistered) {
+            actionBtn = `<button type="button" class="course-action-btn enter-btn enter-class-btn btn-enrolled">Vào học <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>`;
+          } else if (course.isOnline) {
+            actionBtn = `<button type="button" class="course-action-btn enter-btn enter-class-btn btn-online">${escapeCourseHtml(course.actionText || "Vào thi")} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>`;
+          } else {
+            actionBtn = `<button type="button" class="course-action-btn enter-btn enter-class-btn not-registered btn-explore">Chi tiết</button>`;
+          }
+
+          const lessonMetaText = course.isOnline
+            ? "Thi trực tuyến"
+            : `${course.lessons?.length || 0} bài học`;
 
           card.innerHTML = `
-            <div class="course-hero" style="background-image: url('${heroImage}')"></div>
+            <div class="course-hero ${visuals.themeClass}">
+              <img class="course-hero-img" src="${visuals.image}" alt="${escapeCourseHtml(course.title)}" loading="lazy" onerror="this.style.opacity='0';" />
+              <div class="course-hero-overlay"></div>
+              <span class="course-hero-badge">${visuals.badge}</span>
+              ${statusPill}
+            </div>
             <div class="course-body">
-              <h4 class="course-name">${course.title}</h4>
-              <p class="course-desc">${course.category} | ${course.author || "TMA TSA"}</p>
-              <div class="divider"></div>
+              <div class="course-content-top">
+                <h4 class="course-name" title="${escapeCourseHtml(course.title)}">${escapeCourseHtml(course.title)}</h4>
+                <div class="course-meta-author">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>${escapeCourseHtml(course.author || "Thầy Nghiêm Xuân Tân")}</span>
+                </div>
+              </div>
               <div class="course-footer">
-                <span class="lesson-count">
-                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                  <span>${course.lessons?.length || 0} bài học</span>
-                </span>
+                <div class="course-lesson-info lesson-count">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                  <span>${lessonMetaText}</span>
+                </div>
                 ${actionBtn}
               </div>
             </div>
           `;
 
-          // Clicking anywhere on the card opens the classroom details modal
+          // Clicking card opens classroom modal or online exam
           card.addEventListener("click", () => {
+            if (course.isOnline && course.actionUrl) {
+              window.location.href = course.actionUrl;
+              return;
+            }
             openClassroomModal(course.id);
           });
 
@@ -1719,149 +1872,12 @@
           card.className = "course-compact-card";
           card.innerHTML = `
             <div class="course-header">
-              <span class="course-badge">${course.badge}</span>
+              <span class="course-badge">${course.badge || course.category || "TSA"}</span>
               <h4>${course.title}</h4>
             </div>
             <div class="course-meta">
-              <span>Tiến độ: ${course.progress}%</span>
-              <div class="progress-bar"><div class="progress-bar-fill" style="width: ${course.progress}%;"></div></div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-xs overview-enter-class-btn" data-course-id="${course.id}">Vào học</button>
-          `;
-          grid.appendChild(card);
-        });
-
-        grid.querySelectorAll(".overview-enter-class-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const courseId = btn.getAttribute("data-course-id");
-            openClassroomModal(courseId);
-          });
-        });
-      }
-      function renderExamRoomCourses() {
-        const grid = document.getElementById("exam-room-courses-grid");
-        if (!grid) return;
-
-        const registeredIds = getRegisteredCourseIds();
-        grid.innerHTML = "";
-
-        const filtered = COURSES_DATA.filter((course) => {
-          // Filter by category (case-insensitive)
-          const catMatch = course.category.toLowerCase() === currentExamCategory.toLowerCase();
-          if (!catMatch) return false;
-
-          // Filter by sub-tab (my courses vs all courses)
-          if (currentSubtab === "my") {
-            return registeredIds.includes(course.id);
-          }
-          return true;
-        });
-
-        if (filtered.length === 0) {
-          const emptyCard = document.createElement("div");
-          emptyCard.className = "no-courses-message";
-          if (currentSubtab === "my") {
-            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 55vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
-            emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Chưa tham gia khóa học nào" style="max-width: 180px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Bạn chưa tham gia khóa học nào</div>
-            `;
-          } else {
-            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 55vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
-            emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Không tìm thấy khóa học nào" style="max-width: 180px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Không tìm thấy khóa học nào</div>
-              <p style="font-size: 12px; margin: 4px 0 0; color: var(--muted);">Các khóa học đang được cập nhật.</p>
-            `;
-          }
-          grid.appendChild(emptyCard);
-          return;
-        }
-
-        filtered.forEach((course, idx) => {
-          const card = document.createElement("article");
-          card.className = "course-card";
-          card.style.setProperty("--delay", `${idx * 80}ms`);
-          card.style.cursor = "pointer";
-          card.title = course.title;
-          card.setAttribute("aria-label", course.title);
-
-          let heroImage = course.cover_image || "";
-          if (!heroImage) {
-            const titleLower = course.title.toLowerCase();
-            if (titleLower.includes("tsa")) {
-              heroImage = "https://assets.tmastudy.io.vn/assets/anhnen.png";
-            } else if (titleLower.includes("lý") || titleLower.includes("physics")) {
-              heroImage = "https://assets.tmastudy.io.vn/assets/ly.png";
-            } else {
-              heroImage = "https://assets.tmastudy.io.vn/assets/thpt.png";
-            }
-          }
-
-          const isRegistered = registeredIds.includes(course.id);
-          const actionBtn = isRegistered
-            ? `<button type="button" class="enter-btn enter-class-btn">Vào học</button>`
-            : `<button type="button" class="enter-btn enter-class-btn not-registered">Xem thêm</button>`;
-
-          card.innerHTML = `
-            <div class="course-hero" style="background-image: url('${heroImage}')"></div>
-            <div class="course-body">
-              <h4 class="course-name">${course.title}</h4>
-              <p class="course-desc">${course.category} | ${course.author || "TMA TSA"}</p>
-              <div class="divider"></div>
-              <div class="course-footer">
-                <span class="lesson-count">
-                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                  <span>${course.lessons?.length || 0} bài học</span>
-                </span>
-                ${actionBtn}
-              </div>
-            </div>
-          `;
-
-          // Clicking anywhere on the card opens the classroom details modal
-          card.addEventListener("click", () => {
-            openClassroomModal(course.id);
-          });
-
-          grid.appendChild(card);
-        });
-      }
-
-      function renderOverviewCourses() {
-        const grid = document.getElementById("overview-my-courses-grid");
-        if (!grid) return;
-
-        const registeredIds = getRegisteredCourseIds();
-        grid.innerHTML = "";
-
-        if (registeredIds.length === 0) {
-          const empty = document.createElement("div");
-          empty.style.cssText = "grid-column: span 2; text-align: center; padding: 24px; color: var(--muted); font-size: 12px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; width: 100%;";
-          empty.innerHTML = `
-            <p style="font-weight: 500;">Bạn chưa tham gia khóa học nào</p>
-            <button type="button" class="btn btn-primary btn-xs" style="margin-top: 8px;" id="overview-go-to-courses">Đăng ký ngay</button>
-          `;
-          grid.appendChild(empty);
-          
-          document.getElementById("overview-go-to-courses")?.addEventListener("click", () => {
-            switchTab("courses");
-            window.location.hash = "courses";
-          });
-          return;
-        }
-
-        COURSES_DATA.filter(c => registeredIds.includes(c.id)).forEach((course) => {
-          const card = document.createElement("div");
-          card.className = "course-compact-card";
-          card.innerHTML = `
-            <div class="course-header">
-              <span class="course-badge">${course.badge}</span>
-              <h4>${course.title}</h4>
-            </div>
-            <div class="course-meta">
-              <span>Tiến độ: ${course.progress}%</span>
-              <div class="progress-bar"><div class="progress-bar-fill" style="width: ${course.progress}%;"></div></div>
+              <span>Tiến độ: ${course.progress || 0}%</span>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width: ${course.progress || 0}%;"></div></div>
             </div>
             <button type="button" class="btn btn-secondary btn-xs overview-enter-class-btn" data-course-id="${course.id}">Vào học</button>
           `;
@@ -3900,7 +3916,7 @@
       });
 
       // TAB LOGIC AND EXAM ROOM CATEGORIES STATE
-      let currentExamCategory = "tsa"; // 'tsa', 'hsa', 'thpt'
+      let currentExamCategory = "all"; // 'all', 'tsa', 'hsa', 'thpt'
       let currentSubtab = "my"; // 'my', 'all'
       let currentPracticeCategory = "tsa"; // 'tsa', 'hsa', 'thpt'
       let currentTsaPracticeSubtab = "tong-hop"; // 'tong-hop', 'don-mon'
@@ -3914,22 +3930,35 @@
       const quickActionTargets = document.querySelectorAll("[data-target-tab]");
 
       function updateExamRoomUI() {
-        const titleEl = document.getElementById("exam-room-title");
-        const descEl = document.getElementById("exam-room-desc");
-        const subtabBtns = document.querySelectorAll(".exam-subtab-btn");
+        const titleEl = document.getElementById("course-page-title");
+        const descEl = document.getElementById("course-page-desc");
+        const breadcrumbCurrent = document.getElementById("courses-breadcrumb-current");
+        const catBtns = document.querySelectorAll(".course-cat-tab-btn");
 
-        if (currentExamCategory === "tsa") {
-          titleEl.textContent = "Đánh giá tư duy - TSA";
-          descEl.textContent = "Các khóa học thuộc chương trình ôn luyện Đánh giá tư duy Bách Khoa Hà Nội.";
-        } else if (currentExamCategory === "hsa") {
-          titleEl.textContent = "Đánh giá năng lực - HSA";
-          descEl.textContent = "Các khóa học thuộc chương trình ôn luyện Đánh giá năng lực Đại học Quốc gia Hà Nội.";
-        } else if (currentExamCategory === "thpt") {
-          titleEl.textContent = "Thi tốt nghiệp THPTQG";
-          descEl.textContent = "Các khóa học thuộc chương trình ôn luyện thi tốt nghiệp THPT Quốc gia.";
+        if (currentSubtab === "my") {
+          if (titleEl) titleEl.textContent = "Khóa học của tôi";
+          if (descEl) descEl.textContent = "Danh sách các khóa học bạn đã đăng ký tham gia học tập.";
+          if (breadcrumbCurrent) breadcrumbCurrent.textContent = "Khóa học của tôi";
+        } else {
+          if (titleEl) titleEl.textContent = "Tất cả khóa học";
+          if (descEl) descEl.textContent = "Khám phá các khóa học ôn thi TMA TSA, HSA và THPT Quốc gia.";
+          if (breadcrumbCurrent) breadcrumbCurrent.textContent = "Khóa học";
         }
 
-        subtabBtns.forEach(btn => {
+        const oldTitleEl = document.getElementById("exam-room-title");
+        const oldDescEl = document.getElementById("exam-room-desc");
+        if (oldTitleEl) oldTitleEl.textContent = currentSubtab === "my" ? "Khóa học của tôi" : "Tất cả khóa học";
+
+        catBtns.forEach(btn => {
+          const cat = btn.getAttribute("data-cat");
+          if (cat === currentExamCategory) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+
+        document.querySelectorAll(".exam-subtab-btn").forEach(btn => {
           const sub = btn.getAttribute("data-subtab");
           if (sub === currentSubtab) {
             btn.classList.add("active");
@@ -5655,7 +5684,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         
         if (isTsaPractice) {
           const redLogoUrl = "https://assets.tmastudy.io.vn/assets/logo2.png?v=5";
-          const collapsedLogoUrl = "https://assets.tmastudy.io.vn/assets/logo1.png";
+          const collapsedLogoUrl = "https://assets.tmastudy.io.vn/passages/temp/mytsa.svg";
           if (logoFullEl) {
             logoFullEl.src = redLogoUrl;
             logoFullEl.removeAttribute("onerror");
@@ -5675,14 +5704,14 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
           const collapsedLogoUrl = "https://assets.tmastudy.io.vn/assets/logo_blue.png";
           if (logoFullEl) {
             logoFullEl.src = blueLogoFullUrl;
-            logoFullEl.onerror = function() { this.src = 'https://assets.tmastudy.io.vn/assets/logo1.png'; };
+            logoFullEl.onerror = function() { this.src = 'https://assets.tmastudy.io.vn/passages/temp/mytsa.svg'; };
           }
           if (logoCollapsedEl) {
             logoCollapsedEl.src = collapsedLogoUrl;
           }
           if (topbarLogoFullEl) {
             topbarLogoFullEl.src = blueLogoFullUrl;
-            topbarLogoFullEl.onerror = function() { this.src = 'https://assets.tmastudy.io.vn/assets/logo1.png'; };
+            topbarLogoFullEl.onerror = function() { this.src = 'https://assets.tmastudy.io.vn/passages/temp/mytsa.svg'; };
           }
           if (topbarLogoCollapsedEl) {
             topbarLogoCollapsedEl.src = collapsedLogoUrl;
@@ -5736,52 +5765,56 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
           }
         }
 
-        // Normalize generic course tabs based on currentSubtab
-        if (["tsa-courses", "hsa-courses", "thpt-courses"].includes(tabId)) {
-          const cat = tabId.split("-")[0];
-          tabId = cat + "-" + (currentSubtab === "my" ? "my" : "all") + "-courses";
-        }
-
         const originalTabId = tabId;
 
         // Legacy redirects and mapping split course subtabs to the actual single panel view
         if (["tsa-my-courses", "hsa-my-courses", "thpt-my-courses"].includes(tabId)) {
           currentExamCategory = tabId.split("-")[0];
           currentSubtab = "my";
-          tabId = currentExamCategory + "-courses";
+          tabId = "my-courses";
         } else if (["tsa-all-courses", "hsa-all-courses", "thpt-all-courses"].includes(tabId)) {
           currentExamCategory = tabId.split("-")[0];
           currentSubtab = "all";
-          tabId = currentExamCategory + "-courses";
+          tabId = "courses";
         } else if (tabId === "my-courses") {
           currentSubtab = "my";
-          tabId = currentExamCategory + "-courses";
-        } else if (tabId === "courses") {
+        } else if (tabId === "courses" || tabId === "all-courses") {
           currentSubtab = "all";
-          tabId = currentExamCategory + "-courses";
+          tabId = "courses";
+        } else if (["tsa-courses", "hsa-courses", "thpt-courses"].includes(tabId)) {
+          currentExamCategory = tabId.split("-")[0];
+          tabId = (currentSubtab === "my" ? "my-courses" : "courses");
         } else if (tabId === "practice") {
           tabId = currentPracticeCategory + "-practice";
         }
 
         // Categorize tabId prefixes and set categories
-        if (["tsa-courses", "hsa-courses", "thpt-courses"].includes(tabId)) {
-          currentExamCategory = tabId.split("-")[0];
-        } else if (["tsa-practice", "hsa-practice", "thpt-practice", "vact-practice", "qda-practice"].includes(tabId)) {
+        if (["tsa-practice", "hsa-practice", "thpt-practice", "vact-practice", "qda-practice"].includes(tabId)) {
           currentPracticeCategory = tabId.split("-")[0];
         }
 
         // Determine active categories and panels
-        const isExamRoom = ["tsa-courses", "hsa-courses", "thpt-courses"].includes(tabId);
+        const isExamRoom = ["my-courses", "courses", "all-courses", "tsa-courses", "hsa-courses", "thpt-courses"].includes(tabId) ||
+                           ["my-courses", "courses", "all-courses", "tsa-courses", "hsa-courses", "thpt-courses", "tsa-my-courses", "hsa-my-courses", "thpt-my-courses", "tsa-all-courses", "hsa-all-courses", "thpt-all-courses"].includes(originalTabId);
         const isPracticeRoom = ["tsa-practice", "hsa-practice", "thpt-practice", "vact-practice", "qda-practice"].includes(tabId);
         const isDocumentsRoom = tabId === "documents";
 
         // Toggle Active Menu Item
         menuItems.forEach(item => {
           const itemTab = item.getAttribute("data-tab");
-          if (itemTab === originalTabId || itemTab === tabId) {
-            item.classList.add("active");
+          if (isExamRoom) {
+            if ((currentSubtab === "my" && itemTab === "my-courses") ||
+                (currentSubtab === "all" && (itemTab === "courses" || itemTab === "all-courses"))) {
+              item.classList.add("active");
+            } else {
+              item.classList.remove("active");
+            }
           } else {
-            item.classList.remove("active");
+            if (itemTab === originalTabId || itemTab === tabId) {
+              item.classList.add("active");
+            } else {
+              item.classList.remove("active");
+            }
           }
         });
 
@@ -5950,15 +5983,28 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         });
       });
 
-      // Subtab toggle event listeners for course tabs segment controller (Synced with Sidebar)
+      // Course Category tab toggle event listeners
+      document.querySelectorAll(".course-cat-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-cat");
+          currentExamCategory = cat;
+          updateExamRoomUI();
+        });
+      });
+
+      // Subtab toggle event listeners for legacy course tabs segment controller (Synced with Sidebar)
       document.querySelectorAll(".exam-subtab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const sub = btn.getAttribute("data-subtab");
-          const targetTabId = currentExamCategory + "-" + (sub === "my" ? "my" : "all") + "-courses";
-          switchTab(targetTabId);
-          window.location.hash = targetTabId;
+          currentSubtab = sub;
+          updateExamRoomUI();
         });
       });
+
+      window.switchCourseCategory = function(cat) {
+        currentExamCategory = cat;
+        updateExamRoomUI();
+      };
 
       // Bind search and filter events for Kho Tài Liệu
       const searchInput = document.getElementById("material-search-input");

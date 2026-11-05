@@ -150,6 +150,57 @@
     if (el) el.textContent = value;
   }
 
+  // Hiển thị ngay thông tin thí sinh, đồng hồ và skeleton (0ms) ngay khi script chạy, không đợi tải mạng
+  function renderCandidateInfoEarly() {
+    setText("#sidebar-candidate-name", studentInfo.name);
+    setText("#sidebar-candidate-id", studentInfo.code);
+    setText("#submit-candidate-name", studentInfo.name);
+    setText("#submit-candidate-id", studentInfo.code);
+    setText("#header-candidate-id", studentInfo.code);
+
+    const defaultCount = subject === "reading" ? 20 : 40;
+    const countEl = $("#progress-total-count");
+    if (countEl && !countEl.textContent) countEl.textContent = defaultCount;
+    const subCountEl = $("#submit-progress-total-count");
+    if (subCountEl && !subCountEl.textContent) subCountEl.textContent = defaultCount;
+
+    const qNum = $("#question-number");
+    if (qNum && !qNum.textContent.trim()) qNum.textContent = "1";
+
+    const countdownEl = $("#countdown");
+    if (countdownEl && !countdownEl.textContent.trim()) {
+      countdownEl.textContent = subject === "reading" ? "30:00" : "60:00";
+    }
+
+    const storedTitle = sessionStorage.getItem("currentExamTitle");
+    if (storedTitle) {
+      const headerTitle = $("#header-exam-title");
+      if (headerTitle && !headerTitle.textContent) headerTitle.textContent = storedTitle;
+    }
+    const qBody = $("#question-body");
+    if (qBody && !qBody.innerHTML.trim()) {
+      qBody.innerHTML = `
+        <div class="exam-loading-skeleton" style="padding: 10px 0; opacity: 0.85;">
+          <div style="height: 20px; width: 45%; background: #e2e8f0; border-radius: 6px; margin-bottom: 16px;"></div>
+          <div style="height: 15px; width: 90%; background: #f1f5f9; border-radius: 6px; margin-bottom: 10px;"></div>
+          <div style="height: 15px; width: 75%; background: #f1f5f9; border-radius: 6px; margin-bottom: 24px;"></div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="height: 42px; width: 100%; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px;"></div>
+            <div style="height: 42px; width: 100%; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px;"></div>
+            <div style="height: 42px; width: 100%; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px;"></div>
+            <div style="height: 42px; width: 100%; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px;"></div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    renderCandidateInfoEarly();
+  } else {
+    document.addEventListener("DOMContentLoaded", renderCandidateInfoEarly);
+  }
+
   function readSessionFlag(key) {
     try {
       return sessionStorage.getItem(key) === "1";
@@ -248,7 +299,15 @@
         src = "assets/" + folder + "/" + filename;
       }
 
-      return '<img class="tsa-auto-img" style="width: ' + width + '; max-width: 100%; height: auto; display: block; margin: 15px auto;" src="' + src + '">';
+      if (window.location.protocol !== "file:" && !src.startsWith("http://") && !src.startsWith("https://") && !src.startsWith("data:")) {
+        if (src.startsWith("assets/")) {
+          src = "https://assets.tmastudy.io.vn/" + src;
+        } else {
+          src = "https://assets.tmastudy.io.vn/assets/" + src;
+        }
+      }
+
+      return '<img class="tsa-auto-img" loading="eager" fetchpriority="high" decoding="async" style="width: ' + width + '; max-width: 100%; height: auto; display: block; margin: 15px auto;" src="' + src + '">';
     });
 
     // Parse Markdown bold **text** or ++text++ -> <strong>text</strong>
@@ -489,73 +548,50 @@
   }
 
   async function fetchJson(path) {
-    const cacheKey = `tmaTsaJsonCache_${path}`;
-    const cacheTimeKey = `tmaTsaJsonCacheTime_${path}`;
+    const cleanPath = String(path || "").split("?")[0];
+    const cacheKey = `tmaTsaJsonCache_${cleanPath}`;
+    const cacheTimeKey = `tmaTsaJsonCacheTime_${cleanPath}`;
     const cachedData = localStorage.getItem(cacheKey);
     const cachedTime = localStorage.getItem(cacheTimeKey);
     const now = Date.now();
 
-    // Short TTL (5s for index, 10s for exam JSON) to prevent sticky caching during edits
-    const isIndexFile = typeof path === 'string' && path.endsWith('index.json');
-    const cacheTtl = isIndexFile ? 5000 : 10000; 
-    if (cachedData && cachedTime && (now - parseInt(cachedTime)) < cacheTtl) {
+    const isIndexFile = typeof cleanPath === 'string' && cleanPath.endsWith('index.json');
+    // Cache for 30 minutes for exams, 5 minutes for index (unless teacher preview mode)
+    const cacheTtl = isIndexFile ? 300000 : 1800000; 
+    if (!isPreviewMode && cachedData && cachedTime && (now - parseInt(cachedTime)) < cacheTtl) {
       try {
-        console.log(`Loading cached JSON for ${path}`);
         return JSON.parse(cachedData);
       } catch (e) {
         console.warn("Failed to parse cached JSON:", e);
       }
     }
 
-    // Add cache-buster to bypass browser/CDN caches for real-time updates
-    const busterUrl = path.indexOf('?') !== -1 ? `${path}&_cb=${Date.now()}` : `${path}?_cb=${Date.now()}`;
-    const response = await fetch(busterUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Không tải được ${path}`);
-    const data = await response.json();
-
     try {
-      localStorage.setItem(cacheKey, JSON.stringify(data));
-      localStorage.setItem(cacheTimeKey, now.toString());
-      
-      // Clean up old caches
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("tmaTsaJsonCacheTime_")) {
-          const t = localStorage.getItem(key);
-          if (t && (now - parseInt(t) > 86400000)) { // clean caches older than 1 day
-            const origKey = key.replace("tmaTsaJsonCacheTime_", "tmaTsaJsonCache_");
-            localStorage.removeItem(key);
-            localStorage.removeItem(origKey);
-          }
-        }
+      const response = await fetch(path, { cache: isPreviewMode ? 'no-store' : 'default' });
+      if (response.ok) {
+        const data = await response.json();
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+          localStorage.setItem(cacheTimeKey, now.toString());
+        } catch (e) {}
+        return data;
       }
-    } catch (e) {
-      console.warn("Failed to save JSON to localStorage cache:", e);
+    } catch (err) {
+      if (cachedData) {
+        try { return JSON.parse(cachedData); } catch (e) {}
+      }
+      throw err;
     }
 
-    return data;
+    if (cachedData) {
+      try { return JSON.parse(cachedData); } catch (e) {}
+    }
+
+    throw new Error(`Không tải được ${path}`);
   }
 
   async function loadRawExam() {
-    if (urlParams.get("preview") === "true") {
-      const draft = readLocalJson(`tma_tsa_teacher_draft_${examCode}`) || readLocalJson(`tma_tsa_exam_${examCode}`);
-      if (draft) return { rawExam: draft, examMeta: null };
-    }
-
-    let examsList = readLocalJson("tma_tsa_exam_index");
-
-    // Read the published index from Cloudflare R2 only.
-    try {
-      const fetchedIndex = await fetchJson(`${examStorageUrl}index.json?t=${Date.now()}`);
-      if (Array.isArray(fetchedIndex) && fetchedIndex.length > 0) {
-        examsList = fetchedIndex;
-        writeLocalJson("tma_tsa_exam_index", fetchedIndex);
-      }
-    } catch (error) {
-      console.warn("Không tải được index.json từ R2, dùng bản cache gần nhất.");
-    }
-
-    // Ánh xạ mã đề thi đơn lẻ TSAxx sang đề thi ghép TSA_PRACTICE_FULL_xx
+    // 1. Ánh xạ mã đề thi đơn lẻ TSAxx sang đề thi ghép TSA_PRACTICE_FULL_xx
     let targetFetchCode = examCode;
     const tsaMatch = examCode.match(/^TSA(\d+)$/i);
     if (tsaMatch) {
@@ -564,121 +600,112 @@
       targetFetchCode = `TSA_PRACTICE_FULL_${numStr}`;
     }
 
-    const examMeta = Array.isArray(examsList)
-      ? examsList.find((item) => item.exam_code === targetFetchCode && item.subject === subject) ||
-        examsList.find((item) => item.exam_code === targetFetchCode) ||
-        examsList.find((item) => item.exam_code === examCode && item.subject === subject) ||
-        examsList.find((item) => item.exam_code === examCode) ||
-        examsList.find((item) => item.exam_code === "TSA001")
-      : null;
+    // 2. ƯU TIÊN SỐ 1: Kiểm tra ngay trong localStorage/sessionStorage (0ms!)
+    // Bao gồm: đề ngẫu nhiên vừa sinh, đề nháp của giáo viên, đề thi đã tải trước (preloaded)
+    const codesToCheck = [
+      examCode,
+      targetFetchCode,
+      tsaMatch ? `TSA${parseInt(tsaMatch[1], 10)}` : null
+    ].filter(Boolean);
+
+    for (const code of codesToCheck) {
+      const local = readLocalJson(`tma_exam_preload_${code}`) ||
+                    readLocalJson(`tma_tsa_exam_cache_${code}`) ||
+                    readLocalJson(`tma_tsa_teacher_draft_${code}`) ||
+                    readLocalJson(`tma_tsa_exam_${code}`);
+      if (local && (local.sections || local.questions)) {
+        console.log("⚡ Instant load from local storage/cache (0ms):", code);
+        return { rawExam: local, examMeta: null };
+      }
+    }
 
     let rawExam = null;
+    let examMeta = null;
 
-    // Prefer the canonical combined exam so a normal load needs one R2 request.
+    // 3. Tải trực tiếp file đề thi mục tiêu NGAY LẬP TỨC (không đợi tải index.json trước!)
     try {
-      rawExam = await fetchJson(`${examStorageUrl}${encodeURIComponent(targetFetchCode)}.json?t=${Date.now()}`);
+      rawExam = await fetchJson(`${examStorageUrl}${encodeURIComponent(targetFetchCode)}.json`);
     } catch (e) {}
-
-    // Some entries point to a split subject file. Preserve its nested R2 path.
-    if (!rawExam && examMeta && examMeta.file) {
-      const relativePath = String(examMeta.file).replace(/^\/?data\/exams\//i, "");
-      const encodedPath = relativePath.split('/').map(encodeURIComponent).join('/');
-      try {
-        rawExam = await fetchJson(`${examStorageUrl}${encodedPath}?t=${Date.now()}`);
-      } catch (e) {
-        console.warn("Không tải được đề thi từ R2, thử bản cache cục bộ...");
-      }
-    }
-
-    // Fallback tải cục bộ hoặc localStorage
-    if (!rawExam) {
-      const cleanCodes = [targetFetchCode, examCode, "TSA001"].map(c => String(c || "").trim().toLowerCase()).filter(Boolean);
-      for (const cCode of cleanCodes) {
-        try {
-          let folderPath = `${examStorageUrl}${cCode}.json/`;
-          const matchedMeta = examsList.find(item => String(item.exam_code || "").trim().toLowerCase() === cCode);
-          if (matchedMeta && matchedMeta.file) {
-            const relativeDir = String(matchedMeta.file).replace(/^\/?data\/exams\//i, "");
-            const lastSlash = relativeDir.lastIndexOf('/');
-            if (lastSlash !== -1) {
-              const dirName = relativeDir.substring(0, lastSlash + 1);
-              folderPath = `${examStorageUrl}${dirName.split('/').map(encodeURIComponent).join('/')}`;
-            }
-          }
-          const [mathData, readingData, scienceData] = await Promise.all([
-            fetchJson(folderPath + "math.json?t=" + Date.now()),
-            fetchJson(folderPath + "reading.json?t=" + Date.now()),
-            fetchJson(folderPath + "science.json?t=" + Date.now())
-          ]);
-          if (mathData && readingData && scienceData) {
-            rawExam = {
-               exam_code: targetFetchCode,
-               title: mathData.title || targetFetchCode,
-               duration_minutes: mathData.duration_minutes || 150,
-               status: mathData.status || "published",
-               sections: [
-                 (mathData.sections && mathData.sections[0]) ? mathData.sections[0] : mathData,
-                 (readingData.sections && readingData.sections[0]) ? readingData.sections[0] : readingData,
-                 (scienceData.sections && scienceData.sections[0]) ? scienceData.sections[0] : scienceData
-               ]
-            };
-            console.log("Loaded split exam sections from directory:", folderPath);
-            break;
-          }
-        } catch (e) {}
-      }
-    }
-
-    const codesToCheck = [examCode];
-    const fullCodeMatch = examCode.match(/^TSA_PRACTICE_FULL_(\d+)$/i);
-    if (fullCodeMatch) {
-      codesToCheck.push("TSA" + parseInt(fullCodeMatch[1], 10));
-    }
-    const tsaCodeMatch = examCode.match(/^TSA(\d+)$/i);
-    if (tsaCodeMatch) {
-      const numStr = String(tsaCodeMatch[1]).padStart(2, "0");
-      codesToCheck.push(`TSA_PRACTICE_FULL_${numStr}`);
-    }
-
-    if (isPreviewMode) {
-      for (const code of codesToCheck) {
-        rawExam = readLocalJson(`tma_tsa_teacher_draft_${code}`) || readLocalJson(`tma_tsa_exam_${code}`);
-        if (rawExam) break;
-      }
-    }
 
     if (!rawExam && targetFetchCode !== examCode) {
       try {
-        rawExam = await fetchJson(`${examStorageUrl}${encodeURIComponent(examCode)}.json?t=${Date.now()}`);
+        rawExam = await fetchJson(`${examStorageUrl}${encodeURIComponent(examCode)}.json`);
       } catch (e) {}
     }
+
+    // 4. Nếu tải trực tiếp không thấy (ví dụ cấu trúc thư mục phân tách), mới đọc index.json để tra đường dẫn
     if (!rawExam) {
-      for (const code of codesToCheck) {
-        rawExam = readLocalJson(`tma_tsa_teacher_draft_${code}`) || readLocalJson(`tma_tsa_exam_${code}`);
-        if (rawExam) break;
-      }
-      if (!rawExam) {
+      let examsList = readLocalJson("tma_tsa_exam_index");
+      if (!examsList || examsList.length === 0) {
         try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && (key.startsWith("tma_tsa_teacher_draft_") || key.startsWith("tma_tsa_exam_"))) {
-              const val = localStorage.getItem(key);
-              if (val) {
-                const parsed = JSON.parse(val);
-                if (parsed && (parsed.sections || parsed.questions)) {
-                  rawExam = parsed;
-                  console.log("Auto-fallback loaded draft from key:", key);
-                  break;
-                }
+          const fetchedIndex = await fetchJson(`${examStorageUrl}index.json`);
+          if (Array.isArray(fetchedIndex) && fetchedIndex.length > 0) {
+            examsList = fetchedIndex;
+            writeLocalJson("tma_tsa_exam_index", fetchedIndex);
+          }
+        } catch (error) {
+          console.warn("Không tải được index.json từ R2.");
+        }
+      }
+
+      examMeta = Array.isArray(examsList)
+        ? examsList.find((item) => item.exam_code === targetFetchCode && item.subject === subject) ||
+          examsList.find((item) => item.exam_code === targetFetchCode) ||
+          examsList.find((item) => item.exam_code === examCode && item.subject === subject) ||
+          examsList.find((item) => item.exam_code === examCode) ||
+          examsList.find((item) => item.exam_code === "TSA001")
+        : null;
+
+      if (examMeta && examMeta.file) {
+        const relativePath = String(examMeta.file).replace(/^\/?data\/exams\//i, "");
+        const encodedPath = relativePath.split('/').map(encodeURIComponent).join('/');
+        try {
+          rawExam = await fetchJson(`${examStorageUrl}${encodedPath}`);
+        } catch (e) {
+          console.warn("Không tải được đề thi từ R2 theo đường dẫn index...");
+        }
+      }
+
+      // Fallback tải split subject files
+      if (!rawExam) {
+        const cleanCodes = [targetFetchCode, examCode, "TSA001"].map(c => String(c || "").trim().toLowerCase()).filter(Boolean);
+        for (const cCode of cleanCodes) {
+          try {
+            let folderPath = `${examStorageUrl}${cCode}.json/`;
+            const matchedMeta = (examsList || []).find(item => String(item.exam_code || "").trim().toLowerCase() === cCode);
+            if (matchedMeta && matchedMeta.file) {
+              const relativeDir = String(matchedMeta.file).replace(/^\/?data\/exams\//i, "");
+              const lastSlash = relativeDir.lastIndexOf('/');
+              if (lastSlash !== -1) {
+                const dirName = relativeDir.substring(0, lastSlash + 1);
+                folderPath = `${examStorageUrl}${dirName.split('/').map(encodeURIComponent).join('/')}`;
               }
             }
-          }
-        } catch (err) {
-          console.warn("Auto-fallback draft search error:", err);
+            const [mathData, readingData, scienceData] = await Promise.all([
+              fetchJson(folderPath + "math.json"),
+              fetchJson(folderPath + "reading.json"),
+              fetchJson(folderPath + "science.json")
+            ]);
+            if (mathData && readingData && scienceData) {
+              rawExam = {
+                exam_code: targetFetchCode,
+                title: mathData.title || targetFetchCode,
+                duration_minutes: mathData.duration_minutes || 150,
+                status: mathData.status || "published",
+                sections: [
+                  (mathData.sections && mathData.sections[0]) ? mathData.sections[0] : mathData,
+                  (readingData.sections && readingData.sections[0]) ? readingData.sections[0] : readingData,
+                  (scienceData.sections && scienceData.sections[0]) ? scienceData.sections[0] : scienceData
+                ]
+              };
+              break;
+            }
+          } catch (e) {}
         }
       }
     }
 
+    // 5. Fallback TSA001 pre-embedded data
     if (!rawExam && (examCode === "TSA001" || examCode === "TSA_EXAM_01" || examCode === "TSA_PRACTICE_FULL_01")) {
       if (window.TSA001_FALLBACK_DATA) {
         rawExam = window.TSA001_FALLBACK_DATA;
@@ -704,6 +731,14 @@
           console.warn("Could not dynamically load local fallback script:", e);
         }
       }
+    }
+
+    // 6. Lưu vào cache nhanh để các lần chuyển môn (Toán -> Đọc hiểu -> KHTN) mở lập tức 0ms
+    if (rawExam && (rawExam.sections || rawExam.questions)) {
+      try {
+        writeLocalJson(`tma_tsa_exam_cache_${examCode}`, rawExam);
+        writeLocalJson(`tma_tsa_exam_cache_${targetFetchCode}`, rawExam);
+      } catch (e) {}
     }
 
     return { rawExam, examMeta };
@@ -1883,6 +1918,11 @@
       }
       examData = normalizeExamForSubject(rawExamData, loaded.examMeta);
 
+      // Kích hoạt preload & pre-decode toàn bộ ảnh đề thi vào RAM ngay khi nạp đề
+      if (typeof window.preloadAllExamImages === "function") {
+        window.preloadAllExamImages(rawExamData || examData);
+      }
+
       const viewSolution = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution";
       if (viewSolution) {
         if (supabaseClient) {
@@ -2821,116 +2861,122 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initExamApp() {
       initMobileExamControls();
       bindDrawerControls();
       loadExamData();
       initTeacherEditor();
 
-    initAutoFullscreen();
-    enforceFullscreen();
-    document.addEventListener("fullscreenchange", enforceFullscreen);
-    document.addEventListener("webkitfullscreenchange", enforceFullscreen);
-    document.addEventListener("mozfullscreenchange", enforceFullscreen);
-    document.addEventListener("MSFullscreenChange", enforceFullscreen);
+      initAutoFullscreen();
+      enforceFullscreen();
+      document.addEventListener("fullscreenchange", enforceFullscreen);
+      document.addEventListener("webkitfullscreenchange", enforceFullscreen);
+      document.addEventListener("mozfullscreenchange", enforceFullscreen);
+      document.addEventListener("MSFullscreenChange", enforceFullscreen);
 
-    const prevBtn = $('[data-action="previous"]');
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        if (!examData) return;
-        const navInfo = getGroupNavigationInfo();
-        if (navInfo) {
-          if (!navInfo.isFirst) {
-            const prevGroup = navInfo.groups[navInfo.currentIndex - 1];
-            const prevIdx = examData.questions.findIndex(q => q.group_id === prevGroup);
-            if (prevIdx !== -1) {
-              currentQuestionIndex = prevIdx;
+      const prevBtn = $('[data-action="previous"]');
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          if (!examData) return;
+          const navInfo = getGroupNavigationInfo();
+          if (navInfo) {
+            if (!navInfo.isFirst) {
+              const prevGroup = navInfo.groups[navInfo.currentIndex - 1];
+              const prevIdx = examData.questions.findIndex(q => q.group_id === prevGroup);
+              if (prevIdx !== -1) {
+                currentQuestionIndex = prevIdx;
+                questionElapsedSeconds = 0;
+                renderActiveQuestion();
+              }
+            }
+          } else {
+            if (currentQuestionIndex > 0) {
+              currentQuestionIndex--;
               questionElapsedSeconds = 0;
               renderActiveQuestion();
             }
           }
-        } else {
-          if (currentQuestionIndex > 0) {
-            currentQuestionIndex--;
-            questionElapsedSeconds = 0;
-            renderActiveQuestion();
-          }
-        }
-      });
-    }
+        });
+      }
 
-    const nextBtn = $('[data-action="next"]');
-    const urlParams = new URLSearchParams(window.location.search);
-    const viewSolution = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution";
+      const nextBtn = $('[data-action="next"]');
+      const urlParams = new URLSearchParams(window.location.search);
+      const viewSolution = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution";
 
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        if (!examData) return;
-        const navInfo = getGroupNavigationInfo();
-        const isTransitioning = navInfo ? !navInfo.isLast : (currentQuestionIndex < examData.questions.length - 1);
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (!examData) return;
+          const navInfo = getGroupNavigationInfo();
+          const isTransitioning = navInfo ? !navInfo.isLast : (currentQuestionIndex < examData.questions.length - 1);
 
-        if (isTransitioning) {
-          if (nextBtn.classList.contains("is-loading")) return;
+          if (isTransitioning) {
+            if (nextBtn.classList.contains("is-loading")) return;
 
-          nextBtn.classList.add("is-loading");
-          const spinner = document.createElement("span");
-          spinner.className = "btn-spinner";
-          nextBtn.insertBefore(spinner, nextBtn.firstChild);
+            nextBtn.classList.add("is-loading");
+            const spinner = document.createElement("span");
+            spinner.className = "btn-spinner";
+            nextBtn.insertBefore(spinner, nextBtn.firstChild);
 
-          setTimeout(() => {
-            if (navInfo) {
-              const nextGroup = navInfo.groups[navInfo.currentIndex + 1];
-              const nextIdx = examData.questions.findIndex(q => q.group_id === nextGroup);
-              if (nextIdx !== -1) {
-                currentQuestionIndex = nextIdx;
+            setTimeout(() => {
+              if (navInfo) {
+                const nextGroup = navInfo.groups[navInfo.currentIndex + 1];
+                const nextIdx = examData.questions.findIndex(q => q.group_id === nextGroup);
+                if (nextIdx !== -1) {
+                  currentQuestionIndex = nextIdx;
+                }
+              } else {
+                currentQuestionIndex++;
               }
-            } else {
-              currentQuestionIndex++;
-            }
-            questionElapsedSeconds = 0;
-            renderActiveQuestion();
+              questionElapsedSeconds = 0;
+              renderActiveQuestion();
 
-            // Dọn dẹp loader
-            spinner.remove();
-            nextBtn.classList.remove("is-loading");
-          }, 400);
-        } else {
-          // Câu cuối cùng: Nộp bài hoặc thoát phòng thi lập tức
-          if (viewSolution) {
-            leaveExamRoom();
+              // Dọn dẹp loader
+              spinner.remove();
+              nextBtn.classList.remove("is-loading");
+            }, 400);
           } else {
-            submitExam();
+            // Câu cuối cùng: Nộp bài hoặc thoát phòng thi lập tức
+            if (viewSolution) {
+              leaveExamRoom();
+            } else {
+              submitExam();
+            }
           }
+        });
+      }
+
+      const bookmarkBtn = $('[data-action="bookmark"]');
+      if (bookmarkBtn) {
+        bookmarkBtn.addEventListener("click", () => {
+          if (!examData || !examData.questions.length) return;
+          const qNo = examData.questions[currentQuestionIndex].question_no;
+          if (flagged[qNo]) delete flagged[qNo];
+          else flagged[qNo] = true;
+          saveLocalState();
+          updateSidebarStats();
+          renderActiveQuestion();
+        });
+      }
+
+      const submitBtn = $('[data-action="submit"]');
+      if (submitBtn) {
+        if (viewSolution || isSubmitted) {
+          submitBtn.textContent = "Thoát";
+          submitBtn.style.background = "#dc2626";
+          submitBtn.style.borderColor = "#dc2626";
+          submitBtn.style.color = "#ffffff";
+          submitBtn.addEventListener("click", leaveExamRoom);
+        } else {
+          submitBtn.addEventListener("click", submitExam);
         }
-      });
-    }
-
-    const bookmarkBtn = $('[data-action="bookmark"]');
-    if (bookmarkBtn) {
-      bookmarkBtn.addEventListener("click", () => {
-        if (!examData || !examData.questions.length) return;
-        const qNo = examData.questions[currentQuestionIndex].question_no;
-        if (flagged[qNo]) delete flagged[qNo];
-        else flagged[qNo] = true;
-        saveLocalState();
-        updateSidebarStats();
-        renderActiveQuestion();
-      });
-    }
-
-    const submitBtn = $('[data-action="submit"]');
-    if (submitBtn) {
-      if (viewSolution || isSubmitted) {
-        submitBtn.textContent = "Thoát";
-        submitBtn.style.background = "#dc2626";
-        submitBtn.style.borderColor = "#dc2626";
-        submitBtn.style.color = "#ffffff";
-        submitBtn.addEventListener("click", leaveExamRoom);
-      } else {
-        submitBtn.addEventListener("click", submitExam);
       }
     }
-  });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initExamApp);
+    } else {
+      initExamApp();
+    }
 
   function initMobileExamControls() {
     // 1. Math page mobile sidebar open/close

@@ -50,7 +50,16 @@ if (Test-Path -LiteralPath $embeddedExamFallback) {
   Remove-Item -LiteralPath $embeddedExamFallback -Force
 }
 
-$forbidden = @("assets", "data", "supabase", "cloudflare", "scratch")
+$deployAssets = Join-Path $deploy "assets"
+New-Item -ItemType Directory -Path $deployAssets -Force | Out-Null
+foreach ($logo in @("mytsa.png", "mytsa.svg", "tsa.png", "tsa-badge.png")) {
+  $logoSrc = Join-Path $workspace "assets\$logo"
+  if (Test-Path -LiteralPath $logoSrc) {
+    Copy-Item -LiteralPath $logoSrc -Destination (Join-Path $deployAssets $logo) -Force
+  }
+}
+
+$forbidden = @("data", "supabase", "cloudflare", "scratch")
 foreach ($folder in $forbidden) {
   if (Test-Path -LiteralPath (Join-Path $deploy $folder)) {
     throw "Heavy or private folder leaked into deploy package: $folder"
