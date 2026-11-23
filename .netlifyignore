@@ -1,0 +1,15 @@
+# Netlify Deploy Ignore
+# Loại bỏ các file nhạy cảm và nội bộ khỏi gói Deploy công khai của Netlify
+rls_policies.sql
+scratch/
+task.md
+.git/
+.github/
+.agents/
+create_redeem_rpc.sql
+*.sql
+*.js.map
+*.md
+deploy-web/assets/
+deploy-web/data/
+deploy-web/js/tsa001-fallback.js

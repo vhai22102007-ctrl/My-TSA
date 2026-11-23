@@ -89,20 +89,28 @@
     return str;
   }
 
-  function sanitizeHTML(html) {
-    if (!html) return "";
-    var processed = preprocessMathContent(html);
+  function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[character];
+    });
+  }
+
+  function sanitizeContentHTML(html) {
+    var source = String(html == null ? "" : html);
     if (typeof DOMPurify !== "undefined" && DOMPurify.sanitize) {
-      return DOMPurify.sanitize(processed, {
+      return DOMPurify.sanitize(source, {
         USE_PROFILES: { html: true, svg: true, mathMl: true },
-        ADD_TAGS: ["style"],
+        FORBID_TAGS: ["style", "script", "iframe", "object", "embed", "form", "input", "button", "textarea", "select", "option", "link", "meta", "base"],
+        FORBID_ATTR: ["srcdoc", "formaction"],
         ADD_ATTR: ["style", "stroke-dasharray", "marker-end", "orient", "refX", "refY", "markerWidth", "markerHeight"]
       });
     }
-    return String(processed)
-      .replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "")
-      .replace(/on\w+\s*=\s*(['"\s])[\s\S]*?\1/gi, "")
-      .replace(/javascript:\s*/gi, "");
+    // If the sanitizer cannot load, display text rather than trusting raw HTML.
+    return escapeHTML(source);
+  }
+
+  function sanitizeHTML(html) {
+    return sanitizeContentHTML(preprocessMathContent(html));
   }
 
   function typesetMath(elements) {
@@ -1514,11 +1522,11 @@
       }
       if (answerEl) {
         clear(answerEl);
-        var renderer = QUESTION_RENDERERS[type];
-        if (renderer) {
+        var renderer = Object.prototype.hasOwnProperty.call(QUESTION_RENDERERS, type) ? QUESTION_RENDERERS[type] : null;
+        if (typeof renderer === "function") {
           renderer(question, savedAnswer, onAnswerChange, answerEl);
         } else {
-          answerEl.innerHTML = '<div class="render-error">Không hỗ trợ dạng câu hỏi: ' + type + '</div>';
+          answerEl.innerHTML = '<div class="render-error">Không hỗ trợ dạng câu hỏi: ' + escapeHTML(type) + '</div>';
         }
       }
     }
@@ -1815,6 +1823,7 @@
     }
   }
 
+  global.TMASanitizeHTML = sanitizeContentHTML;
   global.preloadAllExamImages = preloadAllExamImages;
   global.QUESTION_RENDERERS = QUESTION_RENDERERS;
   global.renderQuestion = renderQuestion;

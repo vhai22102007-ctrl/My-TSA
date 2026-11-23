@@ -201,6 +201,7 @@
   });
 
   window.addEventListener("message", function (event) {
+    if (!elements.iframe || event.origin !== window.location.origin || event.source !== elements.iframe.contentWindow) return;
     if (!event || !event.data || (event.data.type !== "tsa-exam-finished" && event.data.type !== "tsa-exam-exit" && event.data.type !== "tsa-exam-submitted-loading")) return;
     if (event.data.type === "tsa-exam-submitted-loading") {
       try {

@@ -1,0 +1,146 @@
+[
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "ai-studio.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "confirm.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "exam-math.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "exam-reading.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "exam-science.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "exam.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "index.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "report.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "result.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "select.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "tma-question-bank-vault.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "tma-teacher-portal-vault.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Encoding",
+    "title": "Thiếu hoặc sai thẻ meta charset UTF-8",
+    "file": "waiting.html",
+    "desc": "Trang web có thể bị lỗi hiển thị tiếng Việt nếu web server không gửi đúng header Content-Type UTF-8.",
+    "suggestion": "Thêm <meta charset=\"UTF-8\"> ở đầu thẻ <head>"
+  },
+  {
+    "level": "LOW",
+    "category": "Robustness",
+    "title": "Chưa bắt lỗi QuotaExceededError khi lưu localStorage",
+    "file": "js/exam-room.js",
+    "desc": "Trên các trình duyệt di động hoặc chế độ ẩn danh (Safari Private Mode), localStorage có dung lượng hạn chế hoặc có thể ném exception khi đầy.",
+    "suggestion": "Bọc các lời gọi localStorage.setItem trong try/catch để tránh crash cả app nếu bộ nhớ đầy."
+  },
+  {
+    "level": "HIGH",
+    "category": "Code Health / Đè nén CSS",
+    "title": "Lạm dụng quá nhiều !important (2604 lần) trong CSS",
+    "file": "css/select-page.css",
+    "desc": "Tập tin select-page.css có tới 2604 khai báo !important. Đây là dấu hiệu của việc \"đè nén code\" - các style mới liên tục dùng !important để đè style cũ bị lỗi, khiến CSS ngày càng phình to (282 KB) và cực kỳ khó bảo trì.",
+    "suggestion": "Refactor lại CSS, xóa bỏ các selector thừa bị duplicate (như .lib-doc-pdf-icon, .course-card) và gỡ bỏ dần các !important không cần thiết."
+  },
+  {
+    "level": "MEDIUM",
+    "category": "Architecture / Code Organization",
+    "title": "Tệp monolith teacher-page.js quá lớn (586 KB, ~12.000 dòng)",
+    "file": "js/teacher-page.js",
+    "desc": "Toàn bộ logic quản lý học sinh, ngân hàng câu hỏi, soạn thảo đề thi, chấm thi, xuất nhập Excel đều nằm dồn trong một file duy nhất. Khi xảy ra lỗi cú pháp hoặc runtime error ở một module nhỏ có thể làm tê liệt toàn bộ cổng giáo viên.",
+    "suggestion": "Nên tách file này thành các module ES6 hoặc các file nhỏ theo tính năng: teacher-students.js, teacher-question-editor.js, teacher-materials.js, teacher-mock-admin.js."
+  },
+  {
+    "level": "MEDIUM",
+    "category": "Architecture / Code Organization",
+    "title": "Tệp select-page.js quá lớn (383 KB, ~8.000 dòng)",
+    "file": "js/select-page.js",
+    "desc": "Trang chọn đề thi chứa khối lượng code JS và dữ liệu nhúng quá lớn, làm chậm thời gian tải trang ban đầu (Time to Interactive).",
+    "suggestion": "Tách các phần render khóa học, tài liệu thư viện, và cây thư mục bài giảng ra các file độc lập."
+  },
+  {
+    "level": "LOW",
+    "category": "Cleanliness / File System",
+    "title": "Thư mục rác rỗng assets/TSA_PRACTICE_FULL_O1",
+    "file": "assets/TSA_PRACTICE_FULL_O1",
+    "desc": "Thư mục này rỗng và có tên gần như trùng với TSA_PRACTICE_FULL_01 (chữ O in hoa thay vì số 0). Rất dễ gây nhầm lẫn khi dev tìm kiếm file hình ảnh minh họa đề thi.",
+    "suggestion": "Xóa thư mục rỗng TSA_PRACTICE_FULL_O1 để tránh nhầm lẫn."
+  }
+]

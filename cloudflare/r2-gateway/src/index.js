@@ -51,11 +51,32 @@ function isAllowedKey(key) {
   return ALLOWED_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
-function isLegacyImageUpload(request) {
-  if (request.method !== "POST") return false;
-  const contentType = request.headers.get("Content-Type") || "";
-  const folder = cleanKey(decodeURIComponent(request.headers.get("X-File-Path") || ""));
-  return contentType.startsWith("image/") && (folder.startsWith("questions/") || folder.startsWith("passages/"));
+async function readLimitedBody(request) {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_UPLOAD_BYTES) {
+        await reader.cancel();
+        throw new RangeError("Du lieu vuot qua 14 MB.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
 }
 
 function publicUrl(env, key) {
@@ -138,9 +159,14 @@ async function requestGemini(env, payload) {
 async function handleAi(request, env) {
   let body;
   try {
-    body = await request.json();
-  } catch (_error) {
+    body = JSON.parse(new TextDecoder().decode(await readLimitedBody(request)));
+  } catch (error) {
+    if (error instanceof RangeError) return json(request, { error: { message: error.message } }, 413);
     return json(request, { error: { message: "Du lieu AI khong phai JSON hop le." } }, 400);
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json(request, { error: { message: "Du lieu AI khong phai object hop le." } }, 400);
   }
 
   if (String(body.action || "") === "health") {
@@ -166,12 +192,25 @@ async function handleAi(request, env) {
 }
 
 async function handleUpload(request, env) {
-  const fileName = cleanKey(decodeURIComponent(request.headers.get("X-File-Name") || ""));
-  const folder = cleanKey(decodeURIComponent(request.headers.get("X-File-Path") || ""));
+  let fileName;
+  let folder;
+  try {
+    fileName = cleanKey(decodeURIComponent(request.headers.get("X-File-Name") || ""));
+    folder = cleanKey(decodeURIComponent(request.headers.get("X-File-Path") || ""));
+  } catch (_error) {
+    return json(request, { success: false, error: "Ten tep hoac thu muc khong hop le." }, 400);
+  }
   const key = cleanKey((folder ? folder + "/" : "") + fileName);
   if (!fileName || !isAllowedKey(key)) return json(request, { success: false, error: "Duong dan R2 khong duoc phep." }, 400);
 
-  await env.BUCKET.put(key, request.body, {
+  let body;
+  try {
+    body = await readLimitedBody(request);
+  } catch (error) {
+    if (error instanceof RangeError) return json(request, { success: false, error: error.message }, 413);
+    throw error;
+  }
+  await env.BUCKET.put(key, body, {
     httpMetadata: {
       contentType: request.headers.get("Content-Type") || "application/octet-stream",
       cacheControl: key === "data/exams/index.json" ? "public, max-age=30" : "public, max-age=3600"
@@ -214,12 +253,9 @@ export default {
 
     const contentLength = Number(request.headers.get("Content-Length") || 0);
     if (contentLength > MAX_UPLOAD_BYTES) return json(request, { error: { message: "Du lieu vuot qua 14 MB." } }, 413);
-    // Keep the already-published editor compatible during the Netlify rollout.
-    // JSON, listing, deletion and AI always require a verified teacher session.
-    if (!isLegacyImageUpload(request)) {
-      const auth = await verifyTeacher(request, env, context);
-      if (!auth.ok) return json(request, { error: { message: auth.message } }, auth.status);
-    }
+    // Every storage operation, including image uploads, requires a teacher JWT.
+    const auth = await verifyTeacher(request, env, context);
+    if (!auth.ok) return json(request, { error: { message: auth.message } }, auth.status);
 
     if (isUpload) return handleUpload(request, env);
     if (isObjects) return handleObjects(request, env, url);

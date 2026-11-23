@@ -344,6 +344,8 @@
       }
 
       window.addEventListener("message", (event) => {
+        const examFrame = document.getElementById("exam-fullscreen-frame");
+        if (!examFrame || event.origin !== window.location.origin || event.source !== examFrame.contentWindow) return;
         if (event && event.data) {
           const isSolutionMode = event.data.isSolutionMode === true;
           if (event.data.type === "tsa-exam-finished") {
@@ -797,7 +799,7 @@
                   <line x1="10" y1="22" x2="14" y2="22"></line>
                 </svg>
                 <p style="margin: 0; font-size: 13.5px; font-style: italic; color: #334155; line-height: 1.5;">
-                  Chào <strong>${displayName}</strong>, "${randomQuote}"
+                  Chào <strong>${esc(displayName)}</strong>, "${randomQuote}"
                 </p>
               </div>
             </div>
@@ -1538,8 +1540,13 @@
           }
 
           if (dbCourses && dbCourses.length > 0) {
+            const lessonsByCourse = new Map();
+            for (const lesson of allLessons) {
+              if (!lessonsByCourse.has(lesson.course_id)) lessonsByCourse.set(lesson.course_id, []);
+              lessonsByCourse.get(lesson.course_id).push(lesson);
+            }
             for (const c of dbCourses) {
-              const lessonsForCourse = allLessons.filter(l => l.course_id === c.id);
+              const lessonsForCourse = lessonsByCourse.get(c.id) || [];
               COURSES_DATA.push({
                 id: c.id,
                 title: c.title,
@@ -2188,7 +2195,7 @@
 
         // Parse comments and identify replies
         const roots = [];
-        const repliesMap = {}; // parentId -> array of replies
+        const repliesMap = Object.create(null); // parentId -> array of replies
 
         comments.forEach(c => {
           let parsedText = c.content;
@@ -2217,6 +2224,7 @@
 
         // Function to build HTML for a single comment (root or reply)
         function renderSingleComment(c, isReply = false) {
+          if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(c.id || ""))) return "";
           const timeStr = getRelativeTime(c.created_at);
           const name = c.user_name || "Học sinh";
           const initials = name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
@@ -2232,9 +2240,9 @@
           const avatarFontSize = isReply ? "10px" : "12px";
 
           return `
-            <div class="${itemClass}" style="display: flex; gap: 10px; align-items: flex-start; text-align: left; position: relative;" id="comment-item-${id}">
+            <div class="${itemClass}" style="display: flex; gap: 10px; align-items: flex-start; text-align: left; position: relative;" id="comment-item-${esc(id)}">
               <div style="width: ${avatarSize}; height: ${avatarSize}; border-radius: 50%; background: ${avatarBg}; color: white; font-weight: 700; font-size: ${avatarFontSize}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; text-transform: uppercase; user-select: none;">
-                ${initials}
+                ${esc(initials)}
               </div>
               <div style="flex: 1; min-width: 0;">
                 <!-- Content bubble -->
@@ -2243,16 +2251,16 @@
                     <span style="font-weight: 700; font-size: 12.5px; color: ${authorColor}; text-transform: capitalize;">${esc(name)}</span>
                     <span style="font-size: 11px; color: #64748b; font-weight: 500;">${timeStr}</span>
                   </div>
-                  <div id="comment-text-${id}" data-raw-content="${esc(c.parsedText)}" data-reply-to="${c.replyTo || ''}" style="font-size: 13px; color: var(--text); line-height: 1.4; word-break: break-word; font-weight: 500;">
+                  <div id="comment-text-${esc(id)}" data-raw-content="${esc(c.parsedText)}" data-reply-to="${esc(c.replyTo || '')}" style="font-size: 13px; color: var(--text); line-height: 1.4; word-break: break-word; font-weight: 500;">
                     ${esc(c.parsedText)}
                   </div>
                 </div>
                 <!-- Action bar -->
-                <div class="comment-action-links" id="comment-actions-${id}">
-                  ${!isReply ? `<button class="action-btn" onclick="showReplyInput('${id}', '${esc(name)}')">Trả lời</button>` : ''}
+                <div class="comment-action-links" id="comment-actions-${esc(id)}">
+                  ${!isReply ? `<button class="action-btn" data-comment-id="${esc(id)}" data-author-name="${esc(name)}" onclick="showReplyInput(this.dataset.commentId, this.dataset.authorName)">Trả lời</button>` : ''}
                   ${isOwn ? `
-                    <button class="action-btn" onclick="startEditComment('${id}')">Chỉnh sửa</button>
-                    <button class="action-btn delete" onclick="deleteComment('${id}')">Xóa</button>
+                    <button class="action-btn" data-comment-id="${esc(id)}" onclick="startEditComment(this.dataset.commentId)">Chỉnh sửa</button>
+                    <button class="action-btn delete" data-comment-id="${esc(id)}" onclick="deleteComment(this.dataset.commentId)">Xóa</button>
                   ` : ''}
                 </div>
               </div>
@@ -2271,9 +2279,9 @@
           });
 
           html += `
-            <div class="comment-group" id="comment-group-${root.id}">
+            <div class="comment-group" id="comment-group-${esc(root.id)}">
               ${rootHtml}
-              <div class="comment-replies-list" id="replies-list-${root.id}">
+              <div class="comment-replies-list" id="replies-list-${esc(root.id)}">
                 ${repliesHtml}
               </div>
             </div>
@@ -6359,19 +6367,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
       // Cache for history data to enable instant local search
       window.EXAM_HISTORY_DATA = [];
 
-      function getExamCategoryLabel(examCode) {
-        const code = String(examCode || "").toUpperCase();
-        if (code.includes("TSA") || code.includes("TMA")) return "TSA";
-        if (code.includes("HSA")) return "HSA";
-        if (code.includes("THPT")) return "THPTQG";
-        return "Luyện tập";
-      }
 
-      function getGroupDateKey(isoString) {
-        const d = new Date(isoString);
-        if (isNaN(d.getTime())) return "Khác";
-        return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-      }
 
       function renderHistoryGroups(filteredData) {
         const container = document.getElementById("history-grouped-container");
@@ -7562,8 +7558,8 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             <img src="${userAvatar}" alt="User" style="width:100%; height:100%; object-fit:cover;">
           </div>
           <div class="comment-item-content-box">
-            <div class="comment-item-author">${userDisplayName}</div>
-            <div class="comment-item-text">${text}</div>
+            <div class="comment-item-author">${esc(userDisplayName)}</div>
+            <div class="comment-item-text">${esc(text)}</div>
           </div>
         `;
         
@@ -8051,10 +8047,10 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
                   </div>
                   <div style="flex: 1; min-width: 0; background: #f8fafc; border-radius: 10px; padding: 8px 12px; border: 1px solid #e2e8f0;">
                     <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                      <span style="font-size: 11.5px; font-weight: 700; color: #334155;">${reply.author}</span>
-                      <span style="font-size: 9px; color: #94a3b8;">${reply.timeText || "Vừa xong"}</span>
+                      <span style="font-size: 11.5px; font-weight: 700; color: #334155;">${esc(reply.author)}</span>
+                      <span style="font-size: 9px; color: #94a3b8;">${esc(reply.timeText || "Vừa xong")}</span>
                     </div>
-                    <div style="font-size: 11.5px; color: #1e293b; line-height: 1.4;">${reply.text}</div>
+                    <div style="font-size: 11.5px; color: #1e293b; line-height: 1.4;">${esc(reply.text)}</div>
                   </div>
                 </div>
               `;
@@ -8072,10 +8068,10 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
               <div style="flex: 1; min-width: 0;">
                 <div style="background: #eff6ff; border-radius: 8px; padding: 10px 14px; border: 1px solid #dbeafe;">
                   <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                    <span style="font-size: 12.5px; font-weight: 700; color: #1e3a8a;">${comment.author}</span>
-                    <span style="font-size: 10px; color: #94a3b8;">${comment.timeText}</span>
+                    <span style="font-size: 12.5px; font-weight: 700; color: #1e3a8a;">${esc(comment.author)}</span>
+                    <span style="font-size: 10px; color: #94a3b8;">${esc(comment.timeText)}</span>
                   </div>
-                  <div style="font-size: 12.5px; color: #1e293b; line-height: 1.4;">${comment.text}</div>
+                  <div style="font-size: 12.5px; color: #1e293b; line-height: 1.4;">${esc(comment.text)}</div>
                 </div>
                 <div style="margin-top: 2px; padding-left: 6px; display: flex; align-items: center; gap: 12px;">
                   <span style="font-size: 11px; color: #0f5a9e; font-weight: 700; cursor: pointer;" onclick="window.showDocReplyInput('${comment.id}', '${docTitleEncoded}')">Trả lời</span>

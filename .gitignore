@@ -1,5 +1,6 @@
 # Ignore database SQL files containing sensitive database setup and answers
 *.sql
+!cloudflare/r2-gateway/migrations/*.sql
 
 # Ignore local scratch directory and files
 scratch/
@@ -19,8 +20,6 @@ task.md
 walkthrough.md
 implementation_plan.md
 security_review.md
-_headers
-.netlifyignore
 
 # wrangler files
 .wrangler

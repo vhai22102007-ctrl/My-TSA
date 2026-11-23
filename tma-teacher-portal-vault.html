@@ -29,12 +29,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/mock-exam-api.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/vendor/xlsx-0.20.3.min.js"></script>
   <title>TMA TSA | Quản trị & Bộ soạn đề giáo viên</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/teacher-page.css">
+  <link rel="stylesheet" href="css/teacher-page.css?v=cleanup-20261105-1">
   <style>
     body:not(.authenticated) {
       display: none !important;
@@ -158,8 +158,8 @@
 
 
 
-  <script defer src="js/question-renderers.js?v=1.3.0"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+  <script defer src="js/question-renderers.js?v=security-20261105-1"></script>
+  <script src="js/vendor/dompurify-3.4.17.min.js"></script>
 </head>
 <body>
   <script>
@@ -1536,10 +1536,8 @@
             <input type="hidden" id="exam-duration" value="150">
             <input type="hidden" id="exam-status" value="published">
 
-            <!-- API Key input for direct browser call -->
             <div style="display: flex; gap: 12px; align-items: center; background: #f8fafc; padding: 10px 16px; border-radius: 8px; border: 1px dashed #cbd5e1; margin-bottom: 4px; flex-shrink: 0;">
-              <span style="font-size: 14px; font-weight: 700; color: #475569;">Sử dụng API Key trực tiếp trên trình duyệt (Tránh quá tải):</span>
-              <input type="text" id="browser-api-key" placeholder="Nhập API Key mới của bạn vào đây để gọi trực tiếp từ trình duyệt..." style="flex: 1; height: 32px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 14px; outline: none;" oninput="localStorage.setItem('tma_gemini_api_key', this.value.trim())">
+              <span style="font-size: 14px; font-weight: 700; color: #475569;">AI sử dụng kết nối bảo mật của hệ thống. Thầy cô không cần nhập khóa API.</span>
             </div>
 
             <div class="field" style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; width: 100%;">
@@ -2227,9 +2225,9 @@ Câu 3 (Điền số). Tìm giá trị cực tiểu của hàm số... -> Đáp 
   </style>
 
   <script src="js/exam-security.js?v=1.0.0"></script>
-  <script src="js/ai-service.js?v=1.0.0"></script>
+  <script src="js/ai-service.js?v=security-20261105-1"></script>
   <script src="js/mock-exam-admin.js?v=1.0.0"></script>
-  <script src="js/teacher-page.js?v=1.0.8"></script>
+  <script src="js/teacher-page.js?v=cleanup-20261105-1"></script>
 
   
 

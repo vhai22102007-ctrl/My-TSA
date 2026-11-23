@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 4,
+    "low": 2
+  },
+  "items": [
+    {
+      "level": "HIGH",
+      "category": "Code Bloat / CSS Overrides",
+      "title": "Tập tin select-page.css bị đè nén nghiêm trọng (2604 lần !important, 282 KB)",
+      "file": "css/select-page.css",
+      "desc": "File có tới 2604 lần dùng !important và 10.607 dòng code. Các rule cũ và mới đè lên nhau liên tục (ví dụ .lib-doc-pdf-icon bị khai báo lặp lại 13 lần).",
+      "impact": "Tăng kích thước tải ban đầu, trình duyệt mất nhiều thời gian để tính toán lại layout/cascade, gây hiện tượng giật/lag khi cuộn trên thiết bị di động hoặc máy cấu hình yếu.",
+      "solution": "Chạy refactor/cleanup CSS, xóa các selector trùng lặp, dùng cấu trúc BEM hoặc CSS variables thay vì liên tục append code đè lên nhau."
+    },
+    {
+      "level": "MEDIUM",
+      "category": "Deployment / Offline Fallback",
+      "title": "File dự phòng tsa001-fallback.js bị xóa khỏi bản build deploy",
+      "file": "scripts/prepare-deploy.ps1 & js/exam-room.js",
+      "desc": "Trong prepare-deploy.ps1 cố tình xóa js/tsa001-fallback.js để giảm dung lượng build, nhưng trong exam-room.js (dòng 717) và teacher-page.js (dòng 5537) lại có code tạo <script src=\"js/tsa001-fallback.js\"> khi không tải được đề từ R2/database.",
+      "impact": "Nếu mạng R2 gặp sự cố hoặc học sinh làm đề TSA001 ở chế độ fallback, console sẽ báo lỗi 404 Failed to load resource: js/tsa001-fallback.js và kỳ thi không khởi tạo được.",
+      "solution": "Hoặc là giữ lại file fallback đã làm sạch (sanitized) trong deploy package, hoặc là loại bỏ lời gọi tải script động này và hiển thị thông báo lỗi mạng rõ ràng cho người dùng."
+    },
+    {
+      "level": "MEDIUM",
+      "category": "Architecture / Monolith",
+      "title": "teacher-page.js quá lớn (586 KB, ~12.373 dòng code)",
+      "file": "js/teacher-page.js",
+      "desc": "Gần như toàn bộ chức năng quản lý giáo viên (học sinh, ngân hàng câu hỏi, soạn thảo đề, upload R2, chấm điểm, thống kê) đều dồn vào một file JS duy nhất.",
+      "impact": "Rủi ro một lỗi nhỏ (syntax/runtime exception) ở module con sẽ làm chết toàn bộ trang của giáo viên. Khó bảo trì và kiểm thử đơn vị.",
+      "solution": "Chia nhỏ thành các module tính năng độc lập theo domain (ví dụ: teacher-students.js, teacher-editor.js, teacher-analytics.js)."
+    },
+    {
+      "level": "MEDIUM",
+      "category": "Architecture / Monolith",
+      "title": "select-page.js quá lớn (383 KB, ~8.279 dòng code)",
+      "file": "js/select-page.js",
+      "desc": "Chứa đồng thời logic render khóa học, tài liệu thư viện, lịch sử làm bài, cây danh mục bài giảng, tìm kiếm.",
+      "impact": "Trang tải chậm trên mạng 3G/4G, thời gian parse/compile JS của trình duyệt tăng cao.",
+      "solution": "Tách phần xử lý thư viện tài liệu và lịch sử làm bài thành các file JS tải theo nhu cầu (lazy load)."
+    },
+    {
+      "level": "MEDIUM",
+      "category": "DOM Bloat / Performance",
+      "title": "select.html nhúng trực tiếp 135 biểu tượng SVG inline (~201 KB HTML)",
+      "file": "select.html",
+      "desc": "Trang HTML có tới 135 thẻ <svg> viết inline lặp đi lặp lại (icon sách, pdf, checkmark, clock...).",
+      "impact": "DOM tree bị phình to (DOM size lớn), tốn bộ nhớ RAM trình duyệt, không tận dụng được bộ nhớ đệm (browser cache) cho hình ảnh/icon.",
+      "solution": "Chuyển các SVG sang một file SVG sprite (dùng <use href=\"icons.svg#icon-pdf\">) hoặc dùng CSS background/mask."
+    },
+    {
+      "level": "LOW",
+      "category": "Robustness",
+      "title": "Chưa try-catch bắt lỗi QuotaExceededError khi lưu trạng thái bài làm",
+      "file": "js/exam-room.js",
+      "desc": "Khi thí sinh làm bài, các câu trả lời được lưu vào localStorage liên tục. Nếu trình duyệt đầy bộ nhớ hoặc dùng Private Browsing có hạn mức thấp, hàm setItem sẽ throw lỗi.",
+      "impact": "Có thể làm ngắt quãng luồng làm bài nếu không bắt lỗi kịp thời.",
+      "solution": "Bọc localStorage.setItem bằng helper function có try/catch an toàn."
+    },
+    {
+      "level": "LOW",
+      "category": "Backend Security",
+      "title": "CORS Origin mặc định cho phép wildcard (*)",
+      "file": "cloudflare/r2-gateway/src/index.js",
+      "desc": "Hàm corsHeaders() phản hồi Origin từ request hoặc dấu sao (*).",
+      "impact": "Bất kỳ website nào cũng có thể gửi request tới Worker endpoint (dù các route nhạy cảm vẫn có JWT/HMAC bảo vệ).",
+      "solution": "Nên whitelist danh sách các origin được phép: tmastudy.io.vn, mytsa.netlify.app, localhost."
+    }
+  ]
+}

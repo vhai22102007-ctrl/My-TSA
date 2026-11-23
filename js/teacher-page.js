@@ -54,41 +54,10 @@
         return;
       }
 
-      approvedGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--muted);">Đang tải danh sách học sinh...</div>';
-
-      // Fetch all enrollments from Supabase to match
-      var enrollsList = [];
-      try {
-        if (window.supabaseClient) {
-          var { data: dbEnrolls } = await window.supabaseClient.from('enrollments').select('*');
-          enrollsList = dbEnrolls || [];
-        } else {
-          // Offline mock enrollments
-          enrollsList = [];
-        }
-      } catch (err) {
-        console.warn("Failed to fetch enrollments from Supabase for student grid:", err);
-      }
-
       approvedGrid.innerHTML = "";
       approvedStudents.forEach(function(s) {
         var firstChar = s.name ? s.name.trim().charAt(0).toUpperCase() : "H";
         
-        var cuteThemes = [
-          { bg: '#eff6ff', fg: '#135c97', border: '#bfdbfe' },
-          { bg: '#fdf2f8', fg: '#db2777', border: '#fbcfe8' },
-          { bg: '#f5f3ff', fg: '#7c3aed', border: '#ddd6fe' },
-          { bg: '#ecfdf5', fg: '#059669', border: '#a7f3d0' },
-          { bg: '#fff7ed', fg: '#d97706', border: '#fed7aa' },
-          { bg: '#ecfeff', fg: '#0891b2', border: '#a5f3fc' }
-        ];
-        var nameHash = 0;
-        var nameStr = s.name || "";
-        for (var i = 0; i < nameStr.length; i++) {
-          nameHash += nameStr.charCodeAt(i);
-        }
-        var theme = cuteThemes[nameHash % cuteThemes.length];
-
         var card = document.createElement("div");
         card.className = "student-card";
         card.style.cssText = "background: #ffffff; border: none; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.25s ease; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.015); box-sizing: border-box; width: 100%;";
@@ -2337,21 +2306,18 @@
             })
             .catch(err => {
               console.error("Lỗi mạng khi xác thực token:", err);
-              // Trong trường hợp ngoại tuyến (mạng lỗi), cho phép hiển thị nếu có token sẵn
-              window.isTeacherAuthenticated = true;
-              document.body.classList.add('authenticated');
-              if (typeof window.runTeacherInit === "function") {
-                window.runTeacherInit();
-              }
+              window.isTeacherAuthenticated = false;
+              document.body.classList.remove('authenticated');
+              window.location.href = "login.html#teacher";
             });
         } else {
           localStorage.removeItem("teacherInfo");
           window.location.href = "login.html#teacher";
         }
       } else {
-        // Chạy offline/local không có cấu hình Supabase
-        window.isTeacherAuthenticated = true;
-        document.body.classList.add('authenticated');
+        window.isTeacherAuthenticated = false;
+        document.body.classList.remove('authenticated');
+        window.location.href = "login.html#teacher";
       }
 
       var QUESTION_TYPES = [
@@ -3017,12 +2983,6 @@
         }
       }
 
-      function toggleSidebar() {
-        var shell = document.querySelector(".teacher-shell");
-        if (shell) {
-          shell.classList.toggle("sidebar-collapsed");
-        }
-      }
       window.toggleSidebar = toggleSidebar;
 
       // Expose to window for clicks
@@ -5526,13 +5486,6 @@
         syncMetadataToForm();
         saveDraft();
 
-        // Set initial value for direct browser API key input if present
-        try {
-          var localKey = localStorage.getItem("tma_gemini_api_key") || "";
-          var keyInput = document.getElementById("browser-api-key");
-          if (keyInput) keyInput.value = localKey;
-        } catch (e) {}
-
         var defaultStartTab = "setup";
         if (window.currentEditingSubject === "math") defaultStartTab = "math";
         else if (window.currentEditingSubject === "reading") defaultStartTab = "reading";
@@ -5583,7 +5536,10 @@
                   var script = document.createElement("script");
                   script.src = "js/tsa001-fallback.js";
                   script.onload = resolve;
-                  script.onerror = reject;
+                  script.onerror = function() {
+                    script.remove();
+                    resolve();
+                  };
                   document.head.appendChild(script);
                 });
               } catch (err) {
@@ -10027,13 +9983,6 @@ function triggerChoiceImageUpload(btn) {
         if (modal) modal.style.display = "none";
       };
 
-      window.onQbSubjectChange = function() {
-        var sub = document.getElementById("qb-subject")?.value;
-        var diffWrapper = document.getElementById("qb-difficulty-wrapper");
-        if (diffWrapper) {
-          diffWrapper.style.display = (sub === "math") ? "block" : "none";
-        }
-      };
 
       window.autoClassifyQbDifficulty = function() {
         var txt = document.getElementById("qb-question-text")?.value || "";
@@ -11326,7 +11275,11 @@ function triggerChoiceImageUpload(btn) {
           
           // Setup explanation content
           var explEl = document.getElementById("preview-q-explanation-content");
-          explEl.innerHTML = q.explanation || "Không có giải thích chi tiết.";
+          if (typeof window.TMASanitizeHTML === "function") {
+            explEl.innerHTML = window.TMASanitizeHTML(q.explanation || "Không có giải thích chi tiết.");
+          } else {
+            explEl.textContent = q.explanation || "Không có giải thích chi tiết.";
+          }
           
           // Reset explanation box state (hidden initially)
           var explanationBox = document.getElementById("preview-q-explanation-box");

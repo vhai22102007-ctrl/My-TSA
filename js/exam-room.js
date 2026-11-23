@@ -133,11 +133,14 @@
   let isSubmitted = false;
   let isSubmitting = false;
   let timerInterval = null;
+  let targetEndTime = null;
+  let lastTickTime = Date.now();
   let renderedGroupId = null;
 
   const storageKey = `exam_answers_${examCode}_${subject}`;
   const flaggedKey = `exam_flagged_${examCode}_${subject}`;
   const submittedKey = `exam_submitted_${examCode}_${subject}`;
+  const endTimeKey = `exam_end_time_${examCode}_${subject}`;
   const fullscreenRequiredKey = "tsaShouldFullscreen";
   const fullscreenStartedKey = "tsaFullscreenStarted";
 
@@ -406,9 +409,12 @@
   function loadLocalState() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("preview") === "true") {
-      localStorage.removeItem(submittedKey);
-      localStorage.removeItem(storageKey);
-      localStorage.removeItem(flaggedKey);
+      try {
+        localStorage.removeItem(submittedKey);
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem(flaggedKey);
+        localStorage.removeItem(endTimeKey);
+      } catch (e) {}
     }
     answers = readLocalJson(storageKey) || {};
     flagged = readLocalJson(flaggedKey) || {};
@@ -425,7 +431,12 @@
   function saveLocalState() {
     writeLocalJson(storageKey, answers);
     writeLocalJson(flaggedKey, flagged);
-    localStorage.setItem(submittedKey, String(isSubmitted));
+    try {
+      localStorage.setItem(submittedKey, String(isSubmitted));
+      if (isSubmitted) {
+        localStorage.removeItem(endTimeKey);
+      }
+    } catch (e) {}
   }
 
   function showErrorMessage(msg) {
@@ -724,7 +735,10 @@
                 reject(new Error("Fallback script loaded but window.TSA001_FALLBACK_DATA is not defined"));
               }
             };
-            script.onerror = () => reject(new Error("Failed to load fallback script"));
+            script.onerror = () => {
+              script.remove();
+              resolve();
+            };
             document.head.appendChild(script);
           });
         } catch (e) {
@@ -816,6 +830,7 @@
     btn.addEventListener("click", () => {
       currentQuestionIndex = idx;
       questionElapsedSeconds = 0;
+      lastTickTime = Date.now();
       renderActiveQuestion();
       closeSubmitDrawer();
       const mathSidebar = document.querySelector(".exam-sidebar");
@@ -1157,6 +1172,7 @@
     if (idx !== -1 && idx !== currentQuestionIndex) {
       currentQuestionIndex = idx;
       questionElapsedSeconds = 0;
+      lastTickTime = Date.now();
       
       // Update active row class
       document.querySelectorAll(".split-question-row").forEach((row) => {
@@ -1394,26 +1410,64 @@
 
   function startTimer() {
     if (isPreviewMode) return;
-    setText("#countdown", formatTime(remainingSeconds));
-    setText("#submit-countdown", formatTime(remainingSeconds));
-
-    if (timerInterval) clearInterval(timerInterval);
     if (isSubmitted) return;
 
-    timerInterval = setInterval(() => {
-      remainingSeconds -= 1;
-      questionElapsedSeconds += 1;
+    if (!targetEndTime) {
+      const savedEndTime = Number(localStorage.getItem(endTimeKey) || 0);
+      const now = Date.now();
+      if (savedEndTime && savedEndTime > now) {
+        targetEndTime = savedEndTime;
+      } else {
+        targetEndTime = now + remainingSeconds * 1000;
+        try { localStorage.setItem(endTimeKey, String(targetEndTime)); } catch (e) {}
+      }
+    }
+    lastTickTime = Date.now();
+
+    function updateTick() {
+      if (isSubmitted) {
+        if (timerInterval) clearInterval(timerInterval);
+        return;
+      }
+      const now = Date.now();
+      const delta = Math.max(0, Math.round((now - lastTickTime) / 1000));
+      if (delta > 0) {
+        questionElapsedSeconds += delta;
+        lastTickTime = now;
+      }
+
+      remainingSeconds = Math.max(0, Math.round((targetEndTime - now) / 1000));
 
       setText("#countdown", formatTime(remainingSeconds));
       setText("#submit-countdown", formatTime(remainingSeconds));
       setText("#question-time", formatTime(questionElapsedSeconds));
 
       if (remainingSeconds <= 0) {
-        clearInterval(timerInterval);
+        if (timerInterval) clearInterval(timerInterval);
         autoSubmitExam();
       }
-    }, 1000);
+    }
+
+    updateTick();
+
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(updateTick, 1000);
   }
+
+  // Chống gian lận và chống Timer Drift: Ngay khi thí sinh quay lại tab thi, đồng bộ lại giờ chính xác tức thì
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !isSubmitted && !isPreviewMode && targetEndTime) {
+      const now = Date.now();
+      lastTickTime = now;
+      remainingSeconds = Math.max(0, Math.round((targetEndTime - now) / 1000));
+      setText("#countdown", formatTime(remainingSeconds));
+      setText("#submit-countdown", formatTime(remainingSeconds));
+      if (remainingSeconds <= 0) {
+        if (timerInterval) clearInterval(timerInterval);
+        autoSubmitExam();
+      }
+    }
+  });
 
   // Thoát phòng thi sau khi nộp bài.
   // Nếu đang chạy trong iframe (mở từ select.html), báo trang cha đóng lớp vỏ
@@ -2002,7 +2056,7 @@
         }
       }
 
-      remainingSeconds = Number(examData.duration_minutes || (function() {
+      const defaultDurationSec = Number(examData.duration_minutes || (function() {
         if (subject === "math") return 60;
         if (subject === "reading") return 30;
         if (subject === "science") return 60;
@@ -2010,6 +2064,25 @@
       })()) * 60;
 
       loadLocalState();
+
+      if (!isSubmitted && !isPreviewMode) {
+        const savedEndTime = Number(localStorage.getItem(endTimeKey) || 0);
+        const now = Date.now();
+        if (savedEndTime && savedEndTime > now) {
+          targetEndTime = savedEndTime;
+          remainingSeconds = Math.max(0, Math.round((savedEndTime - now) / 1000));
+        } else if (savedEndTime && savedEndTime <= now) {
+          targetEndTime = now;
+          remainingSeconds = 0;
+        } else {
+          remainingSeconds = defaultDurationSec;
+          targetEndTime = now + remainingSeconds * 1000;
+          try { localStorage.setItem(endTimeKey, String(targetEndTime)); } catch (e) {}
+        }
+      } else {
+        remainingSeconds = defaultDurationSec;
+      }
+
       initMetadata();
       currentQuestionIndex = 0;
       const targetQParam = urlParams.get("q");
@@ -2019,6 +2092,10 @@
         if (idx !== -1) {
           currentQuestionIndex = idx;
         }
+      }
+
+      if (!examData || !Array.isArray(examData.questions) || examData.questions.length === 0) {
+        throw new Error(`Phần thi "${SECTION_LABELS[subject] || subject}" chưa có dữ liệu câu hỏi hoặc không tải được từ máy chủ.`);
       }
 
       if (isSubmitted) {
@@ -2886,6 +2963,7 @@
               if (prevIdx !== -1) {
                 currentQuestionIndex = prevIdx;
                 questionElapsedSeconds = 0;
+                lastTickTime = Date.now();
                 renderActiveQuestion();
               }
             }
@@ -2893,6 +2971,7 @@
             if (currentQuestionIndex > 0) {
               currentQuestionIndex--;
               questionElapsedSeconds = 0;
+              lastTickTime = Date.now();
               renderActiveQuestion();
             }
           }
@@ -2928,6 +3007,7 @@
                 currentQuestionIndex++;
               }
               questionElapsedSeconds = 0;
+              lastTickTime = Date.now();
               renderActiveQuestion();
 
               // Dọn dẹp loader

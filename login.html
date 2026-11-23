@@ -839,9 +839,7 @@
         const teacherError = document.getElementById("teacher-error");
 
         const userStorageKey = "tmaTsaUsers";
-        const teacherStorageKey = "tmaTsaTeachers";
         const legacyUserStorageKey = ["owl", "Study", "Users"].join("");
-        const legacyTeacherStorageKey = ["owl", "Study", "Teachers"].join("");
 
         function getUsers() {
           try {
@@ -861,13 +859,6 @@
           return el ? el.value.trim() : "";
         }
 
-        function getCleanValue(id) {
-          const raw = getValue(id);
-          if (raw.includes("|")) {
-            return raw.split("|")[1];
-          }
-          return raw;
-        }
 
         async function hashPassword(password) {
           if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
@@ -880,28 +871,7 @@
             .join("");
         }
 
-        function getLocalTeachers() {
-          const defaultTeachers = [];
-          try {
-            const savedTeacherData = localStorage.getItem(teacherStorageKey) || localStorage.getItem(legacyTeacherStorageKey);
-            const savedTeachers = savedTeacherData ? JSON.parse(savedTeacherData) : [];
-            if (Array.isArray(savedTeachers) && savedTeachers.length) {
-              return [...defaultTeachers, ...savedTeachers];
-            }
-          } catch (error) {}
-          return defaultTeachers;
-        }
 
-        async function findLocalTeacher(email, password) {
-          const normalizedEmail = email.toLowerCase();
-          const passwordHash = await hashPassword(password);
-          return getLocalTeachers().find((teacher) => {
-            const teacherEmail = String(teacher.email || "").toLowerCase();
-            const teacherUsername = String(teacher.username || "").toLowerCase();
-            return (teacherEmail === normalizedEmail || teacherUsername === normalizedEmail) && 
-                   (String(teacher.password || "") === password || teacher.passwordHash === passwordHash);
-          });
-        }
 
         function setMode(mode) {
           document.body.dataset.mode = mode;

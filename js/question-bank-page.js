@@ -1,6 +1,16 @@
 (function () {
   "use strict";
 
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[character];
+    });
+  }
+
+  function safeHtml(value) {
+    return typeof window.TMASanitizeHTML === "function" ? window.TMASanitizeHTML(value) : escapeHtml(value);
+  }
+
   var targetCode = "TMA_RANDOM_001";
   var examObj = null;
   var indexList = [];
@@ -378,10 +388,10 @@
 
         tr.innerHTML = `
           <td style="font-weight: 700; color: #475569;">${codeLabel}</td>
-          <td style="font-weight: 600; font-size:12.5px;">${q.topic || "Khác"}</td>
-          <td><div class="snippet-col" title="${q.question || ''}">${q.question || ""}</div></td>
+          <td style="font-weight: 600; font-size:12.5px;">${escapeHtml(q.topic || "Khác")}</td>
+          <td><div class="snippet-col" title="${escapeHtml(getPlainSnippet(q.question, 250))}">${safeHtml(q.question || "")}</div></td>
           <td><span class="badge-diff ${diffClass}">${diffLabel}</span></td>
-          <td><span class="badge-type">${typeLabel}</span></td>
+          <td><span class="badge-type">${escapeHtml(typeLabel)}</span></td>
           <td style="text-align: center;">
             <div style="display: flex; gap: 4px; justify-content: center;">
               <button class="qb-action-btn edit-btn" onclick="window.editMathQuestion(${item.index})" title="Sửa câu hỏi"><i data-lucide="edit-3" style="width:15px; height:15px;"></i></button>
@@ -400,18 +410,18 @@
 
         tr.innerHTML = `
           <td style="font-weight: 700; color: #475569;">${codeLabel}</td>
-          <td style="font-weight: 700; color: #1e293b;">📰 ${g.title || "Chưa đặt tên"}</td>
-          <td><div class="snippet-col" title="${cleanTooltip}">${cleanSnippet || "Không có nội dung văn bản..."}</div></td>
+          <td style="font-weight: 700; color: #1e293b;">📰 ${escapeHtml(g.title || "Chưa đặt tên")}</td>
+          <td><div class="snippet-col" title="${escapeHtml(cleanTooltip)}">${escapeHtml(cleanSnippet || "Không có nội dung văn bản...")}</div></td>
           <td style="text-align: center;">
             <span style="font-size: 11px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 12px; font-weight: 800;">
               ${qCount} Câu hỏi
             </span>
           </td>
-          <td style="font-weight: 600; font-size:12.5px;">${pTopic}</td>
+          <td style="font-weight: 600; font-size:12.5px;">${escapeHtml(pTopic)}</td>
           <td style="text-align: center;">
             <div style="display: flex; gap: 4px; justify-content: center;">
-              <button class="qb-action-btn edit-btn" onclick="window.editPassage('${g.group_id}')" title="Chỉnh sửa ngữ liệu & câu hỏi con"><i data-lucide="edit-3" style="width:15px; height:15px;"></i></button>
-              <button class="qb-action-btn delete-btn" onclick="window.deletePassage('${g.group_id}')" title="Xóa ngữ liệu"><i data-lucide="trash-2" style="width:15px; height:15px;"></i></button>
+              <button class="qb-action-btn edit-btn" data-group-id="${escapeHtml(g.group_id)}" onclick="window.editPassage(this.dataset.groupId)" title="Chỉnh sửa ngữ liệu & câu hỏi con"><i data-lucide="edit-3" style="width:15px; height:15px;"></i></button>
+              <button class="qb-action-btn delete-btn" data-group-id="${escapeHtml(g.group_id)}" onclick="window.deletePassage(this.dataset.groupId)" title="Xóa ngữ liệu"><i data-lucide="trash-2" style="width:15px; height:15px;"></i></button>
             </div>
           </td>
         `;
@@ -614,21 +624,21 @@
       
       passageSectionHtml = `
         <div style="border-bottom: 2px solid var(--line); padding-bottom: 12px; margin-bottom: 12px;">
-          <div class="passage-collapse-header" onclick="window.togglePassageCollapse('${group.group_id}')">
+          <div class="passage-collapse-header" data-group-id="${escapeHtml(group.group_id)}" onclick="window.togglePassageCollapse(this.dataset.groupId)">
             <h4 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px;">
               <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" style="width: 16px; height: 16px;"></i>
-              1. Ngữ liệu bài đọc: ${group.title || "Chưa đặt tên"}
+              1. Ngữ liệu bài đọc: ${escapeHtml(group.title || "Chưa đặt tên")}
             </h4>
             <span style="font-size: 11px; color: var(--muted); font-weight: 600;">${isCollapsed ? 'Hiện văn bản' : 'Thu gọn'}</span>
           </div>
           <div id="passage-editor-body" style="display: ${isCollapsed ? 'none' : 'block'}; margin-top: 10px;">
             <label class="field" style="margin-bottom: 10px;">
               <span>Tiêu đề bài đọc</span>
-              <input type="text" id="g-title" value="${group.title || ""}" style="font-weight: 700; height: 38px;" oninput="window.syncPassageMetaLive()">
+              <input type="text" id="g-title" value="${escapeHtml(group.title || "")}" style="font-weight: 700; height: 38px;" oninput="window.syncPassageMetaLive()">
             </label>
             <label class="field">
               <span>Đoạn văn ngữ liệu</span>
-              <textarea id="g-passage" rows="6" style="min-height: 100px; font-family: inherit; font-size: 13px;" oninput="window.syncPassageMetaLive()">${group.passage || ""}</textarea>
+              <textarea id="g-passage" rows="6" style="min-height: 100px; font-family: inherit; font-size: 13px;" oninput="window.syncPassageMetaLive()">${escapeHtml(group.passage || "")}</textarea>
             </label>
           </div>
         </div>
@@ -689,7 +699,7 @@
           <div style="display: ${showExtraMeta ? 'block' : 'none'};">
             <label class="field">
               <span>Chuyên đề / Topic</span>
-              <input type="text" id="q-topic" value="${topic || (selectedSubject === 'math' ? 'Toán học' : (selectedSubject === 'science' ? 'Khoa học' : 'Đọc hiểu'))}" class="filter-control" placeholder="Chuyên đề..." style="height: 38px;">
+              <input type="text" id="q-topic" value="${escapeHtml(topic || (selectedSubject === 'math' ? 'Toán học' : (selectedSubject === 'science' ? 'Khoa học' : 'Đọc hiểu')))}" class="filter-control" placeholder="Chuyên đề..." style="height: 38px;">
             </label>
           </div>
           <div style="display: ${showExtraMeta ? 'block' : 'none'};">
@@ -706,14 +716,14 @@
 
         <label class="field" style="margin-bottom: 14px;">
           <span>Đề bài (Hỗ trợ định dạng LaTeX dùng $)</span>
-          <textarea id="q-text" rows="4" style="min-height: 90px; font-size: 13.5px; font-family: inherit; width: 100%;" oninput="window.updateLivePreview()">${q.question || ""}</textarea>
+          <textarea id="q-text" rows="4" style="min-height: 90px; font-size: 13.5px; font-family: inherit; width: 100%;" oninput="window.updateLivePreview()">${escapeHtml(q.question || "")}</textarea>
         </label>
 
         <div id="q-fields-container" style="margin-bottom: 14px;"></div>
 
         <label class="field" style="margin-bottom: 14px;">
           <span>Lời giải chi tiết (LaTeX dùng $)</span>
-          <textarea id="q-explanation" rows="4" style="min-height: 90px; font-size: 13px; font-family: inherit; width: 100%;" oninput="window.updateLivePreview()">${q.explanation || q.solution_details || ""}</textarea>
+          <textarea id="q-explanation" rows="4" style="min-height: 90px; font-size: 13px; font-family: inherit; width: 100%;" oninput="window.updateLivePreview()">${escapeHtml(q.explanation || q.solution_details || "")}</textarea>
         </label>
         
         <div style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px;">
@@ -737,21 +747,21 @@
     var isCollapsed = localStorage.getItem("tma_qb_passage_collapsed_" + group.group_id) === "true";
     var formHtml = `
       <div style="border-bottom: 2px solid var(--line); padding-bottom: 12px; margin-bottom: 12px;">
-        <div class="passage-collapse-header" onclick="window.togglePassageCollapse('${group.group_id}')">
+        <div class="passage-collapse-header" data-group-id="${escapeHtml(group.group_id)}" onclick="window.togglePassageCollapse(this.dataset.groupId)">
           <h4 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px;">
             <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" style="width: 16px; height: 16px;"></i>
-            1. Ngữ liệu bài đọc: ${group.title || "Chưa đặt tên"}
+            1. Ngữ liệu bài đọc: ${escapeHtml(group.title || "Chưa đặt tên")}
           </h4>
           <span style="font-size: 11px; color: var(--muted); font-weight: 600;">${isCollapsed ? 'Hiện văn bản' : 'Thu gọn'}</span>
         </div>
         <div id="passage-editor-body" style="display: ${isCollapsed ? 'none' : 'block'}; margin-top: 10px;">
           <label class="field" style="margin-bottom: 10px;">
             <span>Tiêu đề bài đọc</span>
-            <input type="text" id="g-title" value="${group.title || ""}" style="font-weight: 700; height: 38px;" oninput="window.syncPassageMetaLive()">
+            <input type="text" id="g-title" value="${escapeHtml(group.title || "")}" style="font-weight: 700; height: 38px;" oninput="window.syncPassageMetaLive()">
           </label>
           <label class="field">
             <span>Đoạn văn ngữ liệu</span>
-            <textarea id="g-passage" rows="7" style="min-height: 120px; font-family: inherit; font-size: 13px;" oninput="window.syncPassageMetaLive()">${group.passage || ""}</textarea>
+            <textarea id="g-passage" rows="7" style="min-height: 120px; font-family: inherit; font-size: 13px;" oninput="window.syncPassageMetaLive()">${escapeHtml(group.passage || "")}</textarea>
           </label>
         </div>
       </div>
@@ -936,19 +946,19 @@
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <div class="option-field ${corr === 'A' ? 'is-correct' : ''}">
             <div class="option-badge">A</div>
-            <input type="text" id="opt-A" value="${optA}" oninput="window.updateLivePreview()">
+            <input type="text" id="opt-A" value="${escapeHtml(optA)}" oninput="window.updateLivePreview()">
           </div>
           <div class="option-field ${corr === 'B' ? 'is-correct' : ''}">
             <div class="option-badge">B</div>
-            <input type="text" id="opt-B" value="${optB}" oninput="window.updateLivePreview()">
+            <input type="text" id="opt-B" value="${escapeHtml(optB)}" oninput="window.updateLivePreview()">
           </div>
           <div class="option-field ${corr === 'C' ? 'is-correct' : ''}">
             <div class="option-badge">C</div>
-            <input type="text" id="opt-C" value="${optC}" oninput="window.updateLivePreview()">
+            <input type="text" id="opt-C" value="${escapeHtml(optC)}" oninput="window.updateLivePreview()">
           </div>
           <div class="option-field ${corr === 'D' ? 'is-correct' : ''}">
             <div class="option-badge">D</div>
-            <input type="text" id="opt-D" value="${optD}" oninput="window.updateLivePreview()">
+            <input type="text" id="opt-D" value="${escapeHtml(optD)}" oninput="window.updateLivePreview()">
           </div>
         </div>
         <label class="field" style="margin-top: 10px;">
@@ -978,9 +988,9 @@
         var isT = corrObj[st.id] === true;
         stmtsHtml += `
           <div style="display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fafafa;">
-            <span style="font-weight: 800; font-size: 11px; background: #e2e8f0; color: #475569; width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; text-transform: uppercase;">${st.id}</span>
-            <input type="text" id="stmt-text-${st.id}" value="${st.text || ""}" style="flex: 1; border: 1px solid var(--line-strong); border-radius: 5px; height: 32px; padding: 0 8px;" oninput="window.updateLivePreview()">
-            <select id="stmt-corr-${st.id}" style="height: 32px; border: 1px solid var(--line-strong); border-radius: 5px; font-weight: 700; width: 76px;" onchange="window.updateLivePreview()">
+            <span style="font-weight: 800; font-size: 11px; background: #e2e8f0; color: #475569; width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; text-transform: uppercase;">${escapeHtml(st.id)}</span>
+            <input type="text" id="stmt-text-${escapeHtml(st.id)}" value="${escapeHtml(st.text || "")}" style="flex: 1; border: 1px solid var(--line-strong); border-radius: 5px; height: 32px; padding: 0 8px;" oninput="window.updateLivePreview()">
+            <select id="stmt-corr-${escapeHtml(st.id)}" style="height: 32px; border: 1px solid var(--line-strong); border-radius: 5px; font-weight: 700; width: 76px;" onchange="window.updateLivePreview()">
               <option value="T" ${isT ? "selected" : ""}>ĐÚNG</option>
               <option value="F" ${!isT ? "selected" : ""}>SAI</option>
             </select>
@@ -1001,11 +1011,11 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <label class="field">
             <span>Đáp án số đúng</span>
-            <input type="number" id="num-corr" step="any" value="${numCorr}" oninput="window.updateLivePreview()">
+            <input type="number" id="num-corr" step="any" value="${escapeHtml(numCorr)}" oninput="window.updateLivePreview()">
           </label>
           <label class="field">
             <span>Sai số cho phép (Tolerance)</span>
-            <input type="number" id="num-tol" step="any" value="${tol}" oninput="window.updateLivePreview()">
+            <input type="number" id="num-tol" step="any" value="${escapeHtml(tol)}" oninput="window.updateLivePreview()">
           </label>
         </div>
       `;
@@ -1023,7 +1033,7 @@
       container.innerHTML = `
         <label class="field">
           <span>Đáp án điền khuyết (Ngăn cách nhiều ô bằng dấu gạch đứng |)</span>
-          <input type="text" id="fill-corr" value="${corrStr}" placeholder="Ví dụ: o1=phân số | o2=đạo hàm" oninput="window.updateLivePreview()">
+          <input type="text" id="fill-corr" value="${escapeHtml(corrStr)}" placeholder="Ví dụ: o1=phân số | o2=đạo hàm" oninput="window.updateLivePreview()">
         </label>
       `;
     } else if (qType === "drag_drop") {
@@ -1045,11 +1055,11 @@
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <label class="field">
             <span>Danh sách nhãn kéo thả (phân cách bằng dấu gạch đứng |)</span>
-            <input type="text" id="drag-items" value="${itemsStr}" placeholder="Ví dụ: điện năng | hóa năng | cơ năng" oninput="window.updateLivePreview()">
+            <input type="text" id="drag-items" value="${escapeHtml(itemsStr)}" placeholder="Ví dụ: điện năng | hóa năng | cơ năng" oninput="window.updateLivePreview()">
           </label>
           <label class="field">
             <span>Đáp án ghép nối (dạng o1=i1 | o2=i2...)</span>
-            <input type="text" id="drag-corr" value="${corrStr}" placeholder="Ví dụ: o1=item1 | o2=item2" oninput="window.updateLivePreview()">
+            <input type="text" id="drag-corr" value="${escapeHtml(corrStr)}" placeholder="Ví dụ: o1=item1 | o2=item2" oninput="window.updateLivePreview()">
           </label>
         </div>
       `;
@@ -1138,7 +1148,7 @@
             💡 Lời giải chi tiết:
           </h5>
           <div style="font-size: 13.5px; line-height: 1.7; color: #475569;">
-            ${selectedQ.explanation.replace(/\n/g, "<br>")}
+            ${safeHtml(selectedQ.explanation.replace(/\n/g, "<br>"))}
           </div>
         `;
         qMiddle.appendChild(expDiv);
@@ -1180,7 +1190,7 @@
           return '<img ' + (prefix || '') + 'src=' + quote + newSrc + quote;
         });
 
-        passageBody.innerHTML = passageHtml;
+        passageBody.innerHTML = safeHtml(passageHtml);
         passageCard.appendChild(passageBody);
         previewEl.appendChild(passageCard);
         
@@ -1266,7 +1276,7 @@
               💡 Lời giải chi tiết:
             </h5>
             <div style="font-size: 13.5px; line-height: 1.7; color: #475569;">
-              ${q.explanation.replace(/\n/g, "<br>")}
+              ${safeHtml(q.explanation.replace(/\n/g, "<br>"))}
             </div>
           `;
           qMiddle.appendChild(expDiv);
@@ -1292,7 +1302,7 @@
       passageBody.addEventListener("focus", function () {
         var textarea = document.getElementById("g-passage");
         if (textarea) {
-          passageBody.innerHTML = textarea.value;
+          passageBody.innerHTML = safeHtml(textarea.value);
         }
       });
 
@@ -1323,7 +1333,7 @@
         qBody.addEventListener("focus", function () {
           var textarea = document.getElementById("q-text");
           if (textarea) {
-            qBody.innerHTML = textarea.value;
+            qBody.innerHTML = safeHtml(textarea.value);
           }
         });
 

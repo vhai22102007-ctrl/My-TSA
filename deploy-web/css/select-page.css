@@ -2933,23 +2933,15 @@
       .course-card {
         width: 100%;
         max-width: 100% !important;
-        background: #ffffff;
         border: 1.5px solid #e2e8f0;
         border-radius: 14px !important;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        height: 100% !important;
-        min-height: 0 !important;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                     box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                     border-color 0.25s ease;
-        cursor: pointer;
       }
 
       .course-card:hover {
-        transform: translateY(-4px);
         box-shadow: 0 14px 28px -4px rgba(15, 90, 158, 0.12), 0 6px 14px -2px rgba(15, 90, 158, 0.06);
         border-color: #93c5fd;
       }
@@ -4621,9 +4613,6 @@
       background: transparent;
       border: none;
       color: #94a3b8;
-      display: flex;
-      align-items: center;
-      gap: 8px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -4724,9 +4713,7 @@
       padding: 18px 22px;
       background: #fff;
       border-bottom: 1px solid #f1f5f9;
-      display: flex;
       align-items: flex-start;
-      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
     }
@@ -4747,10 +4734,10 @@
     #course-study-modal .study-doc-link:hover { background: #eff6ff; }
     #course-study-modal .lesson-info-right { flex-shrink: 0; display: flex; align-items: center; }
     #course-study-modal .lesson-complete-btn {
-      display: flex; align-items: center; gap: 6px;
+      display: flex; gap: 6px;
       padding: 9px 16px; font-size: 13px; font-weight: 700;
       border-radius: 8px; border: 1.5px solid #e2e8f0;
-      background: #fff; color: #374151; cursor: pointer; transition: all 0.2s;
+      background: #fff; color: #374151;
     }
     #course-study-modal .lesson-complete-btn:hover {
       background: #f0fdf4; border-color: #86efac; color: #166534;
@@ -4785,7 +4772,7 @@
     #course-study-modal .study-sidebar-tab:hover:not(.active) { color: #0f172a; }
 
     #course-study-modal .study-progress-wrap {
-      padding: 12px 16px; border-bottom: 1px solid #f1f5f9; flex-shrink: 0;
+      padding: 12px 16px; flex-shrink: 0;
     }
     #course-study-modal .study-progress-label {
       display: flex; justify-content: space-between;
@@ -4853,7 +4840,6 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      border-radius: 0 4px 4px 0 !important;
     }
     #course-study-modal .tree-bai-row {
       display: flex;
@@ -4884,7 +4870,6 @@
     #course-study-modal .tree-row-icon {
       width: 28px; height: 28px; border-radius: 50%;
       background: #f1f5f9; border: 1.5px solid #e2e8f0;
-      display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; color: #475569;
     }
     #course-study-modal .tree-bai-row.active .tree-row-icon {
@@ -5045,8 +5030,6 @@
       background: #ffffff !important;
       color: #94a3b8 !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.05em !important;
       padding: 16px 16px 8px !important;
       border-top: none !important;
     }
@@ -5123,28 +5106,10 @@
 
     /* FINAL COURSE TREE POLISH */
     #course-study-modal .tree-chapter-header {
-      width: 100% !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 10px !important;
-      background: #f1f5f9 !important;
-      color: #1e293b !important;
       font-family: inherit !important;
-      font-size: 14px !important;
-      font-weight: 700 !important;
       letter-spacing: 0.05em !important;
-      line-height: 1.4 !important;
       text-align: left !important;
       text-transform: uppercase !important;
-      padding: 12px 16px !important;
-      border: 0 !important;
-      border-left: 4px solid #0f5a9e !important;
-      cursor: pointer !important;
-      overflow: visible !important;
-      height: auto !important;
-      min-height: 0 !important;
-      margin-top: 10px !important;
       border-radius: 8px !important;
     }
 
@@ -5386,7 +5351,6 @@
 
     #course-study-modal .study-lesson-title {
       font-size: 19px !important;
-      font-weight: 700 !important;
       color: #1e293b !important;
       font-family: system-ui, -apple-system, sans-serif !important;
     }
@@ -8474,16 +8438,11 @@
     .lib-pill-btn {
       background: #ffffff !important;
       border: 1.5px solid #e2e8f0 !important;
-      border-radius: 8px !important;
       padding: 8px 16px !important;
       font-size: 14px !important;
-      font-weight: 700 !important;
       color: #475569 !important;
       cursor: pointer !important;
-      display: inline-flex !important;
-      align-items: center !important;
       gap: 6px !important;
-      transition: all 0.2s ease !important;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
     }
     .lib-pill-btn:hover {
@@ -8492,9 +8451,6 @@
       color: #1e293b !important;
     }
     .lib-pill-btn.active {
-      background: #0f5a9e !important;
-      color: #ffffff !important;
-      border-color: #0f5a9e !important;
       box-shadow: 0 4px 10px rgba(15, 90, 158, 0.2) !important;
     }
     .pill-icon {
@@ -8525,237 +8481,38 @@
     .lib-doc-card {
       background: #ffffff !important;
       border: 1px solid #e2e8f0 !important;
-      border-radius: 8px !important;
       padding: 16px !important;
-      display: flex !important;
-      gap: 16px !important;
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-      cursor: pointer !important;
-      text-decoration: none !important;
-      color: inherit !important;
       box-shadow: 0 1px 3px rgba(0,0,0,0.02) !important;
     }
-    .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05) !important;
-      border-color: #cbd5e1 !important;
-    }
     .lib-doc-pdf-icon {
-      width: 56px !important;
-      height: 70px !important;
       background: #fef2f2 !important;
       border: 1.5px solid #fee2e2 !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #ef4444 !important;
       width: 28px !important;
       height: 28px !important;
     }
     .lib-doc-pdf-icon span {
-      font-size: 12px !important;
-      font-weight: 700 !important;
       color: #ef4444 !important;
       margin-top: 2px !important;
     }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-    }
-    .lib-doc-title {
-      font-size: 14.5px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
-      margin: 0 0 8px !important;
-      line-height: 1.45 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-    .lib-doc-tags {
-      display: flex !important;
-      gap: 6px !important;
-      margin-bottom: 8px !important;
-      flex-wrap: wrap !important;
-    }
-    .lib-doc-tag {
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      padding: 3px 8px !important;
-      border-radius: 99px !important;
-      text-transform: uppercase !important;
-    }
-    .lib-doc-tag.subject {
-      background: #e0f2fe !important;
-      color: #0369a1 !important;
-    }
-    .lib-doc-tag.class {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-    }
-    .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      gap: 12px !important;
-      font-size: 12px !important;
-      color: #94a3b8 !important;
-    }
-    .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
-      gap: 4px !important;
-    }
-
-    .lib-folder-item {
-      background: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 8px !important;
-      padding: 12px !important;
-      display: flex !important;
-      gap: 12px !important;
-      align-items: center !important;
-      transition: border-color 0.2s, box-shadow 0.2s !important;
-      cursor: pointer !important;
-    }
-    .lib-folder-item:hover {
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
-    }
-    .lib-folder-icon {
-      width: 44px !important;
-      height: 38px !important;
-      background: #e0f2fe !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      color: #0284c7 !important;
-      flex-shrink: 0 !important;
-    }
-    .lib-folder-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-    }
-    .lib-folder-title {
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
-      color: #334155 !important;
-      margin: 0 0 3px !important;
-      white-space: nowrap !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-    }
-    .lib-folder-subtext {
-      font-size: 12px !important;
-      color: #64748b !important;
-      margin: 0 0 6px !important;
-    }
-    .lib-folder-badge {
-      display: inline-block !important;
-      font-size: 10px !important;
-      font-weight: 700 !important;
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-      padding: 1px 6px !important;
-      border-radius: 8px !important;
-    }
 
     /* Dark Mode Theme Support */
-    .select-page[data-theme="dark"] .lib-pill-btn {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-pill-btn:hover {
-      background: #334155 !important;
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-pill-btn.active {
-      background: #3b82f6 !important;
-      border-color: #3b82f6 !important;
-      color: #ffffff !important;
-    }
-    .select-page[data-theme="dark"] .lib-sub-tab {
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-sub-tab.active {
-      color: #3b82f6 !important;
-      border-bottom-color: #3b82f6 !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-card {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-card:hover {
-      border-color: #475569 !important;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2) !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-title {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-tag.class {
-      background: #334155 !important;
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-card {
-      background: #0f172a !important;
-      border-color: #1e293b !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-card h4 {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-item {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-item:hover {
-      border-color: #475569 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-title {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-badge {
-      background: #334155 !important;
-      color: #94a3b8 !important;
-    }
     .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05) !important;
       border-color: #cbd5e1 !important;
     }
     .lib-doc-pdf-icon {
-      width: 72px !important;
       height: 90px !important;
       background: linear-gradient(135deg, transparent 14px, #ffffff 14px) !important;
       border: 1px solid #cbd5e1 !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
       justify-content: center !important;
-      flex-shrink: 0 !important;
-      position: relative !important;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
     }
     .lib-doc-pdf-icon::before {
       content: '' !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
-      width: 14px !important;
-      height: 14px !important;
       background: #cbd5e1 !important; /* light grey fold */
-      border-bottom-left-radius: 4px !important;
       border-top-right-radius: 0 !important;
       box-shadow: -1px 1px 2px rgba(0,0,0,0.05) !important;
     }
@@ -8775,180 +8532,8 @@
       border-bottom-left-radius: 7px !important;
       border-bottom-right-radius: 7px !important;
     }
-    .lib-doc-pdf-icon svg {
-      color: #dc2626 !important;
-      width: 32px !important;
-      height: 32px !important;
-      margin-top: -10px !important;
-    }
-    .lib-doc-pdf-icon span {
-      display: none !important;
-    }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-    }
-    .lib-doc-title {
-      font-size: 14.5px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
-      margin: 0 0 8px !important;
-      line-height: 1.45 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-    .lib-doc-tags {
-      display: flex !important;
-      gap: 6px !important;
-      margin-bottom: 8px !important;
-      flex-wrap: wrap !important;
-    }
-    .lib-doc-tag {
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      padding: 3px 8px !important;
-      border-radius: 99px !important;
-      text-transform: uppercase !important;
-    }
-    .lib-doc-tag.subject {
-      background: #e0f2fe !important;
-      color: #0369a1 !important;
-    }
-    .lib-doc-tag.class {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-    }
-    .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      gap: 12px !important;
-      font-size: 12px !important;
-      color: #94a3b8 !important;
-    }
-    .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
-      gap: 4px !important;
-    }
-
-    .lib-folder-item {
-      background: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 8px !important;
-      padding: 12px !important;
-      display: flex !important;
-      gap: 12px !important;
-      align-items: center !important;
-      transition: border-color 0.2s, box-shadow 0.2s !important;
-      cursor: pointer !important;
-    }
-    .lib-folder-item:hover {
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
-    }
-    .lib-folder-icon {
-      width: 44px !important;
-      height: 38px !important;
-      background: #e0f2fe !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      color: #0284c7 !important;
-      flex-shrink: 0 !important;
-    }
-    .lib-folder-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-    }
-    .lib-folder-title {
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
-      color: #334155 !important;
-      margin: 0 0 3px !important;
-      white-space: nowrap !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-    }
-    .lib-folder-subtext {
-      font-size: 12px !important;
-      color: #64748b !important;
-      margin: 0 0 6px !important;
-    }
-    .lib-folder-badge {
-      display: inline-block !important;
-      font-size: 10px !important;
-      font-weight: 700 !important;
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-      padding: 1px 6px !important;
-      border-radius: 8px !important;
-    }
 
     /* Dark Mode Theme Support */
-    .select-page[data-theme="dark"] .lib-pill-btn {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-pill-btn:hover {
-      background: #334155 !important;
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-pill-btn.active {
-      background: #3b82f6 !important;
-      border-color: #3b82f6 !important;
-      color: #ffffff !important;
-    }
-    .select-page[data-theme="dark"] .lib-sub-tab {
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-sub-tab.active {
-      color: #3b82f6 !important;
-      border-bottom-color: #3b82f6 !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-card {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-card:hover {
-      border-color: #475569 !important;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2) !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-title {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-doc-tag.class {
-      background: #334155 !important;
-      color: #94a3b8 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-card {
-      background: #0f172a !important;
-      border-color: #1e293b !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-card h4 {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-item {
-      background: #1e293b !important;
-      border-color: #334155 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-item:hover {
-      border-color: #475569 !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-title {
-      color: #f8fafc !important;
-    }
-    .select-page[data-theme="dark"] .lib-folder-badge {
-      background: #334155 !important;
-      color: #94a3b8 !important;
-    }
 
     @media (max-width: 992px) {
       .library-main-layout {
@@ -8960,53 +8545,22 @@
     }
 
     /* Sidebar hide/collapse for full-screen Document Library */
-    .tsa-shell.hide-sidebar .tsa-sidebar {
-      display: none !important;
-    }
-    .tsa-shell.hide-sidebar .tsa-content {
-      margin-left: 0 !important;
-      padding-left: 24px !important;
-      padding-right: 24px !important;
-    }
     .lib-doc-pdf-icon svg {
       color: #dc2626 !important;
-      width: 32px !important;
-      height: 32px !important;
       margin-top: -10px !important;
     }
     .lib-doc-pdf-icon span {
       display: none !important;
     }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-    }
     .lib-doc-title {
-      font-size: 14.5px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
       margin: 0 0 8px !important;
-      line-height: 1.45 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
     }
     .lib-doc-tags {
-      display: flex !important;
-      gap: 6px !important;
       margin-bottom: 8px !important;
-      flex-wrap: wrap !important;
     }
     .lib-doc-tag {
       font-size: 11px !important;
-      font-weight: 700 !important;
       padding: 3px 8px !important;
-      border-radius: 99px !important;
-      text-transform: uppercase !important;
     }
     .lib-doc-tag.subject {
       background: #e0f2fe !important;
@@ -9017,28 +8571,14 @@
       color: #475569 !important;
     }
     .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
       gap: 12px !important;
-      font-size: 12px !important;
-      color: #94a3b8 !important;
-    }
-    .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
-      gap: 4px !important;
     }
 
     .lib-folder-item {
-      background: #ffffff !important;
       border: 1px solid #e2e8f0 !important;
       border-radius: 8px !important;
       padding: 12px !important;
-      display: flex !important;
-      gap: 12px !important;
-      align-items: center !important;
       transition: border-color 0.2s, box-shadow 0.2s !important;
-      cursor: pointer !important;
     }
     .lib-folder-item:hover {
       border-color: #cbd5e1 !important;
@@ -9046,37 +8586,19 @@
     }
     .lib-folder-icon {
       width: 44px !important;
-      height: 38px !important;
       background: #e0f2fe !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
       color: #0284c7 !important;
-      flex-shrink: 0 !important;
-    }
-    .lib-folder-info {
-      flex: 1 !important;
-      min-width: 0 !important;
     }
     .lib-folder-title {
       font-size: 13.5px !important;
-      font-weight: 700 !important;
       color: #334155 !important;
       margin: 0 0 3px !important;
-      white-space: nowrap !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
     }
     .lib-folder-subtext {
-      font-size: 12px !important;
-      color: #64748b !important;
       margin: 0 0 6px !important;
     }
     .lib-folder-badge {
-      display: inline-block !important;
       font-size: 10px !important;
-      font-weight: 700 !important;
       background: #f1f5f9 !important;
       color: #475569 !important;
       padding: 1px 6px !important;
@@ -9129,7 +8651,6 @@
       color: #f8fafc !important;
     }
     .select-page[data-theme="dark"] .lib-folder-item {
-      background: #1e293b !important;
       border-color: #334155 !important;
     }
     .select-page[data-theme="dark"] .lib-folder-item:hover {
@@ -9188,54 +8709,22 @@
       background: #f1f5f9 !important;
       border: 1px solid #e2e8f0 !important;
       color: #334155 !important;
-      transition: all 0.2s ease !important;
-      font-weight: 700 !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-    }
-    .lib-pill-btn:hover {
-      background: #e2e8f0 !important;
     }
     .lib-pill-btn.active {
-      background: #0f5a9e !important;
       border-color: #0f5a9e !important;
-      color: #ffffff !important;
     }
     .pill-svg-icon {
       color: #0f5a9e !important;
-      flex-shrink: 0 !important;
-      transition: all 0.2s ease !important;
-    }
-    .lib-pill-btn.active .pill-svg-icon {
-      color: #ffffff !important;
-    }
-    .pill-fill-part {
-      fill: #dbeafe !important;
-      transition: fill 0.2s ease !important;
-    }
-    .lib-pill-btn.active .pill-fill-part {
-      fill: rgba(255, 255, 255, 0.25) !important;
     }
 
     /* Document Library Overrides to match Image 3 exactly */
     .lib-doc-pdf-icon {
       width: 56px !important;
       height: 70px !important;
-      background: #ffffff !important;
-      border: 1.5px solid #e2e8f0 !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
       justify-content: flex-start !important;
       padding-top: 10px !important;
-      flex-shrink: 0 !important;
-      position: relative !important;
-      overflow: hidden !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #ef4444 !important;
       width: 30px !important;
       height: 30px !important;
     }
@@ -9244,33 +8733,14 @@
       bottom: 0 !important;
       left: 0 !important;
       right: 0 !important;
-      background: #ef4444 !important;
-      color: #ffffff !important;
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
       padding: 2.5px 0 !important;
-      margin: 0 !important;
       text-transform: uppercase !important;
-      display: block !important;
     }
     .lib-doc-tag {
-      font-size: 12px !important;
-      font-weight: 700 !important;
       padding: 4px 10px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-    }
-    .lib-doc-tag.subject {
-      background: #0f5a9e !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.class {
-      background: #0f5a9e !important;
-      color: #ffffff !important;
     }
 
     /* Fresh and borderless search inputs background to match the mockup */
@@ -9290,17 +8760,8 @@
     /* Category pills style matching */
     .lib-pill-btn {
       background: var(--page-bg) !important;
-      border: none !important;
-      color: #1e293b !important;
-      font-size: 15px !important;
-      font-weight: 700 !important;
       padding: 10px 20px !important;
-      border-radius: 8px !important;
-      transition: all 0.2s ease !important;
-      display: inline-flex !important;
-      align-items: center !important;
       justify-content: center !important;
-      gap: 8px !important;
       height: 42px !important;
       box-sizing: border-box !important;
     }
@@ -9311,10 +8772,6 @@
     .lib-pill-btn.active {
       background: #0f5a9e !important;
       border: none !important;
-      color: #ffffff !important;
-    }
-    .lib-pill-btn.active .pill-svg-icon {
-      color: #ffffff !important;
     }
 
     /* Show tab header title specifically on Document Library, History, and Account tabs */
@@ -9354,11 +8811,6 @@
     }
 
     /* Library documents grid forced to exactly 2 columns on desktop, 1 on mobile */
-    .library-docs-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 16px !important;
-    }
     @media (max-width: 767px) {
       .library-docs-grid {
         grid-template-columns: 1fr !important;
@@ -9370,66 +8822,25 @@
       background: #0f5a9e !important;
       color: white !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
       padding: 3px 12px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
-      text-align: center !important;
-      display: inline-block !important;
     }
 
 /* ==========================================
    LIBRARY STYLES OVERRIDES FOR WHITE BG & MOBILE RESPONSIVE
    ========================================== */
 /* Root page-bg override removed to allow global #f3f4f5 page background */
-
-.library-docs-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 16px !important;
-}
 @media (max-width: 900px) {
   .library-docs-grid {
     grid-template-columns: 1fr !important;
   }
 }
-
-.lib-doc-card {
-  background: #f1f3f5 !important;
-  border: 1px solid transparent !important;
-  border-radius: 8px !important;
-  padding: 10px 16px !important;
-  display: flex !important;
-  gap: 16px !important;
-  align-items: center !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-  cursor: pointer !important;
-  text-decoration: none !important;
-  color: inherit !important;
-  box-shadow: none !important;
-}
-.lib-doc-card:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
-}
 .lib-doc-pdf-icon {
-  position: relative !important;
-  width: 54px !important;
   height: 68px !important;
   background: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-shrink: 0 !important;
-  overflow: hidden !important;
   box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
 }
 .lib-doc-pdf-icon::before {
-  content: "" !important;
-  position: absolute !important;
   top: -1.5px !important;
   right: -1.5px !important;
   width: 14px !important;
@@ -9439,92 +8850,33 @@
   border-top-right-radius: 8px !important;
 }
 .lib-doc-pdf-icon svg {
-  color: #ef4444 !important;
   width: 22px !important;
   height: 22px !important;
-  margin-top: 8px !important;
 }
 .lib-doc-pdf-icon span {
-  width: 100% !important;
   background: #ef4444 !important;
-  color: #ffffff !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  text-align: center !important;
   padding: 3px 0 !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0.5px !important;
-  display: block !important;
 }
 .lib-doc-info {
-  flex: 1 !important;
-  min-width: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
   justify-content: center !important;
   gap: 4px !important;
 }
-.lib-doc-title {
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  color: #1e293b !important;
-  margin: 0 !important;
-  line-height: 1.4 !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-}
-.lib-doc-tags {
-  display: flex !important;
-  gap: 6px !important;
-  margin: 0 !important;
-  flex-wrap: wrap !important;
-}
 .lib-doc-tag {
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  padding: 3px 12px !important;
-  border-radius: 99px !important;
   text-transform: uppercase !important;
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
-}
-.lib-doc-tag.subject {
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
-}
-.lib-doc-tag.class {
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
 }
 .lib-doc-meta {
-  display: flex !important;
-  align-items: center !important;
   gap: 16px !important;
-  font-size: 12px !important;
   color: #94a3b8 !important;
 }
 .lib-doc-meta-item {
-  display: flex !important;
-  align-items: center !important;
   gap: 4px !important;
 }
 
 .lib-folder-item {
-  background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 10px !important;
   padding: 8px 12px !important;
-  display: flex !important;
   gap: 12px !important;
-  align-items: center !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-  cursor: pointer !important;
 }
 .lib-folder-item:hover {
-  transform: translateY(-2px) !important;
-  border-color: #0f5a9e !important;
   box-shadow: 0 6px 16px rgba(15, 90, 158, 0.1) !important;
 }
 .lib-folder-icon {
@@ -9541,36 +8893,19 @@
   box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
 }
 .lib-folder-info {
-  flex: 1 !important;
-  min-width: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
   gap: 2px !important;
 }
 .lib-folder-title {
   font-size: 14px !important;
-  font-weight: 700 !important;
-  color: #1e293b !important;
-  margin: 0 !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
   text-overflow: ellipsis !important;
   line-height: 1.4 !important;
 }
 .lib-folder-subtext {
   font-size: 12px !important;
-  color: #64748b !important;
-  margin: 0 !important;
 }
 .lib-folder-badge {
-  display: inline-block !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
   padding: 2px 8px !important;
-  border-radius: 99px !important;
   text-transform: uppercase !important;
 }
 
@@ -9578,23 +8913,13 @@
    CATEGORY PILL BUTTON STYLE OVERRIDES
    ========================================== */
 .lib-pill-btn {
-  background: #f0f4f9 !important;
   border: 1px solid #dbeafe !important;
-  color: #1e293b !important;
   height: 46px !important;
   padding: 0 22px !important;
-  border-radius: 8px !important;
   font-size: 15px !important;
-  font-weight: 700 !important;
-  font-family: 'Quicksand', sans-serif !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  transition: all 0.2s ease !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
 }
 .lib-pill-btn:hover {
-  background: #e2eaf4 !important;
   border-color: #cbd8ec !important;
 }
 .lib-pill-btn.active {
@@ -9624,143 +8949,37 @@
    DOCUMENT PDF CARD STYLE OVERRIDES (IMAGE 2 DESIGN)
    ========================================== */
 .lib-doc-card {
-  background: #f1f3f5 !important;
-  border: 1px solid transparent !important;
-  border-radius: 8px !important;
-  padding: 16px 20px !important;
-  display: flex !important;
-  gap: 20px !important;
   align-items: flex-start !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-  cursor: pointer !important;
-  text-decoration: none !important;
-  color: inherit !important;
-  box-shadow: none !important;
-}
-.lib-doc-card:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
 }
 .lib-doc-pdf-icon {
-  position: relative !important;
-  width: 72px !important;
-  height: 96px !important;
-  background: linear-gradient(225deg, transparent 16px, #ffffff 16px) !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-shrink: 0 !important;
-  overflow: hidden !important;
   filter: drop-shadow(0 2px 3px rgba(0,0,0,0.06)) !important;
-}
-.lib-doc-pdf-icon::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 0 !important;
-  right: 0 !important;
-  width: 16px !important;
-  height: 16px !important;
-  background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
-  border-bottom-left-radius: 3px !important;
 }
 .lib-doc-pdf-icon svg {
   color: #ef4444 !important;
-  width: 32px !important;
-  height: 32px !important;
-  margin-top: 14px !important;
 }
 .lib-doc-pdf-icon span {
-  width: 100% !important;
   background: #dc2626 !important;
-  color: #ffffff !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  text-align: center !important;
-  padding: 5px 0 !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0.5px !important;
-  display: block !important;
-}
-.lib-doc-info {
-  flex: 1 !important;
-  min-width: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-self: stretch !important;
-  justify-content: space-between !important;
 }
 .lib-doc-title {
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: #1e293b !important;
   margin: 0 0 10px 0 !important;
-  line-height: 1.45 !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
 }
 .lib-doc-tags {
-  display: flex !important;
-  gap: 8px !important;
   margin-bottom: 12px !important;
-  flex-wrap: wrap !important;
-}
-.lib-doc-tag {
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  padding: 4px 14px !important;
-  border-radius: 99px !important;
-  text-transform: none !important;
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
-}
-.lib-doc-tag.subject {
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
-}
-.lib-doc-tag.class {
-  background: var(--brand-red, #135c97) !important;
-  color: #ffffff !important;
 }
 .lib-doc-divider {
   border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
   margin-bottom: 10px !important;
   width: 100% !important;
 }
-.lib-doc-meta {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  font-size: 13px !important;
-  color: #64748b !important;
-}
-.lib-doc-meta-item {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-}
 
 /* ==========================================
    BORDERLESS & COMPACT CATEGORY PILL OVERRIDES
    ========================================== */
 .lib-pill-btn {
-  background: #f0f4f9 !important;
-  border: none !important;
-  color: #1e293b !important;
   height: 44px !important;
   padding: 0 16px !important;
-  border-radius: 8px !important;
   font-size: 14.5px !important;
-  font-weight: 700 !important;
-  font-family: 'Quicksand', sans-serif !important;
-  display: inline-flex !important;
-  align-items: center !important;
   gap: 8px !important;
-  transition: all 0.2s ease !important;
-  box-shadow: none !important;
 }
 .lib-pill-btn:hover {
   background: #e2eaf4 !important;
@@ -9770,46 +8989,13 @@
    LARGE & WARM RED PDF ICON STYLING OVERRIDES
    ========================================== */
 .lib-doc-pdf-icon svg {
-  color: #c0392b !important;
   width: 44px !important;
   height: 44px !important;
-  margin-top: 12px !important;
-}
-.lib-doc-pdf-icon span {
-  width: 100% !important;
-  background: #c0392b !important;
-  color: #ffffff !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  text-align: center !important;
-  padding: 6px 0 !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0.5px !important;
-  display: block !important;
 }
 
 /* ==========================================
    FOLDER CARD STYLING OVERRIDES (IMAGE DESIGN)
    ========================================== */
-.lib-folder-item {
-  background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 10px !important;
-  padding: 20px 20px !important;
-  min-height: 136px !important;
-  display: flex !important;
-  gap: 18px !important;
-  align-items: center !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-  cursor: pointer !important;
-  box-sizing: border-box !important;
-}
-.lib-folder-item:hover {
-  transform: translateY(-2px) !important;
-  border-color: #0f5a9e !important;
-  box-shadow: 0 8px 20px rgba(15, 90, 158, 0.12) !important;
-}
 .lib-folder-info {
   flex: 1 !important;
   min-width: 0 !important;
@@ -9887,8 +9073,6 @@
    CHAPTER HEADER TEXT CLIPPING FIX
    ========================================== */
 #course-study-modal .tree-chapter-header {
-  align-items: center !important;
-  line-height: 1.4 !important;
   padding: 12px 14px !important;
   overflow: visible !important;
   height: auto !important;
@@ -9947,411 +9131,131 @@
    DOCUMENT CARD DIMENSIONS & LANDSCAPE FORMAT FIX
    ========================================== */
 .lib-doc-card {
-  padding: 12px 16px !important;
-  gap: 16px !important;
   align-items: center !important;
 }
 .lib-doc-pdf-icon {
   width: 54px !important;
   height: 72px !important;
-  background: linear-gradient(225deg, transparent 12px, #ffffff 12px) !important;
-  border-radius: 8px !important;
-}
-.lib-doc-pdf-icon::before {
-  width: 12px !important;
-  height: 12px !important;
-  background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
-  border-bottom-left-radius: 2px !important;
 }
 .lib-doc-pdf-icon svg {
   width: 32px !important;
   height: 32px !important;
-  margin-top: 8px !important;
 }
 .lib-doc-pdf-icon span {
   font-size: 10px !important;
-  padding: 4px 0 !important;
 }
 
 /* ==========================================
    MAPSTUDY ALIGNED DOCUMENT CARD STYLE OVERRIDES
    ========================================== */
     .lib-doc-card {
-      background: #f1f3f5 !important;
-      border: 1px solid transparent !important;
-      border-radius: 8px !important;
-      padding: 16px 20px !important;
-      display: flex !important;
       gap: 20px !important;
-      align-items: stretch !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-      cursor: pointer !important;
-      text-decoration: none !important;
-      color: inherit !important;
-      box-shadow: none !important;
-    }
-    .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
     }
     .lib-doc-pdf-icon {
-      position: relative !important;
       width: 78px !important;
       height: 104px !important;
       background: linear-gradient(225deg, transparent 18px, #ffffff 18px) !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-shrink: 0 !important;
-      overflow: hidden !important;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)) !important;
     }
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
       width: 18px !important;
       height: 18px !important;
-      background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
-      border-bottom-left-radius: 3px !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 42px !important;
       height: 42px !important;
       margin-top: 14px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
-      padding: 6px 0 !important;
-      line-height: 1.2 !important;
-      letter-spacing: 0.5px !important;
-      display: block !important;
-    }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-self: stretch !important;
-      justify-content: space-between !important;
     }
     .lib-doc-title {
       font-size: 15px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
-      margin: 0 !important;
-      line-height: 1.45 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-    .lib-doc-tags {
-      display: flex !important;
-      gap: 8px !important;
-      margin: 0 !important;
-      flex-wrap: wrap !important;
     }
     .lib-doc-tag {
-      font-size: 12px !important;
-      font-weight: 700 !important;
       padding: 4px 14px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.subject {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.class {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
     }
     .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
       font-size: 13px !important;
-      color: #64748b !important;
-      margin: 0 !important;
-    }
-    .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
-      gap: 6px !important;
     }
 
 /* ==========================================
    EXTREMELY COMPACT LANDSCAPE CARD OVERRIDES
    ========================================== */
     .library-docs-grid {
-      display: grid !important;
       grid-template-columns: 1fr !important; /* Maximizes width by making it 1-column */
       gap: 14px !important;
     }
     .lib-doc-card {
-      background: #f1f3f5 !important;
-      border: 1px solid transparent !important;
-      border-radius: 8px !important;
       padding: 10px 16px !important;
-      display: flex !important;
-      gap: 16px !important;
-      align-items: stretch !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-      cursor: pointer !important;
-      text-decoration: none !important;
-      color: inherit !important;
-      box-shadow: none !important;
-    }
-    .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
     }
     .lib-doc-pdf-icon {
-      position: relative !important;
       width: 63px !important;
       height: 84px !important;
       background: linear-gradient(225deg, transparent 12px, #ffffff 12px) !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-shrink: 0 !important;
-      overflow: hidden !important;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)) !important;
     }
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
       width: 12px !important;
       height: 12px !important;
-      background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
       border-bottom-left-radius: 2px !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 34px !important;
       height: 34px !important;
-      margin-top: 10px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
       padding: 4px 0 !important;
-      line-height: 1.2 !important;
-      letter-spacing: 0.5px !important;
-      display: block !important;
-    }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-self: stretch !important;
-      justify-content: space-between !important;
     }
     .lib-doc-title {
       font-size: 14px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
-      margin: 0 !important;
-      line-height: 1.4 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
     }
     .lib-doc-tags {
-      display: flex !important;
       gap: 6px !important;
-      margin: 0 !important;
-      flex-wrap: wrap !important;
     }
     .lib-doc-tag {
       font-size: 11.5px !important;
-      font-weight: 700 !important;
       padding: 2px 10px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.subject {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.class {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
     }
     .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
       font-size: 12px !important;
-      color: #64748b !important;
-      margin: 0 !important;
     }
     .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
       gap: 5px !important;
     }
 
 /* ==========================================
    REVERTED TO 2-COLUMN BALANCED COMPACT OVERRIDES
    ========================================== */
-    .library-docs-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 16px !important;
-    }
     @media (max-width: 900px) {
       .library-docs-grid {
         grid-template-columns: 1fr !important;
       }
     }
-    .lib-doc-card {
-      background: #f1f3f5 !important;
-      border: 1px solid transparent !important;
-      border-radius: 8px !important;
-      padding: 12px 16px !important;
-      display: flex !important;
-      gap: 16px !important;
-      align-items: stretch !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-      cursor: pointer !important;
-      text-decoration: none !important;
-      color: inherit !important;
-      box-shadow: none !important;
-    }
-    .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
-    }
     .lib-doc-pdf-icon {
-      position: relative !important;
       width: 66px !important;
       height: 88px !important;
       background: linear-gradient(225deg, transparent 15px, #ffffff 15px) !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-shrink: 0 !important;
-      overflow: hidden !important;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)) !important;
     }
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
       width: 15px !important;
       height: 15px !important;
-      background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
-      border-bottom-left-radius: 3px !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 36px !important;
       height: 36px !important;
       margin-top: 10px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
       font-size: 11px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
-      padding: 5px 0 !important;
-      line-height: 1.2 !important;
-      letter-spacing: 0.5px !important;
-      display: block !important;
-    }
-    .lib-doc-info {
-      flex: 1 !important;
-      min-width: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-self: stretch !important;
-      justify-content: space-between !important;
     }
     .lib-doc-title {
-      font-size: 14.5px !important;
-      font-weight: 700 !important;
-      color: #1e293b !important;
-      margin: 0 !important;
       line-height: 1.4 !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-    .lib-doc-tags {
-      display: flex !important;
-      gap: 8px !important;
-      margin: 0 !important;
-      flex-wrap: wrap !important;
-    }
-    .lib-doc-tag {
-      font-size: 12px !important;
-      font-weight: 700 !important;
-      padding: 3px 12px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.subject {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-tag.class {
-      background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
-    }
-    .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      font-size: 12.5px !important;
-      color: #64748b !important;
-      margin: 0 !important;
-    }
-    .lib-doc-meta-item {
-      display: flex !important;
-      align-items: center !important;
-      gap: 6px !important;
     }
 
 /* ==========================================
    MAPSTUDY SPECIFIC DOCUMENT CARD SHAPE OVERRIDES
    ========================================== */
     .library-docs-grid {
-      display: grid !important;
       grid-template-columns: repeat(2, 1fr) !important;
-      gap: 16px !important;
     }
     @media (max-width: 900px) {
       .library-docs-grid {
@@ -10359,68 +9263,26 @@
       }
     }
     .lib-doc-card {
-      background: #f1f3f5 !important;
-      border: 1px solid transparent !important;
-      border-radius: 8px !important;
       padding: 12px 16px !important;
-      display: flex !important;
       gap: 16px !important;
-      align-items: stretch !important;
-      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-      cursor: pointer !important;
-      text-decoration: none !important;
-      color: inherit !important;
-      box-shadow: none !important;
-    }
-    .lib-doc-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
     }
     .lib-doc-pdf-icon {
-      position: relative !important;
-      width: 72px !important;
-      height: 96px !important;
       background: linear-gradient(225deg, transparent 16px, #ffffff 16px) !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-shrink: 0 !important;
-      overflow: hidden !important;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)) !important;
     }
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
       width: 16px !important;
       height: 16px !important;
       background: linear-gradient(135deg, #cbd5e1 50%, transparent 50%) !important;
       border-bottom-left-radius: 3px !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 38px !important;
       height: 38px !important;
       margin-top: 12px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
       font-size: 11.5px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
-      padding: 5px 0 !important;
       line-height: 1.2 !important;
-      letter-spacing: 0.5px !important;
-      display: block !important;
-      border-bottom-left-radius: 8px !important;
-      border-bottom-right-radius: 8px !important;
-      margin: 0 !important;
-      box-sizing: border-box !important;
     }
     .lib-doc-info {
       flex: 1 !important;
@@ -10451,25 +9313,15 @@
       font-size: 12px !important;
       font-weight: 700 !important;
       padding: 3px 12px !important;
-      border-radius: 99px !important;
-      text-transform: none !important;
       background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
     }
     .lib-doc-tag.subject {
       background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
     }
     .lib-doc-tag.class {
       background: var(--brand-red, #135c97) !important;
-      color: #ffffff !important;
     }
     .lib-doc-meta {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      font-size: 12.5px !important;
-      color: #64748b !important;
       margin: 0 !important;
     }
     .lib-doc-meta-item {
@@ -10482,99 +9334,47 @@
    LARGER PDF LOGO AND TEXT BOLDNESS OVERRIDES
    ========================================== */
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 52px !important;
       height: 52px !important;
-      margin-top: 8px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
       font-size: 14px !important;
       font-weight: 700 !important;
-      text-align: center !important;
-      padding: 5px 0 !important;
       line-height: 1.1 !important;
       letter-spacing: 0.5px !important;
-      display: block !important;
-      border-bottom-left-radius: 8px !important;
-      border-bottom-right-radius: 8px !important;
-      margin: 0 !important;
-      box-sizing: border-box !important;
     }
 
 /* ==========================================
    LARGER PDF LOOP LOGO, BOLDER TEXT AND 3D FOLD OVERRIDES
    ========================================== */
     .lib-doc-pdf-icon {
-      position: relative !important;
       width: 72px !important;
       height: 96px !important;
       background: linear-gradient(225deg, transparent 20px, #ffffff 20px) !important;
-      border-radius: 8px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-shrink: 0 !important;
-      overflow: hidden !important;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)) !important;
     }
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
-      width: 20px !important;
-      height: 20px !important;
       background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, transparent 50%) !important;
-      filter: drop-shadow(-2px 2px 2px rgba(0,0,0,0.15)) !important;
-      border-bottom-left-radius: 4px !important;
     }
     .lib-doc-pdf-icon svg {
-      color: #c0392b !important;
       width: 58px !important;
       height: 58px !important;
       margin-top: 6px !important;
     }
     .lib-doc-pdf-icon span {
-      width: 100% !important;
-      background: #c0392b !important;
-      color: #ffffff !important;
       font-size: 16px !important;
-      font-weight: 900 !important;
-      text-align: center !important;
       padding: 5px 0 !important;
-      line-height: 1.0 !important;
-      letter-spacing: 0.8px !important;
-      display: block !important;
-      border-bottom-left-radius: 8px !important;
-      border-bottom-right-radius: 8px !important;
-      margin: 0 !important;
-      box-sizing: border-box !important;
     }
 
 /* ==========================================
    LARGER FOLDER ICON & VERTICAL CENTER OVERRIDES
    ========================================== */
-.lib-folder-item {
-  align-items: center !important;
-}
 
 /* ==========================================
    REALISTIC PDF FOLD CORNER ALIGNMENT OVERRIDES
    ========================================== */
     .lib-doc-pdf-icon::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
       width: 20px !important;
       height: 20px !important;
-      background: linear-gradient(225deg, transparent 50%, #cbd5e1 50%, #f1f5f9 100%) !important;
-      filter: drop-shadow(-2px 2px 2px rgba(0,0,0,0.15)) !important;
-      border-bottom-left-radius: 4px !important;
     }
 
 /* ==========================================
@@ -10675,16 +9475,8 @@
    ========================================== */
 #course-study-modal .lib-doc-pdf-icon,
 .lib-doc-pdf-icon {
-  border: none !important;
   background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCAxMDgiIHdpZHRoPSI4MCIgaGVpZ2h0PSIxMDgiPgogIDxkZWZzPgogICAgPCEtLSBHcmFkaWVudCBmb3IgYSBjbGVhbiwgcHJlbWl1bSAzRCBwYXBlciBmb2xkIGZsYXAgLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGRHcmFkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDAlIiBzdG9wLWNvbG9yPSIjZjFmNWY5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNjYmQ1ZTEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPCEtLSBTaGFkb3cgdW5kZXIgdGhlIGZvbGQgZmxhcCAtLT4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2hhZG93R3JhZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSJyZ2JhKDE1LDIzLDQyLDAuMjIpIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9InJnYmEoMTUsMjMsNDIsMCkiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8IS0tIE1haW4gd2hpdGUgcGFnZSB3aXRoIGEgbGFyZ2UgY3VydmVkIGRpYWdvbmFsIHRvcC1yaWdodCBjdXQgLS0+CiAgPHBhdGggZD0iTSA4IDAgTCA0NCAwIFEgNDggMCA1MC44IDIuOCBMIDc3LjIgMjkuMiBRIDgwIDMyIDgwIDM2IEwgODAgMTAwIEEgOCA4IDAgMCAxIDcyIDEwOCBMIDggMTA4IEEgOCA4IDAgMCAxIDAgMTAwIEwgMCA4IEEgOCA4IDAgMCAxIDggMCBaIiBmaWxsPSIjZmZmZmZmIiAvPgogIAogIDwhLS0gU29mdCBzaGFkb3cgdW5kZXIgdGhlIGxhcmdlIGZvbGRlZCBmbGFwIC0tPgogIDxwYXRoIGQ9Ik0gNDggMCBMIDQ4IDI2IFEgNDggMzIgNTQgMzIgTCA4MCAzMiBaIiBmaWxsPSJ1cmwoI3NoYWRvd0dyYWQpIiBvcGFjaXR5PSIwLjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xLjUsIDEuNSkiIC8+CiAgCiAgPCEtLSBMYXJnZSBGb2xkZWQgRmxhcCAocm91bmRlZCB0aXAgYXQgdGhlIGJvdHRvbS1sZWZ0KSAtLT4KICA8cGF0aCBkPSJNIDQ4IDAgTCA0OCAyNiBRIDQ4IDMyIDU0IDMyIEwgODAgMzIgWiIgZmlsbD0idXJsKCNmb2xkR3JhZCkiIC8+Cjwvc3ZnPg==") no-repeat center/contain !important;
-  box-shadow: none !important;
   filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08)) !important;
-  overflow: visible !important;
-}
-
-#course-study-modal .lib-doc-pdf-icon::before,
-.lib-doc-pdf-icon::before {
-  display: none !important;
 }
 
 /* ==========================================
