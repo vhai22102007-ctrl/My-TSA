@@ -1533,146 +1533,37 @@
   }
 
   async function autoSubmitExam() {
-    isSubmitted = true;
-    saveLocalState();
+    if (!examData || isSubmitted || isSubmitting) return;
     clearInterval(timerInterval);
     clearFullscreenRequirement();
+    saveLocalState();
 
-    const isPreview = urlParams.get("preview") === "true";
     const isComposite = (examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_") || examCode.startsWith("TMA") || /^TSA\d+$/i.test(examCode)) && !isSingleSubject;
 
-    if (isComposite && !isPreview) {
-      let completed = {};
-      try {
-        completed = JSON.parse(localStorage.getItem("tsaCompletedSubjects") || "{}") || {};
-      } catch (e) {
-        completed = {};
-      }
-      completed[subject] = true;
-      localStorage.setItem("tsaCompletedSubjects", JSON.stringify(completed));
-      sessionStorage.setItem("tsaSubmittedSubject", "1");
-
-      if (subject === "math" || subject === "reading") {
-        await showCustomAlert(`Hết giờ làm bài phần ${SECTION_LABELS[subject]}! Hệ thống tự động nộp bài phần này.`);
-        window.location.href = `waiting.html?exam=${examCode}`;
-        return;
-      } else if (subject === "science") {
-        let totalCorrect = 0;
-        let totalQuestionsCount = 0;
-        let totalPoints = 0;
-        let totalScoredPoints = 0;
-
-        const mathAnswers = readLocalJson(`exam_answers_${examCode}_math`) || {};
-        const readingAnswers = readLocalJson(`exam_answers_${examCode}_reading`) || {};
-        const scienceAnswers = answers;
-
-        let mathData = { questions: [] };
-        let readingData = { questions: [] };
-        let scienceData = { questions: [] };
-
-        if (rawExamData) {
-          mathData = normalizeExamForSubject(rawExamData, examMetaGlobal, "math");
-          readingData = normalizeExamForSubject(rawExamData, examMetaGlobal, "reading");
-          scienceData = normalizeExamForSubject(rawExamData, examMetaGlobal, "science");
-        } else {
-          scienceData = examData;
-        }
-
-        mathData.questions.forEach((q) => {
-          const pts = 1;
-          totalPoints += pts;
-          totalQuestionsCount++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, mathAnswers[q.question_no])) {
-            totalCorrect++;
-            totalScoredPoints += pts;
-          }
-        });
-
-        readingData.questions.forEach((q) => {
-          const pts = 1;
-          totalPoints += pts;
-          totalQuestionsCount++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, readingAnswers[q.question_no])) {
-            totalCorrect++;
-            totalScoredPoints += pts;
-          }
-        });
-
-        scienceData.questions.forEach((q) => {
-          const pts = 1;
-          totalPoints += pts;
-          totalQuestionsCount++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, scienceAnswers[q.question_no])) {
-            totalCorrect++;
-            totalScoredPoints += pts;
-          }
-        });
-
-        if (hasMockSession) {
-          try {
-            await submitMockAttempt({ math: mathAnswers, reading: readingAnswers, science: scienceAnswers });
-            localStorage.removeItem("tsaCompletedSubjects");
-            leaveExamRoomWithLoading();
-          } catch (error) {
-            isSubmitted = false;
-            saveLocalState();
-            showMockSubmissionError(error);
-          }
-          return;
-        }
-
-        await showCustomAlert(`Hết giờ làm bài phần Khoa học!\nTổng điểm cả kíp thi (Toán, Đọc hiểu, Khoa học):\n- Số câu đúng: ${totalCorrect}/${totalQuestionsCount}\n- Điểm số: ${totalScoredPoints.toFixed(1)}/${totalPoints.toFixed(1)}\n\nNhấn OK để quay về trang chủ.`);
-        await saveResultToSupabase(totalCorrect, totalPoints, totalScoredPoints);
-        try {
-          localStorage.removeItem("tsaCompletedSubjects");
-        } catch (e) {}
-        leaveExamRoom();
-        return;
-      }
+    if (isComposite && (subject === "math" || subject === "reading")) {
+      await showCustomAlert(`Hết giờ làm bài phần ${SECTION_LABELS[subject] || subject}! Hệ thống tự động nộp bài phần này.`);
     } else {
-      let correctCount = 0;
-      let totalPoints = 0;
-      let scoredPoints = 0;
-
-      examData.questions.forEach((q) => {
-        const pts = 1;
-        totalPoints += pts;
-        if (typeof gradeQuestion === "function" && gradeQuestion(q, answers[q.question_no])) {
-          correctCount++;
-          scoredPoints += pts;
-        }
-      });
-
-      if (hasMockSession) {
-        try {
-          await submitMockAttempt({ [subject]: answers });
-          leaveExamRoomWithLoading();
-        } catch (error) {
-          isSubmitted = false;
-          saveLocalState();
-          showMockSubmissionError(error);
-        }
-        return;
-      }
-
-      await showCustomAlert(`Hết giờ làm bài! Bài thi đã tự động được nộp.\n- Số câu đúng: ${correctCount}/${examData.questions.length}\n- Điểm số: ${scoredPoints.toFixed(1)}/${totalPoints.toFixed(1)}\n\nNhấn OK để quay về trang chủ.`);
-      saveResultToSupabase(correctCount, totalPoints, scoredPoints);
-      leaveExamRoom();
+      await showCustomAlert("Hết giờ làm bài! Hệ thống tự động nộp bài thi của bạn.");
     }
+
+    await submitExam(true);
   }
 
-  async function submitExam() {
+  async function submitExam(isAuto) {
     if (!examData) return;
+    const auto = (isAuto === true);
     if (isSubmitted) {
-      await showCustomAlert("Bạn đã nộp bài này rồi.");
+      if (!auto) await showCustomAlert("Bạn đã nộp bài này rồi.");
       return;
     }
     if (isSubmitting) {
       return;
     }
 
-    const answeredCount = examData.questions.filter((q) => hasAnswer(answers[q.question_no])).length;
-    if (!await showCustomConfirm(`Bạn đã làm ${answeredCount}/${examData.questions.length} câu. Bạn chắc chắn muốn nộp bài?`)) return;
+    if (!auto) {
+      const answeredCount = examData.questions.filter((q) => hasAnswer(answers[q.question_no])).length;
+      if (!await showCustomConfirm(`Bạn đã làm ${answeredCount}/${examData.questions.length} câu. Bạn chắc chắn muốn nộp bài?`)) return;
+    }
 
     isSubmitting = true;
     isSubmitted = true;
@@ -1791,22 +1682,38 @@
             const scienceRes = await submitExamToServer(scienceAnswers);
 
             if (mathRes.success && readingRes.success && scienceRes.success) {
+              const serverMathCorrect = (mathRes.correct_count !== undefined) ? Number(mathRes.correct_count) : mathCorrect;
+              const serverMathTotal = (mathRes.total_questions !== undefined) ? Number(mathRes.total_questions) : mathTotal;
+              const serverMathScore = (mathRes.score !== undefined) ? Number(mathRes.score) : mathScore;
+
+              const serverReadingCorrect = (readingRes.correct_count !== undefined) ? Number(readingRes.correct_count) : readingCorrect;
+              const serverReadingTotal = (readingRes.total_questions !== undefined) ? Number(readingRes.total_questions) : readingTotal;
+              const serverReadingScore = (readingRes.score !== undefined) ? Number(readingRes.score) : readingScore;
+
+              const serverScienceCorrect = (scienceRes.correct_count !== undefined) ? Number(scienceRes.correct_count) : scienceCorrect;
+              const serverScienceTotal = (scienceRes.total_questions !== undefined) ? Number(scienceRes.total_questions) : scienceTotal;
+              const serverScienceScore = (scienceRes.score !== undefined) ? Number(scienceRes.score) : scienceScore;
+
+              const serverTotalCorrect = serverMathCorrect + serverReadingCorrect + serverScienceCorrect;
+              const serverTotalQuestions = serverMathTotal + serverReadingTotal + serverScienceTotal;
+              const serverTotalScore = serverMathScore + serverReadingScore + serverScienceScore;
+
               // Save local result for instant modal display
               const localResult = {
                 id: "local_" + Date.now(),
                 exam_code: examCode,
                 user_email: studentInfo.email || studentInfo.code || "local",
                 student_name: studentInfo.name || "Học sinh",
-                correct_count: totalCorrect,
-                total_questions: totalQuestionsCount,
-                score: totalScoredPoints,
+                correct_count: serverTotalCorrect,
+                total_questions: serverTotalQuestions,
+                score: serverTotalScore,
                 created_at: new Date().toISOString(),
-                math_correct: mathCorrect,
-                math_total: mathTotal,
-                reading_correct: readingCorrect,
-                reading_total: readingTotal,
-                science_correct: scienceCorrect,
-                science_total: scienceTotal
+                math_correct: serverMathCorrect,
+                math_total: serverMathTotal,
+                reading_correct: serverReadingCorrect,
+                reading_total: serverReadingTotal,
+                science_correct: serverScienceCorrect,
+                science_total: serverScienceTotal
               };
               localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
 
