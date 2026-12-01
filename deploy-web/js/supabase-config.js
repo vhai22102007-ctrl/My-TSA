@@ -26,32 +26,77 @@ window.TMA_AI_CONFIG = {
       .join('/');
   }
 
-  async function getTeacherToken() {
+  function ensureSupabaseAuthClient() {
+    if (window.supabaseClient && window.supabaseClient.auth) {
+      return window.supabaseClient;
+    }
+    if (window.supabase && typeof window.supabase.createClient === 'function' && window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.anonKey) {
+      window.supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey);
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  function isJwtExpired(token) {
     try {
-      if (window.supabaseClient && window.supabaseClient.auth) {
-        var sessionResult = await window.supabaseClient.auth.getSession();
-        var freshToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
-        if (freshToken) {
-          var currentInfo = JSON.parse(localStorage.getItem('teacherInfo') || '{}');
-          currentInfo.token = freshToken;
-          localStorage.setItem('teacherInfo', JSON.stringify(currentInfo));
-          return freshToken;
+      var parts = String(token || '').split('.');
+      if (parts.length !== 3) return false;
+      var payloadStr = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (payloadStr.length % 4) payloadStr += '=';
+      var payload = JSON.parse(atob(payloadStr));
+      if (!payload || !payload.exp) return false;
+      return (payload.exp * 1000) <= (Date.now() + 30000);
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  async function getTeacherToken(forceRefresh) {
+    var storedInfo = null;
+    try {
+      storedInfo = JSON.parse(localStorage.getItem('teacherInfo') || 'null');
+    } catch (_e) {}
+
+    try {
+      var client = ensureSupabaseAuthClient();
+      if (client && client.auth) {
+        if (!forceRefresh && typeof client.auth.getSession === 'function') {
+          var sessionResult = await client.auth.getSession();
+          var freshToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
+          if (freshToken && !isJwtExpired(freshToken)) {
+            var currentInfo = storedInfo && typeof storedInfo === 'object' ? storedInfo : {};
+            currentInfo.token = freshToken;
+            if (sessionResult.data.session.refresh_token) {
+              currentInfo.refreshToken = sessionResult.data.session.refresh_token;
+            }
+            localStorage.setItem('teacherInfo', JSON.stringify(currentInfo));
+            return freshToken;
+          }
+        }
+        if (typeof client.auth.refreshSession === 'function') {
+          var refreshOpts = (storedInfo && storedInfo.refreshToken) ? { refresh_token: storedInfo.refreshToken } : undefined;
+          var refreshed = await client.auth.refreshSession(refreshOpts);
+          var refreshedSession = refreshed && refreshed.data && refreshed.data.session;
+          if (refreshedSession && refreshedSession.access_token) {
+            var updatedInfo = storedInfo && typeof storedInfo === 'object' ? storedInfo : {};
+            updatedInfo.token = refreshedSession.access_token;
+            if (refreshedSession.refresh_token) {
+              updatedInfo.refreshToken = refreshedSession.refresh_token;
+            }
+            localStorage.setItem('teacherInfo', JSON.stringify(updatedInfo));
+            return refreshedSession.access_token;
+          }
         }
       }
     } catch (error) {
       console.warn('Khong the lam moi phien giao vien cho R2:', error);
     }
 
-    try {
-      var teacherInfo = JSON.parse(localStorage.getItem('teacherInfo') || 'null');
-      return teacherInfo && teacherInfo.token ? String(teacherInfo.token) : '';
-    } catch (error) {
-      return '';
-    }
+    return storedInfo && storedInfo.token && !isJwtExpired(storedInfo.token) ? String(storedInfo.token) : '';
   }
 
   async function gatewayRequest(path, options) {
-    var token = await getTeacherToken();
+    var token = await getTeacherToken(false);
     if (!token) throw new Error('Phien giao vien da het han. Vui long dang nhap lai.');
     var requestOptions = options || {};
     var headers = new Headers(requestOptions.headers || {});
@@ -59,6 +104,13 @@ window.TMA_AI_CONFIG = {
     requestOptions.headers = headers;
 
     var response = await fetch(window.TMA_STORAGE_CONFIG.gatewayUrl + path, requestOptions);
+    if (response.status === 401) {
+      var refreshedToken = await getTeacherToken(true);
+      if (refreshedToken && refreshedToken !== token) {
+        headers.set('Authorization', 'Bearer ' + refreshedToken);
+        response = await fetch(window.TMA_STORAGE_CONFIG.gatewayUrl + path, requestOptions);
+      }
+    }
     var result = await response.json().catch(function () { return {}; });
     if (!response.ok || result.success === false) {
       throw new Error((result.error && (result.error.message || result.error)) || result.message || ('R2 tra ve loi ' + response.status));

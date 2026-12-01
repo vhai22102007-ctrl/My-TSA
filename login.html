@@ -1178,7 +1178,8 @@
                   email: teacher.email,
                   name: teacher.name || "Giáo viên TMA TSA",
                   role: "teacher",
-                  token: authData.session.access_token
+                  token: authData.session.access_token,
+                  refreshToken: authData.session.refresh_token || ""
                 })
               );
               window.location.href = "tma-teacher-portal-vault.html";

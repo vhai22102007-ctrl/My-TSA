@@ -29,29 +29,23 @@
 <body>
   <div class="studio-shell">
     <!-- Header -->
-    <header class="studio-header">
+    <header class="studio-header qb-header">
       <div class="header-left">
-        <a class="icon-button" href="tma-teacher-portal-vault.html" aria-label="Quay lại trang giáo viên" title="Quay lại trang giáo viên">
-          <i data-lucide="arrow-left"></i>
+        <a class="qb-home-btn" href="tma-teacher-portal-vault.html" aria-label="Trang chủ giáo viên" title="Trang chủ giáo viên">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
         </a>
-        <img class="studio-logo" src="https://assets.tmastudy.io.vn/passages/temp/mytsa.svg" alt="TMA TSA">
-        <div class="product-title">
-          <strong>Ngân Hàng Câu Hỏi</strong>
-          <span>Soạn thảo &amp; Phân loại bằng AI</span>
-        </div>
       </div>
       <div class="header-actions">
-        <span class="backend-state checking" id="backend-state">
-          <span class="state-dot"></span>
-          <span id="backend-state-text">Đang kiểm tra AI</span>
-        </span>
-        <button class="button" id="top-ai-extract-btn" onclick="window.openQuestionBankModal()" type="button" style="background: #0f172a; color: white; font-weight: 650; border: none; border-radius: 8px; padding: 0 16px; height: 36px; box-shadow: 0 1px 3px rgba(15,23,42,0.15); display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.15s ease;">
-          <i data-lucide="sparkles" style="width: 15px; height: 15px; color: #f59e0b;"></i>
-          <span>AI Quét Đề &amp; Tự Cắt Ảnh</span>
+        <button class="button qb-ai-btn" id="top-ai-extract-btn" onclick="window.openQuestionBankModal()" type="button">
+          <i data-lucide="sparkles"></i>
+          <span>Quét đề AI</span>
         </button>
-        <button class="button primary" id="sync-btn" onclick="window.syncQuestionBankToCloud()" type="button" style="height: 36px; border-radius: 8px; font-weight: 600; font-size: 13px;">
-          <i data-lucide="cloud-lightning" style="width: 15px; height: 15px;"></i>
-          <span>Đồng bộ R2 Cloud</span>
+        <button class="button qb-sync-btn" id="sync-btn" onclick="window.syncQuestionBankToCloud()" type="button">
+          <i data-lucide="cloud-lightning"></i>
+          <span>Đồng bộ Cloud</span>
         </button>
       </div>
     </header>
@@ -59,109 +53,159 @@
     <!-- Content Layout -->
     <div class="studio-layout">
       
-      <!-- SCREEN 1: LIST VIEW (Datatable + Filters) -->
-      <div id="list-view" class="studio-main" style="max-width: 1400px; margin: 0 auto; width: 100%; padding-top: 18px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px;">
-          <div>
-            <span class="eyebrow" style="font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase;">Kho Lưu Trữ Đề Thi</span>
-            <h1 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0; letter-spacing: -0.02em;" id="page-title">Ngân hàng câu hỏi Toán học</h1>
-          </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <button class="button primary" id="header-add-math-btn" onclick="window.addNewMathQuestion()" type="button" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; border: none; font-weight: 650; border-radius: 8px; padding: 0 14px; height: 34px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(194,39,45,0.2); cursor: pointer;">
-              <i data-lucide="plus" style="width: 15px; height: 15px;"></i>
-              <span>Thêm câu hỏi Toán</span>
-            </button>
-            <button class="button primary" id="header-add-passage-btn" onclick="window.addNewPassage()" type="button" style="display: none; background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; border: none; font-weight: 650; border-radius: 8px; padding: 0 14px; height: 34px; font-size: 13px; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(194,39,45,0.2); cursor: pointer;">
-              <i data-lucide="plus" style="width: 15px; height: 15px;"></i>
-              <span>Thêm Ngữ liệu mới</span>
-            </button>
-          </div>
+      <!-- SCREEN 1: LIST VIEW (LAB 2-Column Layout + Datatable) -->
+      <div id="list-view" class="studio-main qb-main">
+        <!-- Breadcrumb -->
+        <div class="qb-breadcrumb">
+          <a href="tma-teacher-portal-vault.html" title="Trang chủ giáo viên">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </a>
+          <span>&gt;</span>
+          <span class="qb-breadcrumb-current">Ngân hàng câu hỏi</span>
         </div>
 
-        <!-- Large Subject Navigation Tabs -->
-        <div class="subject-tabs">
-          <button class="subject-tab active" id="tab-math" onclick="window.switchSubjectTab('math')" type="button">
-            <i data-lucide="calculator" style="width: 15px; height: 15px;"></i>
-            <span>Tư duy Toán học</span>
-          </button>
-          <button class="subject-tab" id="tab-reading" onclick="window.switchSubjectTab('reading')" type="button">
-            <i data-lucide="book-open" style="width: 15px; height: 15px;"></i>
-            <span>Tư duy Đọc hiểu</span>
-          </button>
-          <button class="subject-tab" id="tab-science" onclick="window.switchSubjectTab('science')" type="button">
-            <i data-lucide="flask-conical" style="width: 15px; height: 15px;"></i>
-            <span>Tư duy Khoa học</span>
-          </button>
-        </div>
-
-        <!-- Filter Panel -->
-        <div class="filter-bar">
-          <div class="filter-group search-group">
-            <div style="position: relative; width: 100%;">
-              <input type="text" id="search-input" oninput="window.applyFilters()" class="filter-control" placeholder="Tìm kiếm nhanh nội dung câu hỏi..." style="padding-left: 30px; width: 100%;">
-              <i data-lucide="search" style="position: absolute; left: 9px; top: 9px; width: 14px; height: 14px; color: var(--muted);"></i>
+        <div class="qb-lab-layout">
+          <!-- Left Sidebar: Danh mục (3 phần TSA) -->
+          <aside class="qb-lab-sidebar">
+            <h3 class="qb-lab-cat-heading">Danh mục</h3>
+            <div class="subject-tabs qb-lab-tabs">
+              <button class="subject-tab active" id="tab-math" onclick="window.switchSubjectTab('math')" type="button">
+                <span class="cat-lab-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <line x1="8" y1="6" x2="16" y2="6"></line>
+                    <line x1="8" y1="10" x2="8.01" y2="10"></line>
+                    <line x1="12" y1="10" x2="12.01" y2="10"></line>
+                    <line x1="16" y1="10" x2="16.01" y2="10"></line>
+                    <line x1="8" y1="14" x2="8.01" y2="14"></line>
+                    <line x1="12" y1="14" x2="12.01" y2="14"></line>
+                    <line x1="16" y1="14" x2="16.01" y2="14"></line>
+                    <line x1="8" y1="18" x2="12" y2="18"></line>
+                    <line x1="16" y1="18" x2="16.01" y2="18"></line>
+                  </svg>
+                </span>
+                <span class="cat-lab-copy">
+                  <span class="cat-lab-title">TƯ DUY TOÁN HỌC</span>
+                  <small class="cat-lab-sub">Hệ thống TMA Study</small>
+                </span>
+              </button>
+              <button class="subject-tab" id="tab-reading" onclick="window.switchSubjectTab('reading')" type="button">
+                <span class="cat-lab-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  </svg>
+                </span>
+                <span class="cat-lab-copy">
+                  <span class="cat-lab-title">TƯ DUY ĐỌC HIỂU</span>
+                  <small class="cat-lab-sub">Hệ thống TMA Study</small>
+                </span>
+              </button>
+              <button class="subject-tab" id="tab-science" onclick="window.switchSubjectTab('science')" type="button">
+                <span class="cat-lab-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 2v7.31"></path>
+                    <path d="M14 9.3V1.99"></path>
+                    <path d="M8.5 2h7"></path>
+                    <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+                    <path d="M5.52 16h12.96"></path>
+                  </svg>
+                </span>
+                <span class="cat-lab-copy">
+                  <span class="cat-lab-title">TƯ DUY KHOA HỌC</span>
+                  <small class="cat-lab-sub">Hệ thống TMA Study</small>
+                </span>
+              </button>
             </div>
-          </div>
-          <div class="filter-group" id="filter-topic-wrapper">
-            <span class="filter-label">Chuyên đề:</span>
-            <select id="filter-topic" onchange="window.applyFilters()" class="filter-control">
-              <option value="all">Tất cả chuyên đề</option>
-            </select>
-          </div>
-          <div class="filter-group" id="filter-difficulty-wrapper">
-            <span class="filter-label">Độ khó:</span>
-            <select id="filter-difficulty" onchange="window.applyFilters()" class="filter-control">
-              <option value="all">Tất cả độ khó</option>
-              <option value="1">Mức 1 (Dễ)</option>
-              <option value="2">Mức 2 (Trung bình)</option>
-              <option value="3">Mức 3 (Khó)</option>
-            </select>
-          </div>
-          <div class="filter-group" id="filter-type-wrapper">
-            <span class="filter-label">Dạng câu hỏi:</span>
-            <select id="filter-type" onchange="window.applyFilters()" class="filter-control">
-              <option value="all">Tất cả dạng</option>
-              <option value="single_choice">Trắc nghiệm</option>
-              <option value="true_false">Đúng / Sai</option>
-              <option value="numeric_answer">Điền số</option>
-              <option value="fill_blank">Điền khuyết</option>
-              <option value="drag_drop">Kéo thả</option>
-            </select>
-          </div>
-        </div>
+          </aside>
 
-        <!-- Datatable -->
-        <div class="table-container">
-          <table class="qb-table">
-            <thead id="qb-table-header">
-              <!-- Populated dynamically based on Math vs Passages -->
-            </thead>
-            <tbody id="qb-table-body">
-              <!-- Rendered dynamically -->
-            </tbody>
-          </table>
-        </div>
+          <!-- Right Content: Header + Search + Filters + Datatable -->
+          <div class="qb-lab-main">
+            <div class="qb-lab-header-row">
+              <h2 class="qb-lab-main-heading" id="page-title">TƯ DUY TOÁN HỌC</h2>
+              <div class="qb-lab-header-actions">
+                <div class="qb-lab-search">
+                  <input type="text" id="search-input" oninput="window.applyFilters()" placeholder="Nhập ID (VD: Math 001) hoặc nội dung...">
+                  <span class="qb-lab-search-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </span>
+                </div>
+                <button class="button primary qb-add-btn" id="header-add-math-btn" onclick="window.addNewMathQuestion()" type="button">
+                  <i data-lucide="plus"></i>
+                  <span>Thêm câu hỏi</span>
+                </button>
+                <button class="button primary qb-add-btn" id="header-add-passage-btn" onclick="window.addNewPassage()" type="button" style="display: none;">
+                  <i data-lucide="plus"></i>
+                  <span>Thêm ngữ liệu</span>
+                </button>
+              </div>
+            </div>
 
-        <!-- Pagination Bar -->
-        <div class="pagination-bar">
-          <div class="pagination-info" id="pagination-info">
-            Đang tải dữ liệu ngân hàng câu hỏi...
-          </div>
-          <div class="pagination-buttons">
-            <button class="button secondary" id="prev-page-btn" onclick="window.prevPage()" type="button" style="height: 34px;">
-              <i data-lucide="chevron-left"></i><span>Trang trước</span>
-            </button>
-            <button class="button secondary" id="next-page-btn" onclick="window.nextPage()" type="button" style="height: 34px;">
-              <span>Trang sau</span><i data-lucide="chevron-right"></i>
-            </button>
+            <!-- Filter Panel -->
+            <div class="filter-bar">
+              <div class="filter-group" id="filter-topic-wrapper">
+                <span class="filter-label">Phân loại:</span>
+                <select id="filter-topic" onchange="window.applyFilters()" class="filter-control">
+                  <option value="all">Tất cả phân loại</option>
+                </select>
+              </div>
+              <div class="filter-group" id="filter-difficulty-wrapper">
+                <span class="filter-label">Mức độ:</span>
+                <select id="filter-difficulty" onchange="window.applyFilters()" class="filter-control">
+                  <option value="all">Tất cả mức độ</option>
+                  <option value="1">M1 (Dễ)</option>
+                  <option value="2">M2 (Trung bình)</option>
+                  <option value="3">M3 (Khó)</option>
+                </select>
+              </div>
+              <div class="filter-group" id="filter-type-wrapper">
+                <span class="filter-label">Dạng câu hỏi:</span>
+                <select id="filter-type" onchange="window.applyFilters()" class="filter-control">
+                  <option value="all">Tất cả dạng</option>
+                  <option value="single_choice">Trắc nghiệm</option>
+                  <option value="true_false">Đúng / Sai</option>
+                  <option value="numeric_answer">Trả lời ngắn</option>
+                  <option value="fill_blank">Điền khuyết</option>
+                  <option value="drag_drop">Kéo thả</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Question Bar Cards List -->
+            <div class="qb-bars-wrapper">
+              <div id="qb-bars-header" class="qb-bars-header">
+                <span>ID</span>
+                <span>PHÂN LOẠI</span>
+                <span>NỘI DUNG CÂU HỎI</span>
+                <span>DẠNG CÂU</span>
+                <span>MỨC ĐỘ</span>
+                <span class="qb-col-right">THAO TÁC</span>
+              </div>
+              <div id="qb-table-body" class="qb-bars-list">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar" id="pagination-bar">
+              <div class="pagination-buttons" aria-label="Phân trang danh sách câu hỏi">
+                <button class="qb-page-btn qb-page-nav" id="prev-page-btn" onclick="window.prevPage()" type="button" title="Trang trước" aria-label="Trang trước">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <div class="qb-page-numbers" id="pagination-pages"></div>
+                <button class="qb-page-btn qb-page-nav" id="next-page-btn" onclick="window.nextPage()" type="button" title="Trang sau" aria-label="Trang sau">
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <div id="editor-view" class="studio-main">
         <div class="editor-header-bar">
-          <button class="qb-action-btn" onclick="window.backToListView()" title="Quay lại danh sách" style="width: 34px; height: 34px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; margin-right: 12px; flex-shrink: 0;">
-            <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+          <button class="qb-home-btn" onclick="window.backToListView()" title="Quay lại danh sách" aria-label="Quay lại danh sách" type="button" style="margin-right: 12px;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
           </button>
           <div style="min-width: 0; flex: 1;">
             <div style="font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;" id="editor-subtitle">TƯ DUY TOÁN HỌC</div>
@@ -171,13 +215,9 @@
             </h2>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-            <span class="backend-state checking" id="editor-backend-state" style="height: 30px; font-size: 12px;">
-              <span class="state-dot"></span>
-              <span id="editor-backend-state-text">EDITOR MODE</span>
-            </span>
-            <button class="button primary" onclick="window.syncQuestionBankToCloud()" type="button" style="height: 30px; font-size: 12px; padding: 0 10px;">
-              <i data-lucide="cloud-lightning" style="width: 12px; height: 12px;"></i>
-              <span>Đồng bộ Cloud</span>
+            <button class="qb-editor-save-btn" id="editor-save-btn" onclick="window.saveActiveQuestionChanges()" type="button">
+              <i data-lucide="save"></i>
+              <span>Lưu câu hỏi</span>
             </button>
           </div>
         </div>
@@ -191,15 +231,11 @@
             </form>
           </section>
 
-          <!-- Dedicated Preview Section (Right Column - Flat style!) -->
-          <section class="test-section">
-            <div style="font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
-              <span>Xem trước hiển thị (Student Preview)</span>
-            </div>
-            <div class="latex-preview" style="overflow-y: auto; flex: 1; min-height: 480px; background: #ffffff;">
+          <!-- Dedicated Preview Section (Right Column - Student View) -->
+          <section class="test-section qb-preview-pane">
+            <div class="latex-preview qb-student-preview-wrap">
               <div id="preview-area">
-                <!-- Live MathJax Preview -->
+                <!-- Live Student Preview -->
               </div>
             </div>
           </section>
@@ -209,154 +245,68 @@
     </div>
   </div>
 
-  <!-- Floating AI Chatbot Widget -->
-  <button class="ai-chatbot-trigger" id="ai-chatbot-trigger" onclick="window.toggleAiChatbot()" title="Trợ lý AI Thần Kỳ" type="button">
-    <i data-lucide="sparkles" style="width: 22px; height: 22px;"></i>
-  </button>
-
-  <div class="ai-chatbot-panel" id="ai-chatbot-panel">
-    <div class="ai-chatbot-header">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span class="state-dot" style="background: #10b981; width: 8px; height: 8px; border-radius: 50%;"></span>
-        <strong style="font-size: 14px;">Trợ Lý AI Soạn Đề</strong>
-      </div>
-      <button class="qb-action-btn" onclick="window.toggleAiChatbot()" style="color: #ffffff; width: 24px; height: 24px;">
-        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
-      </button>
-    </div>
-    
-    <div class="ai-chatbot-body" id="ai-chatbot-body">
-      <div class="ai-chatbot-message assistant">
-        Xin chào thầy cô! Tôi là Trợ lý AI TMA. Tôi có thể giúp phân tích phân loại câu hỏi, viết lời giải LaTeX hoặc đề xuất đề bài. Thầy cô cần hỗ trợ gì ạ?
-      </div>
-    </div>
-
-    <!-- Quick action buttons in chat -->
-    <div style="padding: 8px 12px; background: #ffffff; border-top: 1px solid #e2e8f0;">
-      <div class="ai-chat-quick-actions">
-        <button class="button test-button" onclick="window.runChatbotClassifier()" type="button" style="font-size: 12px; height: 32px; justify-content: center; padding: 0 4px;">
-          <i data-lucide="tag" style="width:12px; height:12px;"></i>
-          <span>Gắn thẻ chuyên đề</span>
-        </button>
-        <button class="button active-button" onclick="window.runChatbotSolver()" type="button" style="font-size: 12px; height: 32px; justify-content: center; padding: 0 4px;">
-          <i data-lucide="brain-circuit" style="width:12px; height:12px;"></i>
-          <span>Viết lời giải LaTeX</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="ai-chatbot-footer">
-      <input type="text" class="ai-chatbot-input" id="ai-chatbot-input" placeholder="Nhập câu hỏi nhờ AI hỗ trợ..." onkeydown="if(event.key==='Enter') window.sendChatbotMessage()">
-      <button class="ai-chatbot-send" onclick="window.sendChatbotMessage()" type="button">
-        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-      </button>
-    </div>
-  </div>
-
   <!-- QUESTION BANK MANAGER MODAL (AI EXTRACTOR & AUTO CROP) -->
-  <div class="modal-backdrop" id="modal-question-bank-manager" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2200; justify-content: center; align-items: center; box-sizing: border-box;">
-    <div class="modal-content" style="background: white; border-radius: 12px; width: 680px; max-width: 92%; max-height: 90vh; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; overflow-y: auto; font-family: 'Inter', sans-serif;">
-      
-      <!-- Header -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 12px rgba(194, 39, 45, 0.3);">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
-          </div>
-          <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #1e293b;">AI Quét Đề &amp; Nạp Ngân Hàng Câu Hỏi</h3>
+  <div class="modal-backdrop qb-ai-modal-backdrop" id="modal-question-bank-manager" style="display: none;">
+    <div class="modal-content qb-ai-modal">
+      <div class="qb-ai-modal-header">
+        <div class="qb-ai-modal-title-wrap">
+          <h3 class="qb-ai-modal-title">Quét đề AI</h3>
+          <span class="qb-ai-target-pill" id="qb-modal-target-badge">Tư duy Toán học</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="background: linear-gradient(135deg, #fff5f6 0%, #ffe4e6 100%); color: #c2272d; font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 20px; border: 1px solid #fecdd3; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(194,39,45,0.08);">
-            <span style="width: 6px; height: 6px; border-radius: 50%; background: #c2272d;"></span>
-            AI MATRIX ENGINE
-          </span>
-          <button type="button" class="btn" onclick="window.closeQuestionBankModal()" style="border-radius: 50%; width: 30px; height: 30px; padding: 0; background: #f1f5f9; border: none; font-size: 15px; font-weight: 700; cursor: pointer; color: #64748b; transition: all 0.2s;">✕</button>
-        </div>
+        <button type="button" class="qb-ai-modal-close" onclick="window.closeQuestionBankModal()" aria-label="Đóng">✕</button>
       </div>
 
-      <!-- Tabs Switcher -->
-      <div style="display: flex; gap: 8px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 12px; margin-top: 4px;">
-        <button type="button" id="qb-tab-btn-file" onclick="window.switchQbAiTab('file')" style="padding: 9px 18px; border-radius: 6px; border: 1.5px solid #c2272d; background: #fff5f6; font-size: 13.5px; font-weight: 750; color: #c2272d; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; font-family: inherit;">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-          Tải PDF / Ảnh Đề Thi (AI Tự Cắt Ảnh)
+      <div class="qb-ai-tabs">
+        <button type="button" class="qb-ai-tab active" id="qb-tab-btn-file" onclick="window.switchQbAiTab('file')">
+          Tải PDF / Ảnh đề thi
         </button>
-        <button type="button" id="qb-tab-btn-text" onclick="window.switchQbAiTab('text')" style="padding: 9px 18px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: #ffffff; font-size: 13.5px; font-weight: 700; color: #64748b; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; font-family: inherit;">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="10" y1="12" x2="20" y2="12"></line><line x1="6" y1="17" x2="20" y2="17"></line></svg>
-          Dán Văn Bản Thô / JSON
+        <button type="button" class="qb-ai-tab" id="qb-tab-btn-text" onclick="window.switchQbAiTab('text')">
+          Dán văn bản / JSON
         </button>
       </div>
 
       <!-- TAB 1: FILE UPLOAD & AUTO CROP -->
-      <div id="qb-mode-file-box" style="display: flex; flex-direction: column; gap: 14px; margin-top: 4px;">
-        <!-- Subject Selection -->
-        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <label style="font-weight: 750; font-size: 14px; color: #0f172a;">1. Chọn phân môn nạp đề:</label>
-          <div style="display: flex; gap: 8px;">
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: #0f172a; cursor: pointer; background: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 12px; border-radius: 6px;">
-              <input type="radio" name="qb-file-subject" value="math" checked style="accent-color: #c2272d;"> Toán học
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: #0f172a; cursor: pointer; background: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 12px; border-radius: 6px;">
-              <input type="radio" name="qb-file-subject" value="reading" style="accent-color: #0f3a78;"> Đọc hiểu
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: #0f172a; cursor: pointer; background: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 12px; border-radius: 6px;">
-              <input type="radio" name="qb-file-subject" value="science" style="accent-color: #0d9488;"> Khoa học
-            </label>
-          </div>
-        </div>
-
-        <!-- File Drag & Drop Zone -->
-        <div id="qb-file-dropzone" style="border: 2px dashed #cbd5e1; border-radius: 8px; padding: 28px 20px; text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.25s ease;" onclick="document.getElementById('qb-file-input').click()">
+      <div id="qb-mode-file-box" class="qb-ai-pane" style="display: flex;">
+        <div id="qb-file-dropzone" class="qb-ai-dropzone" onclick="document.getElementById('qb-file-input').click()">
           <input type="file" id="qb-file-input" accept=".pdf,image/png,image/jpeg,image/webp" multiple style="display: none;" onchange="window.handleQbFileSelect(this.files)">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
-            <div style="background: #fee2e2; color: #c2272d; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            </div>
-            <div style="font-size: 14.5px; font-weight: 750; color: #1e293b;" id="qb-file-name-display">Kéo thả file PDF hoặc ảnh chụp đề thi vào đây</div>
-            <div style="font-size: 12.5px; color: #64748b;">Hỗ trợ tệp <strong>.PDF, .PNG, .JPG</strong> (AI tự đọc chữ, LaTeX, nhận diện dạng câu &amp; cắt đồ thị)</div>
+          <div class="qb-ai-dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           </div>
+          <div class="qb-ai-dropzone-title" id="qb-file-name-display">Chọn hoặc kéo thả file PDF / ảnh đề thi</div>
+          <div class="qb-ai-dropzone-sub">Hỗ trợ .PDF, .PNG, .JPG — Tự tách câu hỏi, phân loại chủ đề, chuẩn hóa LaTeX &amp; cắt hình minh họa</div>
         </div>
 
-        <!-- Status & Progress -->
-        <div id="qb-file-progress-container" style="display: none; flex-direction: column; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span id="qb-file-progress-label" style="font-size: 13px; font-weight: 750; color: #1e293b;">Đang chuẩn bị...</span>
-            <span id="qb-file-progress-pct" style="font-size: 12px; font-weight: 800; color: #c2272d;">0%</span>
+        <div id="qb-file-progress-container" class="qb-ai-progress" style="display: none;">
+          <div class="qb-ai-progress-top">
+            <span id="qb-file-progress-label" class="qb-ai-progress-label">Đang chuẩn bị...</span>
+            <span id="qb-file-progress-pct" class="qb-ai-progress-pct">0%</span>
           </div>
-          <div style="width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
-            <div id="qb-file-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #c2272d 0%, #ef4444 100%); transition: width 0.3s ease;"></div>
+          <div class="qb-ai-progress-track">
+            <div id="qb-file-progress-bar" class="qb-ai-progress-bar"></div>
           </div>
-          <div id="qb-file-log" style="font-size: 12px; color: #475569; font-family: monospace; max-height: 80px; overflow-y: auto; line-height: 1.4;"></div>
+          <div id="qb-file-log" class="qb-ai-progress-log"></div>
         </div>
 
-        <!-- Buttons -->
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 14px;">
-          <button type="button" class="btn" onclick="window.closeQuestionBankModal()" style="padding: 10px 18px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 13.5px; font-weight: 700; color: #64748b; cursor: pointer;">Hủy</button>
-          <button type="button" id="qb-start-scan-btn" class="btn" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; font-weight: 750; padding: 10px 22px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(194, 39, 45, 0.25);" onclick="window.processAiFileExtract()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-            AI Quét Đề &amp; Tự Cắt Ảnh Minh Họa
+        <div class="qb-ai-modal-footer">
+          <button type="button" class="qb-ai-btn-cancel" onclick="window.closeQuestionBankModal()">Hủy</button>
+          <button type="button" id="qb-start-scan-btn" class="qb-ai-btn-submit" onclick="window.processAiFileExtract()">
+            Bắt đầu quét AI
           </button>
         </div>
       </div>
 
-      <!-- TAB 2: RAW TEXT / JSON (MODE TRUYỀN THỐNG) -->
-      <div id="qb-mode-ai-box" style="display: none; flex-direction: column; gap: 14px; margin-top: 4px;">
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #0f172a;">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c2272d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              Dán Văn Bản Thô / Bài Đọc / Đề Thi:
-            </label>
-            <span style="font-size: 12px; font-weight: 700; color: #c2272d; background: #fff5f6; padding: 3px 10px; border-radius: 6px; border: 1px solid #ffe4e6;">⚡ Tự động trích xuất bài đọc &amp; phân loại</span>
-          </div>
-          <textarea id="qb-ai-raw-text" rows="10" placeholder="Ví dụ dán bài đọc Đọc hiểu / Khoa học:&#10;[1] Trên con đường phát triển kiến trúc...&#10;Câu 1. Theo đoạn [1]...&#10;A. Đáp án A   B. Đáp án B   C. Đáp án C   D. Đáp án D&#10;Đáp án đúng: A&#10;&#10;Hoặc dán câu hỏi Toán:&#10;Cho hàm số y = f(x) có đạo hàm f'(x) = x(x-1)^2..." style="width: 100%; border: 1.5px solid #e2e8f0; border-radius: 6px; padding: 12px; font-size: 14px; outline: none; font-family: inherit; box-sizing: border-box; line-height: 1.6; background: #fafafa;" onfocus="this.style.borderColor='#c2272d'; this.style.background='#ffffff';" onblur="this.style.borderColor='#e2e8f0'; this.style.background='#fafafa';"></textarea>
+      <!-- TAB 2: RAW TEXT / JSON -->
+      <div id="qb-mode-ai-box" class="qb-ai-pane" style="display: none;">
+        <div class="qb-ai-text-wrap">
+          <label for="qb-ai-raw-text" class="qb-ai-text-label">Nội dung đề thi / bài đọc / JSON</label>
+          <textarea id="qb-ai-raw-text" class="qb-ai-textarea" rows="10" placeholder="Dán đề thi, bài đọc hoặc JSON câu hỏi vào đây..."></textarea>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 14px;">
-          <div id="qb-ai-status" style="font-size: 14px; font-weight: 700; color: #166534; display: none;"></div>
-          <div style="display: flex; gap: 10px; margin-left: auto;">
-            <button type="button" class="btn" onclick="window.closeQuestionBankModal()" style="padding: 10px 18px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 13.5px; font-weight: 700; color: #64748b; cursor: pointer;">Hủy</button>
-            <button type="button" class="btn" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; font-weight: 750; padding: 10px 22px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(194, 39, 45, 0.25);" onclick="window.processAiSmartExtract()">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-              AI Phân Tích &amp; Nạp Ngân Hàng
+        <div class="qb-ai-modal-footer">
+          <div id="qb-ai-status" class="qb-ai-status" style="display: none;"></div>
+          <div class="qb-ai-footer-actions">
+            <button type="button" class="qb-ai-btn-cancel" onclick="window.closeQuestionBankModal()">Hủy</button>
+            <button type="button" id="qb-start-text-btn" class="qb-ai-btn-submit" onclick="window.processAiSmartExtract()">
+              Phân tích &amp; Nhập
             </button>
           </div>
         </div>

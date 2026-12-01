@@ -1458,9 +1458,9 @@
               </div>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 ${deleteBtnHtml}
-                <a href="tma-question-bank-vault.html" target="_blank" class="btn" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; font-size: 13.5px; font-weight: 700; padding: 9px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.15s;">
+                <a href="tma-question-bank-vault.html" class="btn" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; font-size: 13.5px; font-weight: 700; padding: 9px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.15s;">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c2272d" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                  Mở Ngân Hàng Câu Hỏi Nâng Cao (Vault ↗)
+                  Mở Ngân Hàng Câu Hỏi Nâng Cao (Vault)
                 </a>
                 <button class="btn" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; font-size: 13.5px; font-weight: 700; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(194,39,45,0.25); font-family: inherit; transition: all 0.2s;" onclick="window.openQuestionBankModal()">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>

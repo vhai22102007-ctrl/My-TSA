@@ -10626,12 +10626,17 @@
   align-items: center;
 }
 
+#tab-exam-room.is-lab-courses-page.tab-panel.active,
+#tab-documents.tab-panel.active {
+  padding-top: 0 !important;
+}
+
 #tab-exam-room.is-lab-courses-page .courses-lab-inner,
 #tab-documents .docs-lab-inner {
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 2px 16px 48px 0 !important;
+  padding: 0 16px 40px 0 !important;
 }
 
 #tab-exam-room.is-lab-courses-page .courses-my-header {
@@ -10645,7 +10650,7 @@
   gap: 8px;
   font-size: 14px;
   color: #64748b;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 #tab-exam-room.is-lab-courses-page .courses-lab-breadcrumb a,
@@ -10835,14 +10840,134 @@
 }
 
 #tab-exam-room.is-lab-courses-page .course-hero {
+  position: relative;
   height: auto !important;
   aspect-ratio: 4 / 3 !important;
   border-radius: 5px !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid #dbe4f0 !important;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-  background: #ffffff !important;
+  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%) !important;
   overflow: hidden !important;
-  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-physics {
+  background: linear-gradient(145deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-physics .course-hero-decor,
+#tab-exam-room.is-lab-courses-page .course-hero.theme-physics .course-brand-top,
+#tab-exam-room.is-lab-courses-page .course-hero.theme-physics .course-brand-bottom {
+  color: #3730a3;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-hsa {
+  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 60%, #d1fae5 100%) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-hsa .course-hero-decor {
+  color: #047857;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-vact,
+#tab-exam-room.is-lab-courses-page .course-hero.theme-qda {
+  background: linear-gradient(145deg, #ffffff 0%, #ecfeff 60%, #cffafe 100%) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-vact .course-hero-decor,
+#tab-exam-room.is-lab-courses-page .course-hero.theme-qda .course-hero-decor {
+  color: #0369a1;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-thpt {
+  background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 60%, #ede9fe 100%) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-thpt .course-hero-decor {
+  color: #4338ca;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero.theme-tsa .course-hero-decor {
+  color: #135c97;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#tab-exam-room.is-lab-courses-page .course-decor-svg {
+  position: absolute;
+  right: -12px;
+  bottom: -14px;
+  width: 118px;
+  height: 118px;
+  opacity: 0.14;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero-brand-box {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-cross {
+  font-size: 18px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-top,
+#tab-exam-room.is-lab-courses-page .course-brand-bottom {
+  font-size: 16px;
+  font-weight: 800;
+  color: #135c97;
+  letter-spacing: 0.6px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+#tab-exam-room.is-lab-courses-page .course-brand-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.4px;
 }
 
 #tab-exam-room.is-lab-courses-page .course-card:hover .course-hero {
@@ -10922,43 +11047,62 @@
 /* =========================================================
    DOCUMENTS TAB LAB-STYLE 4-COLUMN SHOWCASE (#tab-documents)
    ========================================================= */
+#tab-exam-room.is-lab-courses-page .docs-lab-header-row,
 #tab-documents .docs-lab-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
+#tab-exam-room.is-lab-courses-page .docs-lab-header-row .courses-lab-main-heading,
 #tab-documents .docs-lab-header-row .courses-lab-main-heading {
   margin: 0;
 }
 
+#tab-exam-room.is-lab-courses-page .docs-lab-search,
 #tab-documents .docs-lab-search {
   position: relative;
-  width: 280px;
+  width: 320px;
   max-width: 100%;
 }
 
+#tab-exam-room.is-lab-courses-page .docs-lab-search #course-search-input,
+#tab-documents .docs-lab-search #lib-search-input,
+#tab-exam-room.is-lab-courses-page .docs-lab-search input,
 #tab-documents .docs-lab-search input {
   width: 100%;
-  padding: 9px 38px 9px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 14px;
-  outline: none;
-  background: #f8fafc;
-  color: #0f172a;
+  padding: 10px 42px 10px 16px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  outline: none !important;
+  background: #e2eefc !important;
+  color: #0f2942 !important;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease;
 }
 
-#tab-documents .docs-lab-search input:focus {
-  border-color: #135c97;
-  background: #ffffff;
+#tab-exam-room.is-lab-courses-page .docs-lab-search input::placeholder,
+#tab-documents .docs-lab-search input::placeholder {
+  color: #4b6b8f !important;
+  opacity: 0.9 !important;
 }
 
+#tab-exam-room.is-lab-courses-page .docs-lab-search input:hover,
+#tab-documents .docs-lab-search input:hover,
+#tab-exam-room.is-lab-courses-page .docs-lab-search #course-search-input:focus,
+#tab-documents .docs-lab-search #lib-search-input:focus {
+  background: #d5e7fb !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .docs-lab-search-icon,
 #tab-documents .docs-lab-search-icon {
   position: absolute;
   right: 12px;
@@ -10967,33 +11111,8 @@
   color: #135c97;
   display: flex;
   align-items: center;
+  justify-content: center;
   pointer-events: none;
-}
-
-#tab-documents .docs-lab-subtabs {
-  display: flex !important;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-#tab-documents .docs-lab-subtabs .lib-sub-tab {
-  padding: 5px 12px !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  border-radius: 5px !important;
-  background: #f1f5f9 !important;
-  color: #475569 !important;
-  border: 1px solid #e2e8f0 !important;
-  cursor: pointer;
-  transition: all 0.15s ease !important;
-}
-
-#tab-documents .docs-lab-subtabs .lib-sub-tab.active {
-  background: #135c97 !important;
-  color: #ffffff !important;
-  border-color: #135c97 !important;
 }
 
 #tab-documents .library-docs-grid {
@@ -11066,22 +11185,43 @@
 
 #tab-documents .lib-doc-brand-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 #tab-documents .lib-doc-brand-logo {
   height: 30px;
   width: auto;
   object-fit: contain;
+  display: block;
 }
 
-#tab-documents .lib-doc-brand-name {
-  font-size: 20px;
+#tab-documents .lib-doc-brand-cross {
+  font-size: 18px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+
+#tab-documents .lib-doc-brand-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
+}
+
+#tab-documents .lib-doc-brand-top,
+#tab-documents .lib-doc-brand-bottom {
+  font-size: 16px;
   font-weight: 800;
   color: #135c97;
   letter-spacing: 0.6px;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 #tab-documents .lib-doc-cover-sub {

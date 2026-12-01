@@ -154,52 +154,119 @@
     throw new Error("Thiếu cấu hình Cloudflare Worker cho dịch vụ AI.");
   }
 
-  async function getTeacherToken() {
+  function ensureSupabaseAuthClient() {
+    if (window.supabaseClient && window.supabaseClient.auth) {
+      return window.supabaseClient;
+    }
+    if (window.supabase && typeof window.supabase.createClient === "function" && window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.anonKey) {
+      window.supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey);
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  function isJwtExpired(token) {
     try {
-      if (window.supabaseClient && window.supabaseClient.auth) {
-        var sessionResult = await window.supabaseClient.auth.getSession();
-        var freshToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
-        if (freshToken) {
-          var currentInfo = JSON.parse(localStorage.getItem("teacherInfo") || "{}");
-          currentInfo.token = freshToken;
-          localStorage.setItem("teacherInfo", JSON.stringify(currentInfo));
-          return freshToken;
+      var parts = String(token || "").split(".");
+      if (parts.length !== 3) return false;
+      var payloadStr = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (payloadStr.length % 4) payloadStr += "=";
+      var payload = JSON.parse(atob(payloadStr));
+      if (!payload || !payload.exp) return false;
+      return (payload.exp * 1000) <= (Date.now() + 30000);
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function createAuthExpiredError(message) {
+    var err = new Error(message || "Phiên đăng nhập giáo viên đã hết hạn. Vui lòng đăng nhập lại.");
+    err.status = 401;
+    err.code = "AUTH_EXPIRED";
+    return err;
+  }
+
+  async function getTeacherToken(forceRefresh) {
+    var teacherInfo = null;
+    try {
+      teacherInfo = JSON.parse(localStorage.getItem("teacherInfo") || "null");
+    } catch (_error) {}
+
+    try {
+      var client = ensureSupabaseAuthClient();
+      if (client && client.auth) {
+        if (!forceRefresh && typeof client.auth.getSession === "function") {
+          var sessionResult = await client.auth.getSession();
+          var session = sessionResult && sessionResult.data && sessionResult.data.session;
+          var freshToken = session && session.access_token;
+          if (freshToken && !isJwtExpired(freshToken)) {
+            var currentInfo = teacherInfo && typeof teacherInfo === "object" ? teacherInfo : {};
+            currentInfo.token = freshToken;
+            if (session.refresh_token) currentInfo.refreshToken = session.refresh_token;
+            localStorage.setItem("teacherInfo", JSON.stringify(currentInfo));
+            return freshToken;
+          }
+        }
+        if (typeof client.auth.refreshSession === "function") {
+          var refreshOpts = (teacherInfo && teacherInfo.refreshToken) ? { refresh_token: teacherInfo.refreshToken } : undefined;
+          var refreshed = await client.auth.refreshSession(refreshOpts);
+          var refreshedSession = refreshed && refreshed.data && refreshed.data.session;
+          if (refreshedSession && refreshedSession.access_token) {
+            var updatedInfo = teacherInfo && typeof teacherInfo === "object" ? teacherInfo : {};
+            updatedInfo.token = refreshedSession.access_token;
+            if (refreshedSession.refresh_token) updatedInfo.refreshToken = refreshedSession.refresh_token;
+            localStorage.setItem("teacherInfo", JSON.stringify(updatedInfo));
+            return refreshedSession.access_token;
+          }
         }
       }
     } catch (error) {
       console.warn("Không thể làm mới phiên giáo viên cho AI:", error);
     }
 
-    try {
-      var teacherInfo = JSON.parse(localStorage.getItem("teacherInfo") || "null");
-      return teacherInfo && teacherInfo.token ? String(teacherInfo.token) : "";
-    } catch (error) {
-      return "";
+    var fallbackToken = teacherInfo && teacherInfo.token ? String(teacherInfo.token) : "";
+    if (fallbackToken && !isJwtExpired(fallbackToken)) {
+      return fallbackToken;
     }
+    return "";
+  }
+
+  async function sendWorkerFetch(endpoint, token, payloadBody, signal) {
+    return fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: payloadBody,
+      signal: signal
+    });
   }
 
   async function request(action, data, options) {
     var opts = options || {};
-    var token = await getTeacherToken();
-    if (!token) throw new Error("Phiên giáo viên đã hết hạn. Vui lòng đăng nhập lại.");
+    var token = await getTeacherToken(false);
+    if (!token) throw createAuthExpiredError();
+
+    var endpoint = getEndpoint();
+    var payloadBody = JSON.stringify({
+      action: action,
+      data: data || {},
+      profile: opts.profile === false ? null : (opts.profile && typeof opts.profile === "object" ? normalizeProfile(opts.profile) : getActiveProfile())
+    });
 
     var controller = new AbortController();
     var timeoutId = window.setTimeout(function () { controller.abort(); }, opts.timeoutMs || REQUEST_TIMEOUT_MS);
 
     try {
-      return await fetch(getEndpoint(), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        },
-        body: JSON.stringify({
-          action: action,
-          data: data || {},
-          profile: opts.profile === false ? null : (opts.profile && typeof opts.profile === "object" ? normalizeProfile(opts.profile) : getActiveProfile())
-        }),
-        signal: controller.signal
-      });
+      var response = await sendWorkerFetch(endpoint, token, payloadBody, controller.signal);
+      if (response.status === 401) {
+        var refreshedToken = await getTeacherToken(true);
+        if (refreshedToken && refreshedToken !== token) {
+          response = await sendWorkerFetch(endpoint, refreshedToken, payloadBody, controller.signal);
+        }
+      }
+      return response;
     } catch (error) {
       if (error && error.name === "AbortError") {
         throw new Error("AI phản hồi quá lâu. Hãy rút gọn dữ liệu hoặc thử lại.");
@@ -217,6 +284,9 @@
   async function health() {
     var response = await request("health", {}, { profile: false, timeoutMs: 15000 });
     var body = await response.json().catch(function () { return {}; });
+    if (response.status === 401) {
+      throw createAuthExpiredError(body && body.error && body.error.message ? body.error.message : undefined);
+    }
     if (!response.ok) throw new Error(body && body.error && body.error.message ? body.error.message : "Backend AI chưa sẵn sàng.");
     return body;
   }

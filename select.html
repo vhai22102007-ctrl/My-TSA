@@ -1390,7 +1390,15 @@
 
               <!-- Dynamic Grid of Courses -->
               <div class="courses-lab-main">
-                <h2 class="courses-lab-main-heading" id="courses-lab-main-heading">KHOÁ HỌC</h2>
+                <div class="docs-lab-header-row courses-lab-header-row">
+                  <h2 class="courses-lab-main-heading" id="courses-lab-main-heading">KHOÁ HỌC</h2>
+                  <div class="library-search-box docs-lab-search courses-lab-search">
+                    <input type="text" id="course-search-input" placeholder="Tìm kiếm khóa học..." oninput="window.onCourseSearchInput()">
+                    <span class="docs-lab-search-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </span>
+                  </div>
+                </div>
                 <div class="course-grid-full" id="exam-room-courses-grid">
                   <!-- Rendered dynamically -->
                 </div>
@@ -1613,11 +1621,6 @@
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     </span>
                   </div>
-                </div>
-
-                <!-- Subject Filter Pills -->
-                <div class="library-subject-tabs docs-lab-subtabs">
-                  <button class="lib-sub-tab active" data-subject="ALL" onclick="window.filterLibrarySubject('ALL')">Tất cả</button>
                 </div>
 
                 <!-- 4-Column Documents Grid -->

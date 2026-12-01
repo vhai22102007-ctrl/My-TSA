@@ -1812,12 +1812,75 @@
         };
       }
 
+      function getCourseBannerDecor(course, visuals) {
+        const theme = visuals.themeClass || "theme-tsa";
+        if (theme === "theme-physics") {
+          return {
+            subLabel: "VẬT LÍ • CHUYÊN ĐỀ",
+            svg: `<svg class="course-decor-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(28 60 60)"/>
+              <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(-28 60 60)"/>
+              <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(90 60 60)"/>
+              <circle cx="60" cy="60" r="6" fill="currentColor" stroke="none"/>
+              <circle cx="96" cy="40" r="3.5" fill="currentColor" stroke="none"/>
+              <circle cx="24" cy="80" r="3.5" fill="currentColor" stroke="none"/>
+            </svg>`
+          };
+        }
+        if (theme === "theme-hsa" || theme === "theme-vact" || theme === "theme-qda") {
+          const sub = course.isOnline
+            ? `THI THỬ • ${visuals.badge}`
+            : `${visuals.badge} • ĐÁNH GIÁ NĂNG LỰC`;
+          return {
+            subLabel: sub,
+            svg: `<svg class="course-decor-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 48L60 28l44 20-44 20-44-20z"/>
+              <path d="M34 57v22c0 9 11.6 15 26 15s26-6 26-15V57"/>
+              <path d="M104 48v26"/>
+              <circle cx="104" cy="78" r="3.5" fill="currentColor" stroke="none"/>
+            </svg>`
+          };
+        }
+        if (theme === "theme-thpt") {
+          return {
+            subLabel: course.isOnline ? "THI THỬ • THPT QUỐC GIA" : "THPT QUỐC GIA",
+            svg: `<svg class="course-decor-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 30h28a14 14 0 0 1 10 4.5A14 14 0 0 1 70 30h28v58H70a12 12 0 0 0-10 5 12 12 0 0 0-10-5H22V30z"/>
+              <line x1="60" y1="35" x2="60" y2="92"/>
+              <path d="M32 46h16M32 58h16M72 46h16M72 58h16"/>
+            </svg>`
+          };
+        }
+        return {
+          subLabel: "TSA • ĐÁNH GIÁ TƯ DUY",
+          svg: `<svg class="course-decor-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="60" cy="60" r="40" stroke-dasharray="6 5"/>
+            <polygon points="60,24 94,82 26,82"/>
+            <line x1="60" y1="24" x2="60" y2="82" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="62" r="4.5" fill="currentColor" stroke="none"/>
+          </svg>`
+        };
+      }
+
+      window.onCourseSearchInput = function() {
+        renderExamRoomCourses();
+      };
+
       function renderExamRoomCourses() {
         const grid = document.getElementById("exam-room-courses-grid");
         if (!grid) return;
 
         const registeredIds = getRegisteredCourseIds();
         grid.innerHTML = "";
+
+        const courseSearchInput = document.getElementById("course-search-input");
+        const searchKw = courseSearchInput ? courseSearchInput.value.trim() : "";
+        const normText = (s) => String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[đĐ]/g, m => m === "đ" ? "d" : "D")
+          .toLowerCase();
+        const cleanKw = normText(searchKw);
 
         const filtered = COURSES_DATA.filter((course) => {
           // Filter by category (if not "all")
@@ -1835,6 +1898,12 @@
               matches = cat === currentExamCategory.toLowerCase();
             }
             if (!matches) return false;
+          }
+
+          // Filter by search keyword
+          if (cleanKw) {
+            const hay = normText(`${course.title || ""} ${course.category || ""} ${course.author || ""}`);
+            if (!hay.includes(cleanKw)) return false;
           }
 
           // Filter by sub-tab (my courses vs all courses)
@@ -1910,11 +1979,21 @@
             ? "Thi trực tuyến"
             : `${course.lessons?.length || 0} bài học`;
 
+          const decor = getCourseBannerDecor(course, visuals);
           card.innerHTML = `
-            <div class="course-hero ${visuals.themeClass}">
-              <img class="course-hero-img" src="${visuals.image}" alt="${escapeCourseHtml(course.title)}" loading="lazy" onerror="this.style.opacity='0';" />
-              <div class="course-hero-overlay"></div>
-              <span class="course-hero-badge">${visuals.badge}</span>
+            <div class="course-hero course-hero-light ${visuals.themeClass}">
+              <div class="course-hero-decor" aria-hidden="true">${decor.svg}</div>
+              <div class="course-hero-brand-box">
+                <div class="course-brand-row">
+                  <img src="https://assets.tmastudy.io.vn/assets/logo_blue.png" alt="TMA" class="course-brand-logo" onerror="this.style.display='none';" />
+                  <span class="course-brand-cross" aria-hidden="true">&times;</span>
+                  <div class="course-brand-text-col">
+                    <span class="course-brand-top">TMA</span>
+                    <span class="course-brand-bottom">STUDY</span>
+                  </div>
+                </div>
+                <div class="course-brand-sub">${escapeCourseHtml(decor.subLabel)}</div>
+              </div>
               ${statusPill}
             </div>
             <div class="course-body">
@@ -5568,6 +5647,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         } else {
           window.activeLibraryCategory = cat;
         }
+        window.activeLibrarySubject = "ALL";
         document.querySelectorAll(".lib-pill-btn").forEach(btn => {
           const btnCat = cleanCatStr(btn.getAttribute("data-category"));
           const currentActiveCat = cleanCatStr(window.activeLibraryCategory);
@@ -5697,8 +5777,12 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             ? `<img class="lib-doc-cover-img" src="${esc(doc.coverImage)}" alt="${esc(doc.title)}" loading="lazy" onerror="this.style.display='none';" />`
             : `<div class="lib-doc-cover-placeholder">
                  <div class="lib-doc-brand-row">
-                   <img src="https://assets.tmastudy.io.vn/assets/logo_blue.png" alt="TMA Study" class="lib-doc-brand-logo" onerror="this.style.display='none';" />
-                   <span class="lib-doc-brand-name">TMA STUDY</span>
+                   <img src="https://assets.tmastudy.io.vn/assets/logo_blue.png" alt="TMA" class="lib-doc-brand-logo" onerror="this.style.display='none';" />
+                   <span class="lib-doc-brand-cross" aria-hidden="true">&times;</span>
+                   <div class="lib-doc-brand-text-col">
+                     <span class="lib-doc-brand-top">TMA</span>
+                     <span class="lib-doc-brand-bottom">STUDY</span>
+                   </div>
                  </div>
                  <div class="lib-doc-cover-sub">${esc(doc.category || "TÀI LIỆU")} &bull; ${esc(doc.subject || "TỔNG HỢP")}</div>
                </div>`;
