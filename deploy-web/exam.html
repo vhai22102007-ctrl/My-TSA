@@ -112,17 +112,16 @@
       <style>
         @keyframes esl-brandFadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
         @keyframes esl-brandDrawLine{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}
-        @keyframes esl-brandFillLogo{0%,35%{fill:transparent}45%,85%{fill:#000}100%{fill:transparent}}
-        @keyframes esl-brandLoadingBar{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
-        .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .8s ease-out forwards}
+        @keyframes esl-brandLoadingBar{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+        .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .6s ease-out forwards}
         .esl-logo-svg{width:160px;height:160px;margin-bottom:28px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.12))}
-        .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.5s cubic-bezier(.4,0,.2,1) infinite alternate, esl-brandFillLogo 5s ease-in-out infinite}
-        .esl-face-top{animation-delay:0s,0s}
-        .esl-face-left{animation-delay:.2s,.2s}
-        .esl-face-right{animation-delay:.4s,.4s}
+        .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.2s cubic-bezier(.4,0,.2,1) forwards}
+        .esl-face-top{animation-delay:0s}
+        .esl-face-left{animation-delay:.15s}
+        .esl-face-right{animation-delay:.3s}
         .esl-brand-title{margin:0 0 20px;font-family:'Times New Roman',serif;font-size:24px;font-weight:900;letter-spacing:6px;color:#000;text-transform:uppercase;text-align:center}
         .esl-bar-wrap{position:relative;width:160px;height:2px;background:#e0e0e0;overflow:hidden}
-        .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2s cubic-bezier(.65,0,.35,1) infinite}
+        .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2.5s cubic-bezier(.22,1,.36,1) forwards}
       </style>
       <div class="esl-brand-loader">
         <svg class="esl-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">

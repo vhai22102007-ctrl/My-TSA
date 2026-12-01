@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap");
 
 * {
@@ -8,7 +9,10 @@
 
 body {
   background-color: #f8f9fa;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
   user-select: none;
   margin: 0;
@@ -21,7 +25,8 @@ body,
 button,
 input,
 textarea {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+  font-synthesis: none;
 }
 
 button {
@@ -44,7 +49,7 @@ button {
 
 .submit-confirmation-dialog {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 6px;
   max-width: 500px; /* Slightly wider to match long description */
   padding: 32px 28px;
   text-align: center;
@@ -54,7 +59,7 @@ button {
 
 .fullscreen-entry-dialog {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 6px;
   max-width: 440px; /* Compact width */
   padding: 28px 24px;
   text-align: center;
@@ -95,7 +100,7 @@ button {
 .submit-confirmation-submit {
   background: #cd1627; /* Theme red */
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
@@ -114,7 +119,7 @@ button {
 .fullscreen-entry-button {
   background: #cd1627;
   border: 0;
-  border-radius: 8px; /* Rounded button corners matching Image 1 */
+  border-radius: 6px; /* Rounded button corners matching Image 1 */
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
@@ -296,16 +301,17 @@ button {
 }
 
 .question-body {
-  color: #0f172a;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.6;
-  margin-bottom: 24px;
+  color: #1e293b;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  margin-bottom: 12px;
   white-space: pre-wrap;
 }
 
 .question-body p {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .question-body p:last-child {
@@ -313,9 +319,10 @@ button {
 }
 
 .question-lead {
-  font-size: 17px;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: 15px;
+  font-weight: 400;
+  color: #1e293b;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
@@ -343,10 +350,15 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.bookmark-button svg {
+  width: 17px;
+  height: 17px;
 }
 
 .bookmark-button:hover {
@@ -363,9 +375,9 @@ button {
 .choices-container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   width: 100%;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 .choice-item {
@@ -374,21 +386,21 @@ button {
   border: none;
   cursor: pointer;
   display: flex;
-  gap: 18px;
-  padding: 4px 0;
-  transition: all .2s ease-in-out;
+  gap: 12px;
+  padding: 2px 0;
+  transition: all .15s ease-in-out;
   width: 100%;
   position: relative;
 }
 
 .choice-item::before {
   content: "";
-  width: 38px;
-  height: 38px;
+  width: 26px;
+  height: 26px;
   border: none;
-  background-color: #e9ecef;
+  background-color: #e8e8e8;
   flex-shrink: 0;
-  transition: all 0.2s ease-in-out;
+  transition: all 0.15s ease-in-out;
 }
 
 .choices-container.is-single-choice .choice-item::before {
@@ -396,17 +408,16 @@ button {
 }
 
 .choices-container.is-multiple-choice .choice-item::before {
-  border-radius: 8px;
+  border-radius: 5px;
 }
 
 .choice-item:hover::before {
-  background-color: #dee2e6; /* Soft hover state */
+  background-color: #dedede; /* Soft hover state matching AECK */
 }
 
 .choice-item.is-selected::before {
-  background-color: #3b82f6; /* Soft/light blue background when selected */
+  background-color: #3b82f6; /* Active blue background when selected */
   border: none;
-  /* Removed background checkmark image to make it solid blue */
 }
 
 .choice-input {
@@ -414,9 +425,10 @@ button {
 }
 
 .choice-text {
-  color: #0f172a;
+  color: #1e293b;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -437,7 +449,7 @@ button {
 .fill-input {
   background: transparent;
   border: none;
-  border-bottom: 1px solid #cbd5e1; /* Underline only */
+  border-bottom: 2px solid #3b82f6; /* Clearer blue underline */
   border-radius: 0;
   color: #0f172a;
   font-size: 16px;
@@ -449,7 +461,7 @@ button {
 }
 
 .fill-input:focus {
-  border-bottom-color: #1769e0;
+  border-bottom-color: #1d4ed8;
 }
 
 .feedback-container {
@@ -520,7 +532,7 @@ button {
 /* TIMER BOX IN SIDEBAR */
 .timer-submit-box {
   border: 1px solid rgba(0, 0, 0, 0.04); /* Very faint border */
-  border-radius: 8px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -549,7 +561,7 @@ button {
 .submit-button {
   background: #b91c1c;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   color: #fff;
   cursor: pointer;
   font-size: 14px;
@@ -709,7 +721,7 @@ button {
 
 /* Active question: nền xanh lam đậm, chữ trắng, hoặc có viền */
 .question-index.is-current {
-  background: #0b3a78 !important; /* Matches primary button deep blue */
+  background: #0e2142 !important; /* Exact deep midnight navy blue */
   color: #fff !important;
   font-weight: 700;
   box-shadow: none !important; /* no double ring */
@@ -999,12 +1011,28 @@ body[data-subject="science"] .passage-pane {
   overflow-y: auto;
   padding-right: 16px;
   height: 100%;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif !important;
   font-size: 16px;
   color: #334155;
   line-height: 1.6;
   scrollbar-width: none; /* Hide Firefox scrollbar */
   -ms-overflow-style: none; /* Hide IE/Edge scrollbar */
   white-space: pre-wrap; /* Preserve newlines from teacher editor */
+}
+
+.stimulus-card,
+.stimulus-content,
+.stimulus-content *,
+.stimulus-range-prefix,
+.passage-pane,
+.passage-pane * {
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+}
+
+.stimulus-main-title {
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+  font-weight: 700 !important;
+  text-align: center;
 }
 
 body[data-subject="reading"] .passage-pane::-webkit-scrollbar,
@@ -1197,7 +1225,7 @@ body[data-subject="science"] .question-text-content::-webkit-scrollbar {
   align-items: center;
   justify-content: space-between;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0 16px;
   height: 100%;
   flex: 1;
@@ -1218,7 +1246,7 @@ body[data-subject="science"] .question-text-content::-webkit-scrollbar {
   background-color: #cd1627;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 700;
   height: 100%;
@@ -1499,10 +1527,10 @@ body[data-subject="science"] .question-action-column {
 .reading-question-body,
 .science-question-body {
   flex: 1;
-  color: #0f172a;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.6;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
   padding-top: 4px;
 }
 
@@ -1515,11 +1543,17 @@ body[data-subject="science"] .question-action-column {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
   flex-shrink: 0;
+}
+
+.reading-bookmark-btn svg,
+.science-bookmark-btn svg {
+  width: 17px;
+  height: 17px;
 }
 
 .reading-bookmark-btn:hover,
@@ -1536,11 +1570,11 @@ body[data-subject="science"] .question-action-column {
 
 /* True/False statement table */
 .true-false-answer-shell {
-  --statement-choice-col: 82px;
+  --statement-choice-col: 54px;
   --statement-border: #e0e4eb;
-  --statement-blue: #3b82f6;
-  --statement-idle: #e9ecef;
-  margin-top: 20px;
+  --statement-blue: #2563eb;
+  --statement-idle: #e8e8e8;
+  margin-top: 12px;
   margin-left: -48px;
   width: calc(100% + 96px);
 }
@@ -1555,13 +1589,13 @@ body[data-subject="science"] .true-false-answer-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--statement-choice-col) var(--statement-choice-col);
   align-items: center;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   width: 100%;
 }
 
 .statement-header-label {
   color: #1f2937;
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -1570,7 +1604,7 @@ body[data-subject="science"] .true-false-answer-shell {
 .statement-table {
   background-color: #fff;
   border: 1px solid var(--statement-border);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
   overflow: hidden;
   width: 100%;
@@ -1581,7 +1615,7 @@ body[data-subject="science"] .true-false-answer-shell {
   border-bottom: 1px solid var(--statement-border);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--statement-choice-col) var(--statement-choice-col);
-  min-height: 58px;
+  min-height: 38px;
 }
 
 .statement-row:last-child {
@@ -1590,12 +1624,14 @@ body[data-subject="science"] .true-false-answer-shell {
 
 .statement-cell-text {
   color: #020617;
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  font-family: 'Roboto', Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
   min-width: 0;
-  padding: 18px 14px;
+  padding: 8px 12px;
 }
 
 .statement-cell-btn {
@@ -1604,6 +1640,7 @@ body[data-subject="science"] .true-false-answer-shell {
   display: flex;
   justify-content: center;
   min-width: 0;
+  padding: 6px 0;
 }
 
 .statement-btn {
@@ -1614,12 +1651,12 @@ body[data-subject="science"] .true-false-answer-shell {
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.02);
   cursor: pointer;
   display: inline-flex;
-  height: 38px;
+  height: 26px;
   justify-content: center;
   margin: 0 auto;
   padding: 0;
   transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
-  width: 38px;
+  width: 26px;
 }
 
 .statement-btn:hover {
@@ -1641,7 +1678,7 @@ body[data-subject="science"] .true-false-answer-shell {
 }
 
 .statement-btn.is-active:hover {
-  background-color: #3578e5 !important;
+  background-color: #1d4ed8 !important;
 }
 
 .statement-btn.is-active::after {
@@ -1651,19 +1688,19 @@ body[data-subject="science"] .true-false-answer-shell {
 
 @media (max-width: 700px) {
   .true-false-answer-shell {
-    --statement-choice-col: 72px;
+    --statement-choice-col: 48px;
     margin-left: 0;
     width: 100%;
   }
 
   .statement-cell-text {
-    font-size: 16px;
-    padding: 18px 10px;
+    font-size: 15px;
+    padding: 8px 10px;
   }
 
   .statement-btn {
-    height: 28px;
-    width: 28px;
+    height: 24px;
+    width: 24px;
   }
 }
 
@@ -1683,39 +1720,40 @@ body[data-subject="science"] .true-false-answer-shell {
 .drag-pool {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 14px 20px;
+  gap: 7px;
+  padding: 6px 9px;
   background-color: #ffffff; /* White background for the pool container */
-  border: 1.5px solid #cbd5e1;
-  border-radius: 8px !important; /* Moderate rounding */
-  min-height: 56px;
-  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px !important;
+  min-height: 42px;
   width: 100%;
   max-width: 100%;
+  align-items: center;
   box-sizing: border-box;
 }
 
 .drag-chip {
-  background-color: #eaeaea !important; /* Neutral gray background matching Image 2 */
-  border: none !important; /* No border */
-  border-radius: 8px !important; /* Slightly rounded corners, squarish shape */
-  padding: 6px 14px !important; /* Chubbier padding */
+  background-color: #e5e7eb !important; /* Clear neutral gray chip */
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 6px 16px !important; /* Slightly more compact chip padding */
   font-size: 14.5px;
   font-weight: 600;
   color: #1e293b;
   cursor: grab;
   user-select: none;
   transition: all 0.2s ease;
-  box-shadow: none; /* Removed shadow */
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px; /* Squarish base */
+  min-width: 46px;
+  min-height: 32px;
   box-sizing: border-box;
 }
 
 .drag-chip:hover:not(.is-used) {
-  background-color: #e5e7eb;
+  background-color: #d1d5db !important;
 }
 
 .drag-chip.is-dragging {
@@ -1729,7 +1767,7 @@ body[data-subject="science"] .true-false-answer-shell {
 
 .drag-drop-text {
   line-height: 2.0; /* Adjusted to look completely natural and normal */
-  font-size: 16px;
+  font-size: 15.5px;
   color: #1e293b;
   white-space: pre-wrap; /* Preserve leading spaces and respect newlines */
 }
@@ -1738,18 +1776,18 @@ body[data-subject="science"] .true-false-answer-shell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 120px;
-  min-height: 38px;
+  min-width: 96px;
+  min-height: 34px;
   height: auto;
-  border: 1px dashed #cbd5e1; /* Thinner border */
-  border-radius: 8px;
-  margin: 4px 6px; /* Increased vertical margin for line spacing */
-  padding: 0 12px;
-  background-color: #ffffff; /* White background for drop zones */
+  border: 1.5px dashed #64748b; /* Clearer darker dashed border */
+  border-radius: 4px;
+  margin: 2px 5px;
+  padding: 0 10px;
+  background-color: #ffffff;
   vertical-align: middle;
   transition: all 0.2s ease;
   cursor: pointer;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
 }
 
 .drop-zone.hovered {
@@ -1759,22 +1797,25 @@ body[data-subject="science"] .true-false-answer-shell {
 
 .drop-zone.has-item {
   border-style: solid;
-  border-color: #cbd5e1;
-  background-color: #ffffff; /* Stays white when filled */
-  padding: 0; /* Remove padding so inner chip fills it completely */
+  border-width: 1.5px;
+  border-color: #94a3b8;
+  background-color: #ffffff;
+  padding: 0;
 }
 
 .drop-zone .drag-chip {
-  background-color: #eaeaea !important; /* Restored gray background inside the slot */
-  border: none !important; /* No border */
-  border-radius: 8px !important;
+  background-color: #e5e7eb !important;
+  border: none !important;
+  border-radius: 3px !important;
   width: 100%;
   height: auto;
-  min-height: 36px;
-  padding: 5px 12px !important; /* Vertical and horizontal padding to fit math equations */
+  min-width: 92px;
+  min-height: 32px;
+  padding: 4px 12px !important;
   margin: 0;
   cursor: pointer;
-  color: #1e293b; /* Match normal text or dark gray */
+  color: #1e293b;
+  font-size: 15px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1795,7 +1836,7 @@ body[data-subject="science"] .true-false-answer-shell {
 
 .short-answer input {
   border: none !important;
-  border-bottom: 1px solid #93c5fd !important; /* Thin light blue underline */
+  border-bottom: 2px solid #3b82f6 !important; /* Clearer darker blue underline */
   background: transparent !important;
   outline: none !important;
   font-size: 17px !important;
@@ -1808,12 +1849,12 @@ body[data-subject="science"] .true-false-answer-shell {
 }
 
 .short-answer input:focus {
-  border-bottom-color: #1769d8 !important;
+  border-bottom-color: #1d4ed8 !important;
 }
 
 .inline-blank-input {
   border: none !important;
-  border-bottom: 1px solid #93c5fd !important; /* Thin light blue underline */
+  border-bottom: 2px solid #3b82f6 !important; /* Clearer darker blue underline */
   background: transparent !important;
   outline: none !important;
   font-size: 16px !important;
@@ -1829,7 +1870,7 @@ body[data-subject="science"] .true-false-answer-shell {
 }
 
 .inline-blank-input:focus {
-  border-bottom-color: #1769d8 !important;
+  border-bottom-color: #1d4ed8 !important;
 }
 
 /* Hide number input spinners (triangles) */
@@ -1848,9 +1889,9 @@ input[type=number] {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 16px;
-  padding: 16px 0;
-  margin-bottom: 28px;
+  gap: 12px;
+  padding: 8px 0;
+  margin-bottom: 18px;
   background-color: transparent;
   border: none;
   transition: all 0.2s ease;
@@ -1876,17 +1917,17 @@ input[type=number] {
 }
 
 .split-q-num-box {
-  width: 38px; /* Increased to match option circle size */
-  height: 38px;
-  background-color: #f3f4f6; /* Soft light grey */
-  border-radius: 50%; /* Circle badge */
+  width: 28px;
+  height: 28px;
+  background-color: #f1f5f9;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
   color: #1f2937;
-  margin-right: 18px;
+  margin-right: 0 !important;
   flex-shrink: 0;
   border: none;
 }
@@ -1911,7 +1952,7 @@ input[type=number] {
 
 .split-question-row .answer-area {
   width: auto;
-  margin-top: 16px;
+  margin-top: 8px;
   margin-left: 0 !important; /* Resets large indent since it is already inside split-q-middle */
 }
 
@@ -1919,8 +1960,8 @@ input[type=number] {
 .tma-matching-chips-grid .drag-chip {
   background-color: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  padding: 10px 16px !important;
+  border-radius: 4px !important;
+  padding: 8px 16px !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
   color: #334155 !important;
 }
@@ -1931,11 +1972,12 @@ input[type=number] {
 }
 
 .split-question-row .choices-container {
-  margin-top: 12px;
+  margin-top: 8px;
+  gap: 8px;
 }
 
 .split-question-row .feedback-box {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 /* Hide mobile controls on desktop and tablet viewports */

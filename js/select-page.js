@@ -77,11 +77,23 @@
       function resetExamAttempt(redirectUrl) {
         const targetUrl = new URL(redirectUrl, window.location.href);
         const examCode = (targetUrl.searchParams.get("exam") || "TSA001").trim() || "TSA001";
-        ["math", "reading", "science"].forEach((subjectKey) => {
-          localStorage.removeItem(`exam_submitted_${examCode}_${subjectKey}`);
-          localStorage.removeItem(`exam_answers_${examCode}_${subjectKey}`);
-          localStorage.removeItem(`exam_flagged_${examCode}_${subjectKey}`);
+        try {
+          sessionStorage.setItem("currentExamCode", examCode);
+        } catch (e) {}
+        const codesToClear = new Set([examCode]);
+        if (examCode === "TMA001" || examCode === "TSA001" || examCode === "TSA_PRACTICE_FULL_01") {
+          codesToClear.add("TMA001");
+          codesToClear.add("TSA001");
+          codesToClear.add("TSA_PRACTICE_FULL_01");
+        }
+        codesToClear.forEach((code) => {
+          ["math", "reading", "science"].forEach((subjectKey) => {
+            localStorage.removeItem(`exam_submitted_${code}_${subjectKey}`);
+            localStorage.removeItem(`exam_answers_${code}_${subjectKey}`);
+            localStorage.removeItem(`exam_flagged_${code}_${subjectKey}`);
+          });
         });
+        localStorage.removeItem("tsaCompletedSubjects");
       }
 
       let examShellActive = false;
@@ -172,6 +184,9 @@
 
       function launchExamShell(redirectUrl) {
         examShellActive = true;
+        try {
+          history.pushState({ inExamShell: true }, "", window.location.href);
+        } catch (e) {}
         document.body.style.overflow = "hidden";
 
         // --- Bước 1: Tạo overlay loading mượt trên select.html ---
@@ -189,17 +204,16 @@
             <style>
               @keyframes esl-brandFadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
               @keyframes esl-brandDrawLine{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}
-              @keyframes esl-brandFillLogo{0%,35%{fill:transparent}45%,85%{fill:#000}100%{fill:transparent}}
-              @keyframes esl-brandLoadingBar{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
-              .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .8s ease-out forwards}
+              @keyframes esl-brandLoadingBar{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+              .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .6s ease-out forwards}
               .esl-logo-svg{width:160px;height:160px;margin-bottom:28px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.12))}
-              .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.5s cubic-bezier(.4,0,.2,1) infinite alternate, esl-brandFillLogo 5s ease-in-out infinite}
-              .esl-face-top{animation-delay:0s,0s}
-              .esl-face-left{animation-delay:.2s,.2s}
-              .esl-face-right{animation-delay:.4s,.4s}
+              .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.2s cubic-bezier(.4,0,.2,1) forwards}
+              .esl-face-top{animation-delay:0s}
+              .esl-face-left{animation-delay:.15s}
+              .esl-face-right{animation-delay:.3s}
               .esl-brand-title{margin:0 0 20px;font-family:'Times New Roman',serif;font-size:24px;font-weight:900;letter-spacing:6px;color:#000;text-transform:uppercase;text-align:center}
               .esl-bar-wrap{position:relative;width:160px;height:2px;background:#e0e0e0;overflow:hidden}
-              .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2s cubic-bezier(.65,0,.35,1) infinite}
+              .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2.5s cubic-bezier(.22,1,.36,1) forwards}
             </style>
             <div class="esl-brand-loader">
               <svg class="esl-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -231,13 +245,13 @@
 
         const frame = document.getElementById("exam-fullscreen-frame");
 
-        // Khi iframe load xong: ẩn overlay, hiện iframe (tối thiểu 2 giây, nếu xem đáp án thì 200ms cho mượt)
+        // Khi iframe load xong: ẩn overlay, hiện iframe (tối thiểu 2.5 giây để hiệu ứng chạy full hoàn chỉnh, nếu xem đáp án thì 300ms)
         const overlayShowStart = Date.now();
         function onFrameReady() {
           frame.removeEventListener("load", onFrameReady);
           const elapsed = Date.now() - overlayShowStart;
           const isSolution = redirectUrl.includes("mode=solution") || redirectUrl.includes("view_solution");
-          const minDelay = isSolution ? 150 : 250;
+          const minDelay = isSolution ? 300 : 2500;
           const remaining = Math.max(0, minDelay - elapsed);
           setTimeout(() => {
             shell.style.transition = "opacity 0.25s ease";
@@ -248,7 +262,7 @@
             setTimeout(() => {
               loadingOverlay.style.display = "none";
             }, 470);
-          }, remaining + 100);
+          }, remaining);
         }
         frame.addEventListener("load", onFrameReady);
         frame.src = redirectUrl;
@@ -300,17 +314,16 @@
             <style>
               @keyframes esl-brandFadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
               @keyframes esl-brandDrawLine{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}
-              @keyframes esl-brandFillLogo{0%,35%{fill:transparent}45%,85%{fill:#000}100%{fill:transparent}}
-              @keyframes esl-brandLoadingBar{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
-              .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .8s ease-out forwards}
+              @keyframes esl-brandLoadingBar{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+              .esl-brand-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:esl-brandFadeIn .6s ease-out forwards}
               .esl-logo-svg{width:160px;height:160px;margin-bottom:28px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.12))}
-              .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.5s cubic-bezier(.4,0,.2,1) infinite alternate, esl-brandFillLogo 5s ease-in-out infinite}
-              .esl-face-top{animation-delay:0s,0s}
-              .esl-face-left{animation-delay:.2s,.2s}
-              .esl-face-right{animation-delay:.4s,.4s}
+              .esl-logo-path{fill:transparent;stroke:#000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:esl-brandDrawLine 2.2s cubic-bezier(.4,0,.2,1) forwards}
+              .esl-face-top{animation-delay:0s}
+              .esl-face-left{animation-delay:.15s}
+              .esl-face-right{animation-delay:.3s}
               .esl-brand-title{margin:0 0 20px;font-family:'Times New Roman',serif;font-size:24px;font-weight:900;letter-spacing:6px;color:#000;text-transform:uppercase;text-align:center}
               .esl-bar-wrap{position:relative;width:160px;height:2px;background:#e0e0e0;overflow:hidden}
-              .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2s cubic-bezier(.65,0,.35,1) infinite}
+              .esl-bar-fill{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;transform-origin:left;animation:esl-brandLoadingBar 2.5s cubic-bezier(.22,1,.36,1) forwards}
             </style>
             <div class="esl-brand-loader">
               <svg class="esl-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -345,24 +358,25 @@
 
       window.addEventListener("message", (event) => {
         const examFrame = document.getElementById("exam-fullscreen-frame");
-        if (!examFrame || event.origin !== window.location.origin || event.source !== examFrame.contentWindow) return;
+        const isSameOrigin = (event.origin === window.location.origin) ||
+                             (window.location.protocol === "file:" && (event.origin === "null" || event.origin === "file://" || event.origin === ""));
+        if (!examFrame || !isSameOrigin || event.source !== examFrame.contentWindow) return;
         if (event && event.data) {
           const isSolutionMode = event.data.isSolutionMode === true;
           if (event.data.type === "tsa-exam-finished") {
+            hideParentSubmitLoadingOverlay();
             closeExamShell();
           } else if (event.data.type === "tsa-exam-submitting") {
             showParentSubmitLoadingOverlay();
+          } else if (event.data.type === "tsa-exam-submit-failed") {
+            hideParentSubmitLoadingOverlay();
           } else if (event.data.type === "tsa-exam-submitted-loading") {
             const finishedExamCode = event.data.examCode;
             const finishedExamTitle = event.data.examTitle;
+            const passedResult = event.data.localResult;
+            let reportData = event.data.reportData;
             
             showParentSubmitLoadingOverlay();
-            closeExamShell();
-
-            // Nạp bảng điểm ngay lập tức (bên dưới lớp phủ loading) để không bị trễ
-            if (!isSolutionMode && finishedExamCode && typeof showExamResultModal === "function") {
-              showExamResultModal(finishedExamCode, finishedExamTitle);
-            }
 
             // Thêm mã đề vào danh sách đã làm và tải lại các giao diện danh sách đề thi
             if (finishedExamCode && typeof completedExams !== "undefined") {
@@ -371,10 +385,70 @@
               if (typeof updateExamRoomUI === "function") updateExamRoomUI();
             }
 
-            // Ẩn lớp phủ loading mượt mà sau 1.2 giây
-            setTimeout(() => {
-              hideParentSubmitLoadingOverlay();
-            }, 1200);
+            if (isSolutionMode) {
+              closeExamShell();
+              setTimeout(() => {
+                hideParentSubmitLoadingOverlay();
+              }, 300);
+              return;
+            }
+
+            // Chuyển thẳng sang phiếu kết quả (report.html) theo yêu cầu
+            if (!reportData) {
+              try {
+                reportData = JSON.parse(sessionStorage.getItem("tmaReleasedReport") || "null") ||
+                             JSON.parse(localStorage.getItem("tmaReleasedReport") || "null");
+              } catch (e) {}
+            }
+
+            if (!reportData || (reportData.exam && reportData.exam.examCode !== finishedExamCode)) {
+              const res = passedResult || {};
+              let st = null;
+              try { st = JSON.parse(localStorage.getItem("studentInfo")); } catch (e) {}
+              const mathC = res.math_correct ?? 0;
+              const mathT = res.math_total ?? 40;
+              const readingC = res.reading_correct ?? 0;
+              const readingT = res.reading_total ?? 20;
+              const scienceC = res.science_correct ?? 0;
+              const scienceT = res.science_total ?? 40;
+              const grandCorrect = res.correct_count ?? (mathC + readingC + scienceC);
+              const grandTotal = res.total_questions ?? (mathT + readingT + scienceT);
+              const grandScore = res.score ?? (grandTotal > 0 ? Math.round((grandCorrect / grandTotal) * 100) : 0);
+
+              reportData = {
+                status: "released",
+                candidate: {
+                  name: (st && st.name) || "Thí sinh",
+                  candidateId: (st && (st.code || st.phone)) || "TMA507905",
+                  phone: (st && (st.phone || st.code)) || "0987654321",
+                  gender: (st && st.gender) || "Nam",
+                  dateOfBirth: (st && (st.dob || st.dateOfBirth)) || "2007-05-15",
+                  idNumber: (st && (st.idNumber || st.cccd)) || "001207012345"
+                },
+                exam: {
+                  examCode: finishedExamCode,
+                  title: finishedExamTitle || "Bài thi Đánh giá tư duy TSA"
+                },
+                score: grandScore,
+                maxScore: 100,
+                correctCount: grandCorrect,
+                totalQuestions: grandTotal,
+                submittedAt: res.created_at || new Date().toISOString(),
+                sections: {
+                  math: { correctCount: mathC, totalQuestions: mathT },
+                  reading: { correctCount: readingC, totalQuestions: readingT },
+                  science: { correctCount: scienceC, totalQuestions: scienceT }
+                }
+              };
+            }
+
+            try {
+              sessionStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+              localStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+            } catch (e) {}
+
+            closeExamShell();
+            window.location.href = "report.html";
           }
         }
       });
@@ -392,9 +466,13 @@
           if (match && match[1]) {
             const code = decodeURIComponent(match[1]);
             let target = code;
-            const tsaMatch = code.match(/^TSA(\d+)$/i);
-            if (tsaMatch) {
-              target = `TSA_PRACTICE_FULL_${String(parseInt(tsaMatch[1], 10)).padStart(2, "0")}`;
+            if (/^TMA0*1$/i.test(code) || /^TSA0*1$/i.test(code)) {
+              target = "TSA_EXAM_01";
+            } else {
+              const tsaMatch = code.match(/^(?:TSA|TMA)0*(\d+)$/i);
+              if (tsaMatch) {
+                target = `TSA_PRACTICE_FULL_${String(parseInt(tsaMatch[1], 10)).padStart(2, "0")}`;
+              }
             }
             if (!localStorage.getItem(`tma_tsa_exam_cache_${code}`) && !localStorage.getItem(`tma_tsa_teacher_draft_${code}`)) {
               fetch(`https://assets.tmastudy.io.vn/data/exams/${encodeURIComponent(target)}.json`, { cache: "default" })
@@ -432,8 +510,30 @@
       } catch (error) {
         studentInfo = null;
       }
-      let studentEmail = studentInfo ? studentInfo.email : "";
-      let studentToken = studentInfo ? studentInfo.token : "";
+
+      const hasValidSession = !!(studentInfo && studentInfo.email && studentInfo.token);
+      if (!hasValidSession) {
+        const hadStaleSession = !!studentInfo;
+        try {
+          localStorage.removeItem("studentInfo");
+        } catch (e) {}
+
+        if (hadStaleSession) {
+          if (typeof showCustomAlert === "function") {
+            showCustomAlert("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.").then(() => {
+              window.location.href = "login.html";
+            });
+            return;
+          } else {
+            window.alert("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+          }
+        }
+        window.location.href = "login.html";
+        return;
+      }
+
+      let studentEmail = studentInfo.email;
+      let studentToken = studentInfo.token;
 
       // Khởi tạo Supabase Client từ cấu hình dùng chung
       let supabaseClient = null;
@@ -450,12 +550,6 @@
           }
         });
         window.supabaseClient = supabaseClient;
-      }
-
-      /* Giữ giống logic cũ: chưa đăng nhập thì quay về login.html */
-      if (!studentInfo) {
-        window.location.href = "login.html";
-        return;
       }
 
       // Define helpers globally at top for synchronous execution
@@ -1754,18 +1848,29 @@
           const emptyCard = document.createElement("div");
           emptyCard.className = "no-courses-message";
           if (currentSubtab === "my") {
-            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 45vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
+            emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 46vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
             emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Chưa tham gia khóa học nào" style="max-width: 160px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Bạn chưa tham gia khóa học nào${currentExamCategory !== "all" ? " thuộc danh mục này" : ""}</div>
-              <button type="button" class="btn btn-primary btn-sm" style="margin-top: 14px; background: var(--brand-red, #135c97); border-color: var(--brand-red, #135c97); cursor: pointer;" onclick="switchTab('courses')">Khám phá khóa học</button>
+              <div style="width: 68px; height: 68px; border-radius: 50%; background: #eff6ff; color: #135c97; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+              <div style="font-size: 16px; font-weight: 700; color: #334155;">Chưa có khóa học nào${currentExamCategory !== "all" ? " thuộc danh mục này" : ""}</div>
+              <p style="font-size: 13px; margin: 6px 0 0; color: #64748b;">Bạn chưa đăng ký hoặc kích hoạt khóa học nào.</p>
+              <button type="button" class="btn btn-primary btn-sm" style="margin-top: 16px; background: #135c97; border-color: #135c97; color: #ffffff; padding: 8px 18px; border-radius: 5px; font-weight: 600; cursor: pointer;" onclick="switchTab('courses')">Khám phá khóa học</button>
             `;
           } else {
             emptyCard.style.cssText = "grid-column: 1 / -1; text-align: center; min-height: 45vh; border: none; background: transparent; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;";
             emptyCard.innerHTML = `
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Không tìm thấy khóa học nào" style="max-width: 160px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Không tìm thấy khóa học nào</div>
-              <p style="font-size: 12px; margin: 4px 0 0; color: var(--muted);">Các khóa học đang được cập nhật liên tục.</p>
+              <div style="width: 68px; height: 68px; border-radius: 50%; background: #eff6ff; color: #135c97; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+              <div style="font-size: 16px; font-weight: 700; color: #334155;">Không tìm thấy khóa học nào</div>
+              <p style="font-size: 13px; margin: 6px 0 0; color: #64748b;">Các khóa học đang được cập nhật liên tục.</p>
             `;
           }
           grid.appendChild(emptyCard);
@@ -1788,6 +1893,8 @@
             statusPill = `<span class="course-status-pill pill-enrolled"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Đã mua</span>`;
           } else if (course.isOnline) {
             statusPill = `<span class="course-status-pill pill-online">Miễn phí</span>`;
+          } else {
+            statusPill = `<span class="course-status-pill pill-unpurchased">Chưa mua</span>`;
           }
 
           let actionBtn = "";
@@ -3941,17 +4048,34 @@
         const titleEl = document.getElementById("course-page-title");
         const descEl = document.getElementById("course-page-desc");
         const breadcrumbCurrent = document.getElementById("courses-breadcrumb-current");
+        const mainHeadingEl = document.getElementById("courses-lab-main-heading");
+        const examRoomPanel = document.getElementById("tab-exam-room");
+        if (examRoomPanel) {
+          examRoomPanel.classList.add("is-lab-courses-page");
+        }
         const catBtns = document.querySelectorAll(".course-cat-tab-btn");
 
         if (currentSubtab === "my") {
           if (titleEl) titleEl.textContent = "Khóa học của tôi";
           if (descEl) descEl.textContent = "Danh sách các khóa học bạn đã đăng ký tham gia học tập.";
           if (breadcrumbCurrent) breadcrumbCurrent.textContent = "Khóa học của tôi";
+          if (mainHeadingEl) mainHeadingEl.textContent = "KHÓA HỌC CỦA TÔI";
         } else {
           if (titleEl) titleEl.textContent = "Tất cả khóa học";
           if (descEl) descEl.textContent = "Khám phá các khóa học ôn thi TMA TSA, HSA và THPT Quốc gia.";
           if (breadcrumbCurrent) breadcrumbCurrent.textContent = "Khóa học";
+          if (mainHeadingEl) mainHeadingEl.textContent = "KHOÁ HỌC";
         }
+
+        catBtns.forEach(btn => {
+          const titleSpan = btn.querySelector(".cat-lab-title");
+          if (titleSpan) {
+            if (!titleSpan.dataset.labLabel) {
+              titleSpan.dataset.labLabel = titleSpan.textContent;
+            }
+            titleSpan.textContent = titleSpan.dataset.labLabel;
+          }
+        });
 
         const oldTitleEl = document.getElementById("exam-room-title");
         const oldDescEl = document.getElementById("exam-room-desc");
@@ -4258,7 +4382,8 @@
           window.generateRandomTSAExam(targetCode);
         }
 
-        var redirectUrl = targetCode.startsWith("TMA_") 
+        const isComposite = targetCode.startsWith("TMA_") || targetCode.startsWith("TSA_") || /^TSA\d+$/i.test(targetCode) || /^TMA\d+$/i.test(targetCode);
+        var redirectUrl = isComposite 
           ? ("waiting.html?exam=" + targetCode) 
           : ("confirm.html?exam=" + targetCode + "&single=true");
         
@@ -5438,8 +5563,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
 
       window.filterLibraryCategory = function(cat) {
         const normCat = cleanCatStr(cat);
-        const activeNorm = cleanCatStr(window.activeLibraryCategory);
-        if (activeNorm === normCat) {
+        if (normCat === "ALL") {
           window.activeLibraryCategory = "ALL";
         } else {
           window.activeLibraryCategory = cat;
@@ -5541,18 +5665,25 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
 
         if (filtered.length === 0) {
           grid.innerHTML = `
-            <div style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; text-align: center; width: 100%; box-sizing: border-box;">
-              <img src="https://assets.tmastudy.io.vn/assets/core.png" alt="Chưa có tài liệu" style="max-width: 180px; width: 100%; height: auto; display: block; margin: 0 auto 16px; opacity: 0.95;" />
-              <div style="font-size: 15px; font-weight: 600; color: #64748b;">Không tìm thấy tài liệu nào khớp với bộ lọc</div>
+            <div style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46vh; text-align: center; width: 100%; box-sizing: border-box;">
+              <div style="width: 68px; height: 68px; border-radius: 50%; background: #eff6ff; color: #135c97; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div style="font-size: 16px; font-weight: 700; color: #334155;">Chưa có tài liệu nào</div>
+              <p style="font-size: 13px; margin: 6px 0 0; color: #64748b;">Không tìm thấy tài liệu phù hợp với bộ lọc hiện tại.</p>
             </div>
           `;
           return;
         }
 
         filtered.forEach(doc => {
-                    const card = document.createElement("a");
+          const card = document.createElement("a");
           card.className = "lib-doc-card";
           card.href = "#";
+          card.title = doc.title || "";
           card.onclick = function(e) {
             e.preventDefault();
             if (!doc.url) {
@@ -5562,28 +5693,29 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             }
           };
 
+          const coverHtml = doc.coverImage
+            ? `<img class="lib-doc-cover-img" src="${esc(doc.coverImage)}" alt="${esc(doc.title)}" loading="lazy" onerror="this.style.display='none';" />`
+            : `<div class="lib-doc-cover-placeholder">
+                 <div class="lib-doc-brand-row">
+                   <img src="https://assets.tmastudy.io.vn/assets/logo_blue.png" alt="TMA Study" class="lib-doc-brand-logo" onerror="this.style.display='none';" />
+                   <span class="lib-doc-brand-name">TMA STUDY</span>
+                 </div>
+                 <div class="lib-doc-cover-sub">${esc(doc.category || "TÀI LIỆU")} &bull; ${esc(doc.subject || "TỔNG HỢP")}</div>
+               </div>`;
+
           card.innerHTML = `
-            <div class="lib-doc-pdf-icon">
-              <svg viewBox="0 0 16 16" fill="#c0392b" class="pdf-logo-svg">
-                <path d="M4.603 12.087a.8.8 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.187-.012.395-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.065.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.6 11.6 0 0 0-1.997.406 11.3 11.3 0 0 1-1.021 1.51c-.29.35-.608.655-.926.787a.8.8 0 0 1-.58.029m1.379-1.901q-.25.115-.459.238c-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361q.016.032.026.044l.035-.012c.137-.056.355-.235.635-.572a8 8 0 0 0 .45-.606m1.64-1.33a13 13 0 0 1 1.01-.193 12 12 0 0 1-.51-.858 21 21 0 0 1-.5 1.05zm2.446.45q.226.244.435.41c.24.19.407.253.498.256a.1.1 0 0 0 .07-.015.3.3 0 0 0 .094-.125.44.44 0 0 0 .059-.2.1.1 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a4 4 0 0 0-.612-.053zM8.078 5.8a7 7 0 0 0 .2-.828q.046-.282.038-.465a.6.6 0 0 0-.032-.198.5.5 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822q.036.167.09.346z"/>
-              </svg>
-              <span>PDF</span>
+            <div class="lib-doc-cover">
+              ${coverHtml}
+              <span class="lib-doc-pdf-badge">PDF</span>
             </div>
-                        <div class="lib-doc-info">
-              <h3 class="lib-doc-title">${doc.title}</h3>
-              <div class="lib-doc-tags">
-                <span class="lib-doc-tag subject">${doc.subject}</span>
-                <span class="lib-doc-tag class">${doc.category}</span>
-              </div>
-              <div class="lib-doc-meta">
-                <div class="lib-doc-meta-item">
-                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                  <span>${doc.views}</span>
-                </div>
-                <div class="lib-doc-meta-item">
-                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                  <span>${doc.date}</span>
-                </div>
+            <div class="lib-doc-body">
+              <h3 class="lib-doc-title" title="${esc(doc.title)}">${esc(doc.title)}</h3>
+              <div class="lib-doc-meta-row">
+                <span class="lib-doc-views">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>${esc(String(doc.views || 0))} lượt xem</span>
+                </span>
+                <span class="lib-doc-date">${esc(doc.date || "")}</span>
               </div>
             </div>
           `;
@@ -5754,25 +5886,6 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         // Update logo color dynamically based on active page
         updateAppLogo(tabId);
 
-        // Toggle full screen sidebar hidden mode for documents, history, account, and practice tabs
-        const shellContainer = document.querySelector(".tsa-shell");
-        if (shellContainer) {
-          if (["documents", "history", "account", "tsa-practice", "hsa-practice", "vact-practice", "qda-practice", "thpt-practice"].includes(tabId)) {
-            shellContainer.classList.add("hide-sidebar");
-          } else {
-            shellContainer.classList.remove("hide-sidebar");
-          }
-
-          const isTsa = tabId.startsWith("tsa") ||
-                        (tabId === "practice" && currentPracticeCategory === "tsa") ||
-                        (tabId === "courses" && currentExamCategory === "tsa");
-          if (isTsa) {
-            shellContainer.classList.add("is-tsa");
-          } else {
-            shellContainer.classList.remove("is-tsa");
-          }
-        }
-
         const originalTabId = tabId;
 
         // Legacy redirects and mapping split course subtabs to the actual single panel view
@@ -5794,6 +5907,25 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
           tabId = (currentSubtab === "my" ? "my-courses" : "courses");
         } else if (tabId === "practice") {
           tabId = currentPracticeCategory + "-practice";
+        }
+
+        // Toggle full screen sidebar hidden mode for documents, history, account, practice, and full-page courses tabs
+        const shellContainer = document.querySelector(".tsa-shell");
+        if (shellContainer) {
+          if (["documents", "history", "account", "courses", "my-courses", "tsa-practice", "hsa-practice", "vact-practice", "qda-practice", "thpt-practice"].includes(tabId)) {
+            shellContainer.classList.add("hide-sidebar");
+          } else {
+            shellContainer.classList.remove("hide-sidebar");
+          }
+
+          const isTsa = tabId.startsWith("tsa") ||
+                        (tabId === "practice" && currentPracticeCategory === "tsa") ||
+                        ((tabId === "courses" || tabId === "my-courses") && currentExamCategory === "tsa");
+          if (isTsa) {
+            shellContainer.classList.add("is-tsa");
+          } else {
+            shellContainer.classList.remove("is-tsa");
+          }
         }
 
         // Categorize tabId prefixes and set categories
@@ -5995,6 +6127,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
       document.querySelectorAll(".course-cat-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const cat = btn.getAttribute("data-cat");
+          if (!cat) return;
           currentExamCategory = cat;
           updateExamRoomUI();
         });
@@ -6895,7 +7028,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         }
       };
 
-      window.showExamResultModal = async function(examCode, examTitle, targetAttemptId) {
+      window.showExamResultModal = async function(examCode, examTitle, targetAttemptId, passedLocalResult) {
         const modal = document.getElementById("exam-result-modal");
         if (!modal) return;
         
@@ -6920,6 +7053,19 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
         
         // Fetch attempts for this specific exam code
         let attempts = [];
+        let localRes = passedLocalResult;
+        if (!localRes) {
+          try {
+            localRes = JSON.parse(localStorage.getItem("tma_tsa_last_local_result_" + examCode)) ||
+                       JSON.parse(localStorage.getItem("tma_tsa_last_local_result_TMA001")) ||
+                       JSON.parse(localStorage.getItem("tma_tsa_last_local_result_TSA_EXAM_01")) ||
+                       JSON.parse(localStorage.getItem("tma_tsa_last_local_result_TSA_PRACTICE_FULL_01"));
+          } catch (e) {}
+        }
+        if (localRes) {
+          attempts.push(localRes);
+        }
+
         if (supabaseClient) {
           try {
             const { data, error } = await supabaseClient
@@ -6928,19 +7074,11 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
               .eq('user_email', studentCode)
               .eq('exam_code', examCode)
               .order('created_at', { ascending: true }); // chronological order
-            if (!error && data) {
-              attempts = data;
+            if (!error && data && data.length > 0) {
+              data.forEach(d => {
+                if (!attempts.some(a => a.id === d.id)) attempts.push(d);
+              });
             }
-
-            // Merge with local result if exists
-            try {
-              const localRes = JSON.parse(localStorage.getItem("tma_tsa_last_local_result_" + examCode));
-              if (localRes) {
-                if (!attempts.some(a => a.id === localRes.id)) {
-                  attempts.push(localRes);
-                }
-              }
-            } catch (e) {}
           } catch (err) {
             console.error("Lỗi khi tải lịch sử bài thi:", err);
           }
@@ -6961,7 +7099,7 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             // Tính điểm theo thang 100
             const grandTotal = result.total_questions || 100;
             const grandCorrect = result.correct_count || 0;
-            const scaledScore = grandTotal > 0 ? Math.round((grandCorrect / grandTotal) * 100) : 0;
+            const scaledScore = grandTotal > 0 ? Math.round((grandCorrect / grandTotal) * 100) : (result.score || 0);
 
             // Cập nhật số điểm
             const scoreEl = document.getElementById("result-modal-score");
@@ -6970,7 +7108,41 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             // Animate vòng tròn tiến độ
             const circleEl = document.getElementById("result-modal-circle-progress");
             if (circleEl) {
+              if (scaledScore === 0) {
+                circleEl.style.opacity = "0.15";
+              } else {
+                circleEl.style.opacity = "1";
+              }
               setTimeout(() => { circleEl.style.strokeDashoffset = 515 - (scaledScore / 100) * 515; }, 120);
+            }
+
+            // Cập nhật số câu đúng & tỉ lệ chính xác
+            const corrSummaryEl = document.getElementById("result-modal-correct-summary");
+            if (corrSummaryEl) corrSummaryEl.textContent = `${grandCorrect}/${grandTotal}`;
+
+            const accEl = document.getElementById("result-modal-accuracy-val");
+            if (accEl) accEl.textContent = grandTotal > 0 ? Math.round((grandCorrect / grandTotal) * 100) + "%" : "0%";
+
+            const gradePill = document.getElementById("result-modal-grade-pill");
+            const evalEl = document.getElementById("result-modal-evaluation");
+            const adviceEl = document.getElementById("result-modal-advice-text");
+
+            if (scaledScore >= 80) {
+              if (gradePill) { gradePill.textContent = "Xuất sắc"; gradePill.className = "score-grade-pill grade-excellent"; }
+              if (evalEl) evalEl.textContent = "Kết quả rất xuất sắc!";
+              if (adviceEl) adviceEl.textContent = "Bạn đã nắm rất vững kiến thức đề thi. Hãy duy trì phong độ này trong kỳ thi chính thức nhé!";
+            } else if (scaledScore >= 65) {
+              if (gradePill) { gradePill.textContent = "Khá"; gradePill.className = "score-grade-pill grade-good"; }
+              if (evalEl) evalEl.textContent = "Kết quả khá tốt";
+              if (adviceEl) adviceEl.textContent = "Bạn đã có nền tảng tốt. Hãy rà soát lại các câu sai để bứt phá điểm số cao hơn.";
+            } else if (scaledScore >= 50) {
+              if (gradePill) { gradePill.textContent = "Trung bình"; gradePill.className = "score-grade-pill grade-average"; }
+              if (evalEl) evalEl.textContent = "Đạt mức cơ bản";
+              if (adviceEl) adviceEl.textContent = "Cần tăng tốc ôn tập và luyện thêm nhiều đề để củng cố các chuyên đề còn yếu.";
+            } else {
+              if (gradePill) { gradePill.textContent = "Cần cải thiện"; gradePill.className = "score-grade-pill grade-poor"; }
+              if (evalEl) evalEl.textContent = "Cần nỗ lực ôn luyện thêm";
+              if (adviceEl) adviceEl.textContent = "Hãy xem lại đáp án và giải thích chi tiết các câu chưa làm đúng để củng cố kiến thức.";
             }
 
             // Tính số câu đúng từng môn
@@ -6979,6 +7151,15 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             let mathCorrectNos = new Set();
             let readingCorrectNos = new Set();
             let scienceCorrectNos = new Set();
+
+            if (result.math_correct !== undefined || result.math_total !== undefined) {
+              c1 = Number(result.math_correct || 0);
+              t1 = Number(result.math_total || 40);
+              c2 = Number(result.reading_correct || 0);
+              t2 = Number(result.reading_total || 20);
+              c3 = Number(result.science_correct || 0);
+              t3 = Number(result.science_total || 40);
+            }
 
             if (supabaseClient) {
               try {
@@ -6993,34 +7174,25 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
                   const readingRows = answersData.filter(a => a.subject === "reading");
                   const scienceRows = answersData.filter(a => a.subject === "science");
 
-                  t1 = mathRows.length;
-                  c1 = mathRows.filter(a => a.is_correct === true).length;
-                  mathRows.filter(a => a.is_correct === true).forEach(a => mathCorrectNos.add(Number(a.question_no)));
-
-                  t2 = readingRows.length;
-                  c2 = readingRows.filter(a => a.is_correct === true).length;
-                  readingRows.filter(a => a.is_correct === true).forEach(a => readingCorrectNos.add(Number(a.question_no)));
-
-                  t3 = scienceRows.length;
-                  c3 = scienceRows.filter(a => a.is_correct === true).length;
-                  scienceRows.filter(a => a.is_correct === true).forEach(a => scienceCorrectNos.add(Number(a.question_no)));
-                } else if (result.math_correct !== undefined) {
-                  c1 = result.math_correct; t1 = result.math_total || 0;
-                  c2 = result.reading_correct; t2 = result.reading_total || 0;
-                  c3 = result.science_correct; t3 = result.science_total || 0;
+                  if (mathRows.length > 0) {
+                    t1 = mathRows.length;
+                    c1 = mathRows.filter(a => a.is_correct === true).length;
+                    mathRows.filter(a => a.is_correct === true).forEach(a => mathCorrectNos.add(Number(a.question_no)));
+                  }
+                  if (readingRows.length > 0) {
+                    t2 = readingRows.length;
+                    c2 = readingRows.filter(a => a.is_correct === true).length;
+                    readingRows.filter(a => a.is_correct === true).forEach(a => readingCorrectNos.add(Number(a.question_no)));
+                  }
+                  if (scienceRows.length > 0) {
+                    t3 = scienceRows.length;
+                    c3 = scienceRows.filter(a => a.is_correct === true).length;
+                    scienceRows.filter(a => a.is_correct === true).forEach(a => scienceCorrectNos.add(Number(a.question_no)));
+                  }
                 }
               } catch (e) {
-                console.error("Lỗi khi tải chi tiết đáp án:", e);
-                if (result.math_correct !== undefined) {
-                  c1 = result.math_correct; t1 = result.math_total || 0;
-                  c2 = result.reading_correct; t2 = result.reading_total || 0;
-                  c3 = result.science_correct; t3 = result.science_total || 0;
-                }
+                console.warn("Lỗi khi tải chi tiết đáp án:", e);
               }
-            } else if (result.math_correct !== undefined) {
-              c1 = result.math_correct; t1 = result.math_total || 0;
-              c2 = result.reading_correct; t2 = result.reading_total || 0;
-              c3 = result.science_correct; t3 = result.science_total || 0;
             }
 
             if (category === "Bài thi HSA") {
@@ -7048,12 +7220,19 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
               if (elCnt) elCnt.textContent = `${c}/${t}`;
               if (elBar) setTimeout(() => { elBar.style.width = pct + "%"; }, 80);
               if (elSt) {
-                if (pct >= 80) { elSt.textContent = "Xuất sắc"; elSt.style.cssText = "font-size:10px;padding:2px 8px;border-radius:4px;font-weight:800;text-transform:uppercase;background:#e2fbe8;color:#15803d;"; }
-                else if (pct >= 60) { elSt.textContent = "Khá"; elSt.style.cssText = "font-size:10px;padding:2px 8px;border-radius:4px;font-weight:800;text-transform:uppercase;background:#fef3c7;color:#a16207;"; }
-                else { elSt.textContent = "Cần cải thiện"; elSt.style.cssText = "font-size:10px;padding:2px 8px;border-radius:4px;font-weight:800;text-transform:uppercase;background:#fee2e2;color:#b91c1c;"; }
+                if (pct >= 80) {
+                  elSt.textContent = "Xuất sắc";
+                  elSt.style.cssText = "font-size:11px;padding:3px 9px;border-radius:6px;font-weight:750;text-transform:uppercase;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;";
+                } else if (pct >= 60) {
+                  elSt.textContent = "Khá";
+                  elSt.style.cssText = "font-size:11px;padding:3px 9px;border-radius:6px;font-weight:750;text-transform:uppercase;background:#fefce8;color:#a16207;border:1px solid #fef08a;";
+                } else {
+                  elSt.textContent = "Cần cải thiện";
+                  elSt.style.cssText = "font-size:11px;padding:3px 9px;border-radius:6px;font-weight:750;text-transform:uppercase;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;";
+                }
               }
 
-              // Render danh sách câu hỏi dạng bubble (hình tròn)
+              // Render danh sách câu hỏi dạng bubble (hình vuông bo góc 6px)
               const qe = document.getElementById(`result-modal-subject-questions-${i}`);
               if (qe) {
                 qe.innerHTML = "";
@@ -7073,11 +7252,22 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
 
                   if (isCorrect) {
                     bubble.classList.add("correct");
+                    bubble.title = `Câu ${j}: Đúng`;
                   } else if (j <= t) {
                     bubble.classList.add("incorrect");
+                    bubble.title = `Câu ${j}: Chưa đúng`;
                   } else {
                     bubble.classList.add("unanswered");
+                    bubble.title = `Câu ${j}: Chưa làm`;
                   }
+
+                  bubble.onclick = () => {
+                    modal.hidden = true;
+                    let page = "exam-math.html";
+                    if (i === 2) page = "exam-reading.html";
+                    if (i === 3) page = "exam-science.html";
+                    launchExamShell(`${page}?exam=${examCode}&mode=solution`);
+                  };
                   
                   qe.appendChild(bubble);
                 }
@@ -7101,6 +7291,8 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
             const pad = (n) => String(n).padStart(2, '0');
             const timeEl = document.getElementById("result-modal-time-text");
             if (timeEl) timeEl.textContent = `${pad(submissionDate.getHours())}:${pad(submissionDate.getMinutes())}:${pad(submissionDate.getSeconds())} | ${pad(submissionDate.getDate())}/${pad(submissionDate.getMonth()+1)}/${submissionDate.getFullYear()}`;
+            const dateBadge = document.getElementById("result-modal-date-badge");
+            if (dateBadge) dateBadge.textContent = `${pad(submissionDate.getDate())}/${pad(submissionDate.getMonth()+1)}/${submissionDate.getFullYear()}`;
 
           } else {
             showNoScore();
@@ -7111,7 +7303,22 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
           const scoreEl = document.getElementById("result-modal-score");
           if (scoreEl) scoreEl.textContent = "--/100";
           const circleEl = document.getElementById("result-modal-circle-progress");
-          if (circleEl) circleEl.style.strokeDashoffset = "515";
+          if (circleEl) {
+            circleEl.style.opacity = "0.15";
+            circleEl.style.strokeDashoffset = "515";
+          }
+          const corrSummaryEl = document.getElementById("result-modal-correct-summary");
+          if (corrSummaryEl) corrSummaryEl.textContent = "--";
+          const accEl = document.getElementById("result-modal-accuracy-val");
+          if (accEl) accEl.textContent = "--";
+          const gradePill = document.getElementById("result-modal-grade-pill");
+          if (gradePill) { gradePill.textContent = "--"; gradePill.className = "score-grade-pill"; }
+          const evalEl = document.getElementById("result-modal-evaluation");
+          if (evalEl) evalEl.textContent = "Chưa có dữ liệu";
+          const adviceEl = document.getElementById("result-modal-advice-text");
+          if (adviceEl) adviceEl.textContent = "Hãy hoàn thành bài thi để xem đánh giá năng lực chi tiết.";
+          const dateBadge = document.getElementById("result-modal-date-badge");
+          if (dateBadge) dateBadge.textContent = "--/--/----";
 
           let label1 = "Tư duy Toán học", label2 = "Tư duy Đọc hiểu", label3 = "Tư duy Khoa học";
           if (category === "Bài thi HSA") { label1 = "Định lượng (Toán)"; label2 = "Định tính (Văn)"; label3 = "Khoa học (Lý/Hóa...)"; }
@@ -7158,6 +7365,25 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
               redirectUrl = `exam-science.html?exam=${examCode}&mode=solution`;
             }
             launchExamShell(redirectUrl);
+          };
+        }
+
+        // Nút xem phiếu điểm
+        const viewReportBtn = document.getElementById("result-view-report-btn");
+        if (viewReportBtn) {
+          viewReportBtn.onclick = () => {
+            modal.hidden = true;
+            exitFullscreenIfActive();
+            window.location.href = "report.html";
+          };
+        }
+
+        const cardReportBtn = document.getElementById("result-card-report-btn");
+        if (cardReportBtn) {
+          cardReportBtn.onclick = () => {
+            modal.hidden = true;
+            exitFullscreenIfActive();
+            window.location.href = "report.html";
           };
         }
         
@@ -7293,6 +7519,18 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
       }
 
       window.addEventListener("popstate", () => {
+        if (examShellActive) {
+          const shouldExit = window.confirm("Bạn đang trong phòng thi. Bạn có chắc chắn muốn thoát khỏi phòng thi?");
+          if (shouldExit) {
+            closeExamShell();
+            exitFullscreenIfActive();
+          } else {
+            try {
+              history.pushState(null, "", window.location.href);
+            } catch (e) {}
+          }
+          return;
+        }
         handleRouting();
       });
 
@@ -7749,9 +7987,11 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
 
         const fbEl = document.getElementById("social-link-facebook");
         const fbText = document.getElementById("social-link-facebook-text");
+        const floatFbEl = document.getElementById("floating-social-facebook");
         if (fbEl && saved.facebook) {
           fbEl.href = saved.facebook.url || defaultLinks.facebook.url;
           if (fbText) fbText.textContent = saved.facebook.text || defaultLinks.facebook.text;
+          if (floatFbEl) floatFbEl.href = fbEl.href;
         }
 
         const ytEl = document.getElementById("social-link-youtube");
@@ -7770,9 +8010,11 @@ if (false && currentTsaPracticeSubtab === "tong-hop") {
 
         const msgEl = document.getElementById("social-link-messenger");
         const msgText = document.getElementById("social-link-messenger-text");
+        const floatMsgEl = document.getElementById("floating-social-messenger");
         if (msgEl && saved.messenger) {
           msgEl.href = saved.messenger.url || defaultLinks.messenger.url;
           if (msgText) msgText.textContent = saved.messenger.text || defaultLinks.messenger.text;
+          if (floatMsgEl) floatMsgEl.href = msgEl.href;
         }
       }
 

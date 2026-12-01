@@ -26,7 +26,7 @@
     }
     .custom-dialog-box {
       background: #ffffff;
-      border-radius: 14px;
+      border-radius: 6px;
       width: 440px;
       max-width: 90%;
       padding: 24px;
@@ -87,7 +87,7 @@
       padding: 9px 18px;
       font-size: 14px;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: 6px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: all 0.15s ease;

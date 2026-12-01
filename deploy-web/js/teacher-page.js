@@ -1456,11 +1456,15 @@
               <div>
                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #1e293b;">Ngân hàng câu hỏi Luyện đề ngẫu nhiên</h3>
               </div>
-              <div style="display: flex; gap: 8px; align-items: center;">
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 ${deleteBtnHtml}
-                <button class="btn" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; font-size: 13.5px; font-weight: 700; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(194,39,45,0.25); font-family: inherit; transition: all 0.2s;" onclick="window.openQuestionBankModal()">
+                <a href="tma-question-bank-vault.html" target="_blank" class="btn" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; font-size: 13.5px; font-weight: 700; padding: 9px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.15s;">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c2272d" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                  Mở Ngân Hàng Câu Hỏi Nâng Cao (Vault ↗)
+                </a>
+                <button class="btn" style="background: linear-gradient(135deg, #c2272d 0%, #9b1c22 100%); color: white; font-size: 13.5px; font-weight: 700; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(194,39,45,0.25); font-family: inherit; transition: all 0.2s;" onclick="window.openQuestionBankModal()">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Nạp Ngân hàng câu hỏi (AI)
+                  Nạp Đề Nhanh (AI)
                 </button>
               </div>
             </div>
@@ -2195,10 +2199,25 @@
         btn.classList.toggle("active", target === originalTabId);
       });
       document.querySelectorAll(".submenu-item").forEach(function(item) {
-        item.classList.remove("active");
+        var target = item.getAttribute("data-tab-target");
+        var isAct = target === originalTabId;
+        item.classList.toggle("active", isAct);
+        if (isAct) {
+          var parentGroup = item.closest(".menu-group");
+          if (parentGroup) {
+            parentGroup.classList.add("has-active", "open");
+            var sub = parentGroup.querySelector(".submenu-wrapper");
+            if (sub) {
+              sub.classList.add("open");
+              sub.style.maxHeight = (sub.scrollHeight ? (sub.scrollHeight + 40) + "px" : "380px");
+            }
+          }
+        }
       });
       document.querySelectorAll(".menu-group").forEach(function(g) {
-        g.classList.remove("has-active");
+        if (!g.querySelector(".submenu-item.active")) {
+          g.classList.remove("has-active");
+        }
       });
 
       if (tabId === "overview") {
@@ -2222,13 +2241,11 @@
       }
     }
 
-    
-
-    // Attach normal sidebar listeners (for non-accordion simple buttons)
-    document.querySelectorAll("#sidebar-normal-nav > button.nav-button").forEach(function(btn) {
+    // Attach normal sidebar listeners (for simple buttons and accordion submenu items)
+    document.querySelectorAll("#sidebar-normal-nav button.nav-button, #sidebar-normal-nav .submenu-item[data-tab-target]").forEach(function(btn) {
       btn.addEventListener("click", function() {
         var tabId = btn.getAttribute("data-tab-target");
-        switchSystemTab(tabId);
+        if (tabId) switchSystemTab(tabId);
       });
     });
 
@@ -2243,11 +2260,13 @@
 
         // Close all other groups
         document.querySelectorAll(".menu-group").forEach(function(g) {
-          g.classList.remove("open");
-          var sub = g.querySelector(".submenu-wrapper");
-          if (sub) {
-            sub.classList.remove("open");
-            sub.style.maxHeight = "0px";
+          if (g !== group) {
+            g.classList.remove("open");
+            var sub = g.querySelector(".submenu-wrapper");
+            if (sub) {
+              sub.classList.remove("open");
+              sub.style.maxHeight = "0px";
+            }
           }
         });
 
@@ -2255,7 +2274,11 @@
         if (!isOpen) {
           group.classList.add("open");
           submenu.classList.add("open");
-          submenu.style.maxHeight = "250px";
+          submenu.style.maxHeight = (submenu.scrollHeight ? (submenu.scrollHeight + 40) + "px" : "380px");
+        } else {
+          group.classList.remove("open");
+          submenu.classList.remove("open");
+          submenu.style.maxHeight = "0px";
         }
       });
     });
@@ -5536,7 +5559,10 @@
                   var script = document.createElement("script");
                   script.src = "js/tsa001-fallback.js";
                   script.onload = resolve;
-                  script.onerror = reject;
+                  script.onerror = function() {
+                    script.remove();
+                    resolve();
+                  };
                   document.head.appendChild(script);
                 });
               } catch (err) {
@@ -9953,12 +9979,20 @@ function triggerChoiceImageUpload(btn) {
           ];
 
           var html = "";
-          activities.forEach(function(act) {
-            html += '<div style="display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid #f8fafc; padding-bottom: 12px;">';
-            html += '<div style="background: #fff5f6; width: 8px; height: 8px; border-radius: 999px; margin-top: 6px; flex-shrink: 0; background-color: #c2272d;"></div>';
-            html += '<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1;">';
-            html += '<div style="font-size: 13.5px; color: #1e293b; font-weight: 500;"><strong style="font-weight: 700;">' + act.name + '</strong> ' + act.text + '</div>';
-            html += '<div style="font-size: 12px; color: #94a3b8; font-weight: 500;">' + act.time + '</div>';
+          var colors = ["#2563eb", "#059669", "#7c3aed", "#c2272d", "#d97706"];
+          var bgColors = ["#eff6ff", "#ecfdf5", "#faf5ff", "#fff5f6", "#fffbeb"];
+          activities.forEach(function(act, idx) {
+            var words = act.name.trim().split(" ");
+            var initials = words.length > 1 ? (words[0][0] + words[words.length - 1][0]) : words[0].substring(0, 2);
+            var c = colors[idx % colors.length];
+            var bg = bgColors[idx % bgColors.length];
+            html += '<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f1f5f9; padding: 10px 0;">';
+            html += '<div style="display: flex; align-items: center; gap: 12px;">';
+            html += '<div style="background: ' + bg + '; color: ' + c + '; width: 34px; height: 34px; border-radius: 8px; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid ' + c + '30;">' + initials + '</div>';
+            html += '<div style="display: flex; flex-direction: column; gap: 2px;">';
+            html += '<div style="font-size: 13.5px; color: #0f172a;"><strong style="font-weight: 700;">' + act.name + '</strong> <span style="color: #475569;">' + act.text + '</span></div>';
+            html += '<div style="font-size: 11.5px; color: #94a3b8; font-weight: 500;">' + act.time + '</div>';
+            html += '</div>';
             html += '</div>';
             html += '</div>';
           });
@@ -9973,6 +10007,9 @@ function triggerChoiceImageUpload(btn) {
       window.openQuestionBankModal = function() {
         var modal = document.getElementById("modal-question-bank-manager");
         if (modal) modal.style.display = "flex";
+        if (typeof window.initQbDropzoneEvents === "function") {
+          window.initQbDropzoneEvents();
+        }
       };
 
       window.closeQuestionBankModal = function() {
@@ -12244,6 +12281,1058 @@ Cấu trúc JSON đầu ra yêu cầu duy nhất:
 
       window.changeTmaGeminiApiKey = function() {
         window.location.href = "ai-studio.html";
+      };
+
+      // ==========================================
+      // TMA SMART AI EXAM EXTRACTOR (FILE & AUTO CROP)
+      // ==========================================
+      var qbSelectedFiles = [];
+
+      window.initQbDropzoneEvents = function() {
+        var dropzone = document.getElementById("qb-file-dropzone");
+        if (!dropzone || dropzone._dragBound) return;
+        dropzone._dragBound = true;
+        dropzone.addEventListener("dragover", function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.style.borderColor = "#c2272d";
+          dropzone.style.background = "#fff5f6";
+        });
+        dropzone.addEventListener("dragleave", function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.style.borderColor = "#cbd5e1";
+          dropzone.style.background = "#f8fafc";
+        });
+        dropzone.addEventListener("drop", function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.style.borderColor = "#cbd5e1";
+          dropzone.style.background = "#f8fafc";
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            window.handleQbFileSelect(e.dataTransfer.files);
+          }
+        });
+      };
+
+      window.switchQbAiTab = function(tab) {
+        var fileBox = document.getElementById("qb-mode-file-box");
+        var textBox = document.getElementById("qb-mode-ai-box");
+        var btnFile = document.getElementById("qb-tab-btn-file");
+        var btnText = document.getElementById("qb-tab-btn-text");
+
+        if (tab === "file") {
+          if (fileBox) fileBox.style.display = "flex";
+          if (textBox) textBox.style.display = "none";
+          if (btnFile) {
+            btnFile.style.border = "1.5px solid #c2272d";
+            btnFile.style.background = "#fff5f6";
+            btnFile.style.color = "#c2272d";
+          }
+          if (btnText) {
+            btnText.style.border = "1.5px solid #e2e8f0";
+            btnText.style.background = "#ffffff";
+            btnText.style.color = "#64748b";
+          }
+        } else {
+          if (fileBox) fileBox.style.display = "none";
+          if (textBox) textBox.style.display = "flex";
+          if (btnText) {
+            btnText.style.border = "1.5px solid #c2272d";
+            btnText.style.background = "#fff5f6";
+            btnText.style.color = "#c2272d";
+          }
+          if (btnFile) {
+            btnFile.style.border = "1.5px solid #e2e8f0";
+            btnFile.style.background = "#ffffff";
+            btnFile.style.color = "#64748b";
+          }
+        }
+      };
+
+      window.handleQbFileSelect = function(files) {
+        if (!files || files.length === 0) return;
+        qbSelectedFiles = Array.from(files);
+        var nameDisplay = document.getElementById("qb-file-name-display");
+        if (nameDisplay) {
+          if (qbSelectedFiles.length === 1) {
+            nameDisplay.innerHTML = "📄 <strong>" + qbSelectedFiles[0].name + "</strong> (" + (qbSelectedFiles[0].size / 1024).toFixed(1) + " KB)";
+          } else {
+            nameDisplay.innerHTML = "📚 Đã chọn <strong>" + qbSelectedFiles.length + " tệp</strong> (" + qbSelectedFiles.map(function(f) { return f.name; }).join(", ") + ")";
+          }
+        }
+      };
+
+      async function loadPdfJsLib() {
+        if (window.pdfjsLib) return window.pdfjsLib;
+        return new Promise(function(resolve, reject) {
+          var s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          s.onload = function() {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+              resolve(window.pdfjsLib);
+            } else {
+              reject(new Error("Không thể khởi tạo pdfjsLib"));
+            }
+          };
+          s.onerror = function() {
+            reject(new Error("Lỗi tải PDF.js từ máy chủ CDN. Vui lòng kiểm tra kết nối mạng."));
+          };
+          document.head.appendChild(s);
+        });
+      }
+
+      var DIAGRAM_REGEX = /(?:như\s+)?(?:hình\s+vẽ\s+bên|hình\s+bên|đồ\s+thị\s+bên|hình\s+vẽ|xem\s+hình|sơ\s+đồ\s+bên|hình\s+dưới|đồ\s+thị\s+hàm\s+số|bảng\s+biến\s+thiên|bảng\s+số\s+liệu|mô\s+hình\s+bên|cho\s+hình\s+vẽ|trên\s+hình)/i;
+
+      function normalizeBoundingBox(rawBox, canvasWidth, canvasHeight) {
+        if (!rawBox) return null;
+        var ymin, xmin, ymax, xmax;
+
+        if (Array.isArray(rawBox)) {
+          if (rawBox.length === 4) {
+            ymin = Number(rawBox[0]);
+            xmin = Number(rawBox[1]);
+            ymax = Number(rawBox[2]);
+            xmax = Number(rawBox[3]);
+          } else {
+            return null;
+          }
+        } else if (typeof rawBox === "object") {
+          if (Array.isArray(rawBox.box_2d) && rawBox.box_2d.length === 4) {
+            return normalizeBoundingBox(rawBox.box_2d, canvasWidth, canvasHeight);
+          }
+          ymin = Number(rawBox.ymin !== undefined ? rawBox.ymin : (rawBox.top !== undefined ? rawBox.top : rawBox.y0));
+          xmin = Number(rawBox.xmin !== undefined ? rawBox.xmin : (rawBox.left !== undefined ? rawBox.left : rawBox.x0));
+          ymax = Number(rawBox.ymax !== undefined ? rawBox.ymax : (rawBox.bottom !== undefined ? rawBox.bottom : rawBox.y1));
+          xmax = Number(rawBox.xmax !== undefined ? rawBox.xmax : (rawBox.right !== undefined ? rawBox.right : rawBox.x1));
+        } else {
+          return null;
+        }
+
+        if (isNaN(ymin) || isNaN(xmin) || isNaN(ymax) || isNaN(xmax)) return null;
+
+        if (ymin > ymax) { var ty = ymin; ymin = ymax; ymax = ty; }
+        if (xmin > xmax) { var tx = xmin; xmin = xmax; xmax = tx; }
+
+        var maxVal = Math.max(ymin, xmin, ymax, xmax);
+        var normYmin, normXmin, normYmax, normXmax;
+
+        if (maxVal <= 1.2) {
+          normYmin = ymin;
+          normXmin = xmin;
+          normYmax = ymax;
+          normXmax = xmax;
+        } else if (maxVal <= 1050) {
+          normYmin = ymin / 1000;
+          normXmin = xmin / 1000;
+          normYmax = ymax / 1000;
+          normXmax = xmax / 1000;
+        } else {
+          normYmin = ymin / (canvasHeight || 1);
+          normXmin = xmin / (canvasWidth || 1);
+          normYmax = ymax / (canvasHeight || 1);
+          normXmax = xmax / (canvasWidth || 1);
+        }
+
+        normYmin = Math.max(0, Math.min(1, normYmin));
+        normXmin = Math.max(0, Math.min(1, normXmin));
+        normYmax = Math.max(0, Math.min(1, normYmax));
+        normXmax = Math.max(0, Math.min(1, normXmax));
+
+        var cW = canvasWidth || 1000;
+        var cH = canvasHeight || 1000;
+        var padX = Math.round(cW * 0.012);
+        var padY = Math.round(cH * 0.012);
+
+        var x0 = Math.max(0, Math.round(normXmin * cW) - padX);
+        var y0 = Math.max(0, Math.round(normYmin * cH) - padY);
+        var x1 = Math.min(cW, Math.round(normXmax * cW) + padX);
+        var y1 = Math.min(cH, Math.round(normYmax * cH) + padY);
+
+        var w = x1 - x0;
+        var h = y1 - y0;
+
+        if (w < 15 || h < 15) return null;
+
+        return { x0: x0, y0: y0, x1: x1, y1: y1, width: w, height: h };
+      }
+
+      function refineDiagramCropBox(canvas, b) {
+        if (!canvas || !b) return b;
+        try {
+          var W = canvas.width;
+          var H = canvas.height;
+          var ctx = canvas.getContext("2d");
+          var x0 = b.x0, y0 = b.y0, x1 = b.x1, y1 = b.y1;
+          var marginX = Math.round(W * 0.15);
+          var marginY = Math.round(H * 0.04);
+          var sX0 = Math.max(0, x0 - marginX);
+          var sX1 = Math.min(W, x1 + marginX);
+          var sY0 = Math.max(0, y0 - marginY);
+          var sY1 = Math.min(H, y1 + marginY);
+          var sW = sX1 - sX0;
+          var sH = sY1 - sY0;
+          if (sW <= 10 || sH <= 10) return b;
+
+          var imgData = ctx.getImageData(sX0, sY0, sW, sH);
+          var data = imgData.data;
+
+          function hasInk(rx, ry) {
+            if (rx < 0 || rx >= sW || ry < 0 || ry >= sH) return false;
+            var i = (ry * sW + rx) * 4;
+            return (data[i] < 232 || data[i + 1] < 232 || data[i + 2] < 232);
+          }
+
+          var relX0 = x0 - sX0;
+          var relX1 = x1 - sX0;
+          var relY0 = y0 - sY0;
+          var relY1 = y1 - sY0;
+
+          var minH = Math.min(45, Math.round((relY1 - relY0) * 0.35));
+          var blankRun = 0;
+          var cutRelY1 = relY1;
+          var hitGraphic = false;
+
+          for (var ry = relY0 + minH; ry < relY1; ry++) {
+            var inkInRow = 0;
+            for (var rx = relX0; rx < relX1; rx++) {
+              if (hasInk(rx, ry)) inkInRow++;
+            }
+            if (inkInRow <= 3) {
+              blankRun++;
+              if (blankRun >= 6 && hitGraphic) {
+                cutRelY1 = ry - blankRun + 2;
+                break;
+              }
+            } else {
+              hitGraphic = true;
+              blankRun = 0;
+            }
+          }
+
+          // Detect vertical white gutter between diagram and adjacent text column (e.g. 2-column layout)
+          var curW = relX1 - relX0;
+          if (curW >= 80) {
+            var colInks = [];
+            for (var rx = relX0; rx < relX1; rx++) {
+              var inkCnt = 0;
+              for (var ry = relY0; ry < cutRelY1; ry++) {
+                if (hasInk(rx, ry)) inkCnt++;
+              }
+              colInks.push(inkCnt);
+            }
+
+            var minC = Math.round(curW * 0.15);
+            var maxC = Math.round(curW * 0.85);
+            var bestGutterStart = -1, bestGutterLen = 0, curStart = -1, curLen = 0;
+
+            for (var c = minC; c <= maxC; c++) {
+              if (colInks[c] <= 2) {
+                if (curStart === -1) curStart = c;
+                curLen++;
+                if (curLen > bestGutterLen) {
+                  bestGutterLen = curLen;
+                  bestGutterStart = curStart;
+                }
+              } else {
+                curStart = -1;
+                curLen = 0;
+              }
+            }
+
+            if (bestGutterLen >= 8) {
+              var splitX = relX0 + bestGutterStart;
+              var gutterEndX = splitX + bestGutterLen;
+
+              function countTextLineStripes(xStart, xEnd) {
+                var transitions = 0, prevWasInk = false;
+                for (var ry = relY0; ry < cutRelY1; ry++) {
+                  var rowInk = 0;
+                  for (var rx = xStart; rx < xEnd; rx++) {
+                    if (hasInk(rx, ry)) rowInk++;
+                  }
+                  var isInk = rowInk > 3;
+                  if (isInk !== prevWasInk) transitions++;
+                  prevWasInk = isInk;
+                }
+                return transitions;
+              }
+
+              var leftStripes = countTextLineStripes(relX0, splitX);
+              var rightStripes = countTextLineStripes(gutterEndX, relX1);
+
+              if (leftStripes >= 8 && leftStripes > rightStripes + 2) {
+                relX0 = gutterEndX;
+              } else if (rightStripes >= 8 && rightStripes > leftStripes + 2) {
+                relX1 = splitX;
+              }
+            }
+          }
+
+          var expRelX0 = relX0;
+          var blankLeft = 0;
+          for (var rx = relX0 - 1; rx >= 0; rx--) {
+            var colInk = 0;
+            for (var ry = relY0; ry < cutRelY1; ry++) {
+              if (hasInk(rx, ry)) colInk++;
+            }
+            if (colInk > 2) {
+              expRelX0 = rx;
+              blankLeft = 0;
+            } else {
+              blankLeft++;
+              if (blankLeft >= 7) break;
+            }
+          }
+
+          var expRelX1 = relX1;
+          var blankRight = 0;
+          for (var rx = relX1 + 1; rx < sW; rx++) {
+            var colInk = 0;
+            for (var ry = relY0; ry < cutRelY1; ry++) {
+              if (hasInk(rx, ry)) colInk++;
+            }
+            if (colInk > 2) {
+              expRelX1 = rx;
+              blankRight = 0;
+            } else {
+              blankRight++;
+              if (blankRight >= 7) break;
+            }
+          }
+
+          var pad = 6;
+          var resX0 = Math.max(0, sX0 + expRelX0 - pad);
+          var resY0 = Math.max(0, sY0 + relY0 - pad);
+          var resX1 = Math.min(W, sX0 + expRelX1 + pad);
+          var resY1 = Math.min(H, sY0 + cutRelY1 + pad);
+          var w = resX1 - resX0;
+          var h = resY1 - resY0;
+
+          if (w >= 20 && h >= 20) {
+            return { x0: resX0, y0: resY0, x1: resX1, y1: resY1, width: w, height: h };
+          }
+        } catch (e) {
+          console.warn("refineDiagramCropBox error:", e);
+        }
+        return b;
+      }
+
+      async function locateDiagramBoxForQuestion(canvas, questionText, questionNo) {
+        if (!canvas || !window.TMA_AI || typeof window.TMA_AI.generate !== "function") return null;
+        try {
+          var qSnippet = (questionText || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
+          var targetText = (questionNo ? "Câu " + questionNo + ": " : "") + qSnippet;
+          var prompt = `Trong hình ảnh trang đề thi này, hãy xác định toạ độ hộp bao (bounding box) của hình vẽ, đồ thị hàm số, bảng biến thiên, bảng số liệu hoặc sơ đồ minh hoạ thuộc về câu hỏi:
+"${targetText}"
+
+QUY TẮC CẮT CHUẨN XÁC 100% (CỰC KỲ QUAN TRỌNG):
+1. ĐẦY ĐỦ BỀ NGANG (xmin, xmax): Phải bao trọn TOÀN BỘ bề ngang của hình vẽ (gồm cả trục tung Oy bên trái, mọi nhánh đường cong đồ thị, và toàn bộ cột điện/vật thể bên phải). TUYỆT ĐỐI KHÔNG cắt cụt một nửa hình.
+2. DỪNG LẠI TẠI CHÂN HÌNH (ymax): Toạ độ ymax PHẢI DỪNG LẠI NGAY tại đường chân / trục hoành Ox của hình vẽ. CẤM kéo dài xuống phần chữ câu hỏi khác bên dưới.
+3. KHÔNG LẤY ĐỀ BÀI CÂU KHÁC: Hộp bao chỉ chứa duy nhất hình vẽ minh hoạ, không chứa văn bản câu hỏi bên dưới.
+4. TUYỆT ĐỐI KHÔNG BAO GỒM CỘT CHỮ VĂN BẢN ĐỀ BÀI: Nếu đề bài in văn bản ở một cột và hình vẽ ở cột bên cạnh, toạ độ xmin/xmax BẮT BUỘC chỉ bao quanh cột hình vẽ, không được lấn sang cột chữ.
+
+Trả về DUY NHẤT một JSON theo đúng cấu trúc:
+{
+  "found": true,
+  "image_box": [ymin, xmin, ymax, xmax]
+}
+Quy ước: toạ độ ymin, xmin, ymax, xmax chuẩn hoá từ 0 đến 1000 bao trọn vùng hình ảnh (không bao gồm dòng chữ đề bài).
+Nếu câu hỏi này KHÔNG có hình minh hoạ kèm theo trong trang, trả về:
+{
+  "found": false,
+  "image_box": null
+}`;
+
+          var pageJpegUrl = canvas.toDataURL("image/jpeg", 0.85);
+          var b64 = pageJpegUrl.split(",")[1];
+          var payload = {
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: "image/jpeg", data: b64 } }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: "application/json"
+            }
+          };
+
+          var geminiRes = await callGemini(payload);
+          var resData = await handleGeminiResponseError(geminiRes);
+          var rawText = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) return null;
+          var parsed = safeParseGeminiJson(rawText);
+          if (parsed && (parsed.found === true || parsed.image_box)) {
+            return parsed.image_box || parsed.box_2d || null;
+          }
+        } catch (err) {
+          console.warn("locateDiagramBoxForQuestion error:", err);
+        }
+        return null;
+      }
+
+      async function cropAndUploadImage(canvas, box) {
+        if (!canvas) return "";
+        var b = normalizeBoundingBox(box, canvas.width, canvas.height);
+        if (!b) return "";
+
+        // Automatically refine crop box against canvas graphic bounds & whitespace separations
+        b = refineDiagramCropBox(canvas, b);
+
+        var cropCanvas = document.createElement("canvas");
+        cropCanvas.width = b.width;
+        cropCanvas.height = b.height;
+        var ctx = cropCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, b.width, b.height);
+        ctx.drawImage(canvas, b.x0, b.y0, b.width, b.height, 0, 0, b.width, b.height);
+
+        var blob = await new Promise(function(resolve) {
+          cropCanvas.toBlob(resolve, "image/webp", 0.92);
+        });
+
+        if (window.TMAR2 && typeof window.TMAR2.upload === "function") {
+          try {
+            var fileName = "crop_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6) + ".webp";
+            var objectKey = "data/exams/images/" + fileName;
+            var res = await window.TMAR2.upload(objectKey, blob, "image/webp");
+            return res.url || (window.TMAR2.publicUrl ? window.TMAR2.publicUrl(objectKey) : "");
+          } catch(e) {
+            console.warn("Upload R2 error, fallback to DataURL:", e);
+            return cropCanvas.toDataURL("image/webp", 0.85);
+          }
+        }
+        return cropCanvas.toDataURL("image/webp", 0.85);
+      }
+
+      function findBestMatchingFigure(questionText, figuresList) {
+        if (!figuresList || figuresList.length === 0) return null;
+        if (!questionText) return figuresList.length === 1 ? figuresList[0] : null;
+
+        var textLower = questionText.toLowerCase();
+
+        var numMatch = textLower.match(/(?:hình|h\u00ecnh|fig|sơ đồ|đồ thị)\s*(?:vẽ|minh họa)?\s*([0-9]+)/i);
+        if (numMatch) {
+          var figNum = parseInt(numMatch[1], 10);
+          var matchedByNum = figuresList.find(function (f) {
+            var fIdNum = (f.figure_id || "").match(/[0-9]+/);
+            return fIdNum && parseInt(fIdNum[0], 10) === figNum;
+          });
+          if (matchedByNum) return matchedByNum;
+          if (figuresList[figNum - 1]) return figuresList[figNum - 1];
+        }
+
+        var stopWords = new Set([
+          "hình", "vẽ", "trong", "cho", "của", "với", "được", "trên", "dưới", "như", "theo", 
+          "bên", "sau", "đây", "này", "biết", "tính", "các", "một", "và", "là", "có", "đoạn", 
+          "thẳng", "điểm", "mặt", "phẳng", "khi", "đến", "giá", "trị", "bằng", "thì"
+        ]);
+
+        var bestFig = null;
+        var highestScore = 0;
+
+        figuresList.forEach(function (fig) {
+          if (!fig.description) return;
+          var descWords = fig.description.toLowerCase().split(/[\s,.;:()_/-]+/).filter(function (w) {
+            return w.length >= 3 && !stopWords.has(w);
+          });
+          var score = 0;
+          descWords.forEach(function (w) {
+            if (textLower.includes(w)) {
+              score += 2;
+            }
+          });
+          var mathSymbols = (fig.description.match(/[A-Z]{2,4}|Oxyz|cosh|sinh|parabol|elip/gi) || []);
+          mathSymbols.forEach(function (sym) {
+            if (questionText.includes(sym)) score += 3;
+          });
+
+          if (score > highestScore) {
+            highestScore = score;
+            bestFig = fig;
+          }
+        });
+
+        if (highestScore >= 3) return bestFig;
+
+        if (figuresList.length === 1 && DIAGRAM_REGEX.test(questionText)) {
+          return figuresList[0];
+        }
+
+        return null;
+      }
+
+      async function extractPageFigures(canvas, pageIdx, setProgress, basePct) {
+        if (!canvas) return [];
+
+        try {
+          if (setProgress) {
+            setProgress(basePct, "AI đang bóc tách hình vẽ trên trang " + (pageIdx + 1) + "...", "Khảo sát bố cục và tách riêng toàn bộ hình minh họa, đồ thị...");
+          }
+
+          var jpegUrl = canvas.toDataURL("image/jpeg", 0.85);
+          var b64 = jpegUrl.split(",")[1];
+
+          var figurePrompt = `Bạn là chuyên gia phân tích bố cục tài liệu (Document Layout Analysis / OCR AI) chuyên bóc tách đề thi.
+Nhiệm vụ: Phát hiện và trích xuất TOÀN BỘ các hình vẽ minh họa, đồ thị hàm số, hình học không gian, sơ đồ mạch điện, bảng biến thiên, bảng số liệu dạng ảnh trong trang tài liệu này.
+
+QUY TẮC BẮT BUỘC ĐỂ CẮT HÌNH VẼ SẠCH 100%:
+1. CHỈ KHOANH VÙNG PHẦN HÌNH VẼ NGUYÊN BẢN (drawing / geometry / chart / plot / diagram / schema).
+2. TUYỆT ĐỐI KHÔNG BAO GỒM CÁC CỘT CHỮ VĂN BẢN, ĐOẠN VĂN ĐỀ BÀI HOẶC PHƯƠNG ÁN A,B,C,D NẰM CẠNH HÌNH.
+3. Nếu đề bài in cột chữ bên trái và hình vẽ 3D/đồ thị bên phải (hoặc ngược lại):
+   - TUYỆT ĐỐI CHỈ BAO QUANH CỘT HÌNH VẼ.
+   - Biên ngang (xmin, xmax) phải cắt sát mép hình vẽ, cách ly hoàn toàn với cột chữ.
+4. Toạ độ chuẩn hoá [ymin, xmin, ymax, xmax] từ 0 đến 1000 bao trọn toàn bộ nét vẽ và ký hiệu của hình.
+5. Mô tả chi tiết hình vẽ (các chữ cái đỉnh, trục toạ độ, đặc điểm nhận dạng) để đối chiếu chính xác với câu hỏi.
+
+Nếu trang này KHÔNG có hình vẽ/đồ thị nào: Trả về danh sách rỗng { "figures": [] }.
+
+JSON FORMAT:
+{
+  "figures": [
+    {
+      "figure_id": "fig_1",
+      "description": "Hình vẽ nắp giếng trời 3D với hệ trục tọa độ Oxyz và góc alpha",
+      "box": [ymin, xmin, ymax, xmax]
+    }
+  ]
+}`;
+
+          var payload = {
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: figurePrompt },
+                  {
+                    inlineData: {
+                      mimeType: "image/jpeg",
+                      data: b64
+                    }
+                  },
+                  { text: "Hãy tìm và trả về danh sách tất cả các hình vẽ sạch trên trang này dưới dạng JSON." }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: "application/json"
+            }
+          };
+
+          var geminiRes = await callGemini(payload);
+          var resData = await handleGeminiResponseError(geminiRes);
+          var rawTxt = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawTxt) return [];
+
+          var parsed = safeParseGeminiJson(rawTxt);
+          var rawFigs = Array.isArray(parsed.figures) ? parsed.figures : (Array.isArray(parsed) ? parsed : []);
+
+          var extracted = [];
+          for (var fi = 0; fi < rawFigs.length; fi++) {
+            var rf = rawFigs[fi];
+            var box = rf.box || rf.image_box || rf.box_2d;
+            if (!box || !Array.isArray(box) || box.length < 4) continue;
+
+            if (setProgress) {
+              setProgress(basePct + 1, "Đang xử lý hình vẽ " + (rf.figure_id || (fi + 1)) + "...", "Cắt ảnh độc lập không lẫn chữ...");
+            }
+
+            var uploadedUrl = await cropAndUploadImage(canvas, box);
+            if (uploadedUrl) {
+              var figItem = {
+                id: "fig_p" + (pageIdx + 1) + "_" + (rf.figure_id || (fi + 1)),
+                figure_id: rf.figure_id || ("fig_" + (fi + 1)),
+                description: rf.description || ("Hình vẽ " + (fi + 1) + " trang " + (pageIdx + 1)),
+                pageIdx: pageIdx,
+                box: box,
+                image_url: uploadedUrl
+              };
+              extracted.push(figItem);
+              if (!window.qbExtractedFigures) window.qbExtractedFigures = [];
+              window.qbExtractedFigures.push(figItem);
+            }
+          }
+
+          try {
+            localStorage.setItem("tma_tsa_extracted_figures", JSON.stringify(window.qbExtractedFigures || []));
+          } catch(e) {}
+
+          return extracted;
+        } catch (err) {
+          console.warn("extractPageFigures error on page " + pageIdx + ":", err);
+          return [];
+        }
+      }
+
+      window.openFigureGallery = function () {
+        var modal = document.getElementById("modal-figure-gallery");
+        if (!modal) return;
+
+        var grid = document.getElementById("fg-grid");
+        var empty = document.getElementById("fg-empty");
+        var figures = window.qbExtractedFigures || [];
+
+        if (!figures || figures.length === 0) {
+          if (grid) grid.innerHTML = "";
+          if (empty) empty.style.display = "block";
+        } else {
+          if (empty) empty.style.display = "none";
+          if (grid) {
+            grid.innerHTML = figures.map(function (fig, idx) {
+              var desc = fig.description ? (typeof escapeHtml === "function" ? escapeHtml(fig.description) : fig.description) : ("Hình vẽ #" + (idx + 1));
+              var pageBadge = (fig.pageIdx !== undefined && fig.pageIdx !== null) ? ("Trang " + (fig.pageIdx + 1)) : "Đề thi";
+              var figIdBadge = fig.figure_id ? (typeof escapeHtml === "function" ? escapeHtml(fig.figure_id) : fig.figure_id) : ("Hình " + (idx + 1));
+              var safeUrl = encodeURI(fig.image_url || "");
+              return `
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                  <div style="height: 190px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 10px; border-bottom: 1px solid #f1f5f9; overflow: hidden;">
+                    <img src="${fig.image_url}" alt="${desc}" style="max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 4px;" />
+                  </div>
+                  <div style="padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+                    <div>
+                      <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-weight: 700; background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px;">${figIdBadge}</span>
+                        <span style="font-size: 11px; font-weight: 600; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 4px;">${pageBadge}</span>
+                      </div>
+                      <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="${desc}">
+                        ${desc}
+                      </p>
+                    </div>
+                    <button type="button" class="btn" onclick="window.selectFigureForActiveQuestion('${safeUrl}')" style="width: 100%; background: #c2272d; color: white; font-weight: 650; padding: 7px 12px; font-size: 12.5px; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <i data-lucide="check" style="width: 14px; height: 14px;"></i> Gán vào câu hỏi này
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        modal.style.display = "flex";
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      };
+
+      window.closeFigureGallery = function () {
+        var modal = document.getElementById("modal-figure-gallery");
+        if (modal) modal.style.display = "none";
+      };
+
+      window.selectFigureForActiveQuestion = function (encodedUrl) {
+        var url = decodeURI(encodedUrl);
+        var input = document.getElementById("q-image-url") || document.getElementById("edit-qb-image-url");
+        if (input) input.value = url;
+        window.closeFigureGallery();
+        if (typeof showToast === "function") {
+          showToast("✓ Đã gán hình vẽ vào câu hỏi thành công!");
+        } else {
+          alert("✓ Đã gán hình vẽ vào câu hỏi thành công!");
+        }
+      };
+
+      window.processAiFileExtract = async function() {
+        if (!qbSelectedFiles || qbSelectedFiles.length === 0) {
+          window.alert("Vui lòng kéo thả hoặc chọn tệp PDF / ảnh đề thi trước khi quét.");
+          return;
+        }
+
+        var subjRadio = document.querySelector('input[name="qb-file-subject"]:checked');
+        var targetSubject = subjRadio ? subjRadio.value : "math";
+
+        var progressContainer = document.getElementById("qb-file-progress-container");
+        var progressBar = document.getElementById("qb-file-progress-bar");
+        var progressLabel = document.getElementById("qb-file-progress-label");
+        var progressPct = document.getElementById("qb-file-progress-pct");
+        var logEl = document.getElementById("qb-file-log");
+        var scanBtn = document.getElementById("qb-start-scan-btn");
+
+        if (progressContainer) progressContainer.style.display = "flex";
+        if (logEl) logEl.innerHTML = "";
+        if (scanBtn) {
+          scanBtn.disabled = true;
+          scanBtn.style.opacity = "0.6";
+        }
+
+        function setProgress(pct, label, logMsg) {
+          if (progressBar) progressBar.style.width = pct + "%";
+          if (progressPct) progressPct.textContent = pct + "%";
+          if (progressLabel && label) progressLabel.textContent = label;
+          if (logEl && logMsg) {
+            var entry = document.createElement("div");
+            entry.style.marginBottom = "3px";
+            entry.textContent = "• " + logMsg;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+          }
+        }
+
+        var totalExtractedQuestions = 0;
+        var totalCroppedImages = 0;
+
+        try {
+          setProgress(5, "Đang chuẩn bị tệp...", "Bắt đầu bóc tách " + qbSelectedFiles.length + " tệp đính kèm...");
+
+          var pagesToProcess = [];
+
+          for (var fi = 0; fi < qbSelectedFiles.length; fi++) {
+            var file = qbSelectedFiles[fi];
+            var fName = file.name || "Tệp";
+            var isPdf = file.type === "application/pdf" || fName.toLowerCase().endsWith(".pdf");
+
+            if (isPdf) {
+              setProgress(10, "Đang đọc file PDF: " + fName, "Nạp PDF engine và giải mã các trang...");
+              var pdfLib = await loadPdfJsLib();
+              var arrayBuffer = await new Promise(function(res, rej) {
+                var reader = new FileReader();
+                reader.onload = function(e) { res(e.target.result); };
+                reader.onerror = rej;
+                reader.readAsArrayBuffer(file);
+              });
+              var pdfDoc = await pdfLib.getDocument({ data: arrayBuffer }).promise;
+              var numPages = pdfDoc.numPages;
+              setProgress(15, "Đang kết xuất PDF (" + numPages + " trang)...", fName + ": có " + numPages + " trang.");
+
+              for (var p = 1; p <= numPages; p++) {
+                var page = await pdfDoc.getPage(p);
+                var viewport = page.getViewport({ scale: 2.0 });
+                var cv = document.createElement("canvas");
+                cv.width = viewport.width;
+                cv.height = viewport.height;
+                var ctx = cv.getContext("2d");
+                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                pagesToProcess.push({
+                  canvas: cv,
+                  label: fName + " - Trang " + p
+                });
+              }
+            } else {
+              setProgress(10, "Đang đọc ảnh: " + fName, "Kết xuất hình ảnh sang canvas...");
+              var dataUrl = await new Promise(function(res, rej) {
+                var reader = new FileReader();
+                reader.onload = function(e) { res(e.target.result); };
+                reader.onerror = rej;
+                reader.readAsDataURL(file);
+              });
+              var img = new Image();
+              await new Promise(function(res, rej) {
+                img.onload = res;
+                img.onerror = rej;
+                img.src = dataUrl;
+              });
+              var cv = document.createElement("canvas");
+              cv.width = img.naturalWidth || img.width;
+              cv.height = img.naturalHeight || img.height;
+              var ctx = cv.getContext("2d");
+              ctx.drawImage(img, 0, 0);
+              pagesToProcess.push({
+                canvas: cv,
+                label: fName
+              });
+            }
+          }
+
+          if (pagesToProcess.length === 0) {
+            throw new Error("Không tìm thấy trang nào để phân tích.");
+          }
+
+          var visionPrompt = `Bạn là một trợ lý AI EdTech chuyên khảo thí và bóc tách đề thi đánh giá tư duy TMA TSA Bách Khoa cao cấp.
+Nhiệm vụ của bạn là phân tích hình ảnh trang đề thi này và trích xuất TOÀN BỘ câu hỏi sang định dạng JSON có cấu trúc chuẩn xác 100%.
+
+QUY TẮC BẮT BUỘC:
+1. PHÂN LOẠI DẠNG CÂU HỎI (question_type):
+   - "single_choice": Trắc nghiệm 4 lựa chọn A, B, C, D (options: [{"key":"A","text":"..."}, ...], correct_answer: "A").
+   - "multiple_choice": Trắc nghiệm chọn nhiều đáp án đúng (correct_answer: "A, B" hoặc mảng).
+   - "true_false": Đúng/Sai gồm các mệnh đề a, b, c, d (trường statements: [{"id":"a","text":"..."}, ...], correct_answer: {"a": true, "b": false, ...}). TUYỆT ĐỐI không thêm tiền tố "Mệnh đề a:" vào text.
+   - "drag_drop": Kéo thả các thẻ từ (items: [{"id":"i1","text":"..."}, ...], body: [{"type":"text","content":"..."}, {"type":"blank","id":"o1"}], correct_answer: "o1=i1 | o2=i2").
+   - "fill_blank": Điền từ/cụm từ hoặc số tự do vào ô trống (question chứa [o1], [o2], correct_answer: "o1=... | o2=...").
+   - "numeric_answer": Điền số kết quả (correct_answer: số hoặc chuỗi).
+
+2. CÔNG THỨC TOÁN & LATEX (CỰC KỲ QUAN TRỌNG):
+   - Toàn bộ công thức, ký hiệu, biểu thức toán học BẮT BUỘC bọc trong dấu đô-la $ ... $ (ví dụ $f(x) = x^2 + 1$).
+   - Tuyệt đối không bọc chữ tiếng Việt thông thường vào khối LaTeX.
+   - Escape đúng dấu gạch chéo ngược: dùng \\\\dfrac, \\\\left, \\\\right.
+
+3. TỰ ĐỘNG PHÁT HIỆN HÌNH MINH HỌA & ĐỒ THỊ ĐỂ CẮT (ĐẶC BIỆT CHÚ Ý):
+   - Nếu trong câu hỏi có hình vẽ hình học, đồ thị hàm số, sơ đồ mạch điện, bảng biến thiên, bảng số liệu hoặc các cụm từ tham chiếu hình như "(như hình vẽ bên)", "(hình bên)", "(đồ thị bên)", "(xem hình)", "(sơ đồ bên)":
+     + BẮT BUỘC đặt "has_image": true
+     + BẮT BUỘC trả về "image_box": [ymin, xmin, ymax, xmax] theo toạ độ chuẩn hoá từ 0 đến 1000 bao quanh trọn vẹn toàn bộ vùng hình vẽ đó.
+   - Nếu không có hình: "has_image": false, "image_box": null.
+
+4. BÀI ĐỌC / NGỮ LIỆU CHÙM (reading / science):
+   - Nếu có đoạn văn ngữ liệu nền đọc chung, đặt vào "group": {"title": "...", "passage": "...", "questions": [...]}.
+   - Giữ nguyên các ký hiệu [0], [1], [2] ở đầu các đoạn văn dạng <strong>[1]</strong>.
+
+5. LỜI GIẢI CHI TIẾT ("explanation"):
+   - Viết từng bước ngắn gọn, rõ ràng theo kiến thức THPT, có kết luận đáp án rõ ràng.
+
+JSON SCHEMA:
+{
+  "section_id": "` + targetSubject + `",
+  "questions": [
+    {
+      "question_no": 1,
+      "question_type": "single_choice",
+      "question": "Nội dung câu hỏi...",
+      "has_image": false,
+      "image_box": null,
+      "options": [{"key":"A","text":"Phương án A"}],
+      "statements": [],
+      "items": [],
+      "body": [],
+      "correct_answer": "A",
+      "difficulty": 2,
+      "topic": "Chủ đề kiến thức",
+      "explanation": "Lời giải từng bước..."
+    }
+  ],
+  "group": null
+}`;
+
+          window.qbExtractedFigures = [];
+
+          for (var idx = 0; idx < pagesToProcess.length; idx++) {
+            var item = pagesToProcess[idx];
+            var basePct = 20 + Math.round((idx / pagesToProcess.length) * 70);
+
+            // BƯỚC 1: TÁCH RIÊNG TOÀN BỘ HÌNH VẼ SẠCH TRƯỚC (NHƯ WORD / DOCUMENT LAYOUT ANALYSIS)
+            var pageFigures = await extractPageFigures(item.canvas, idx, setProgress, basePct);
+            if (pageFigures.length > 0) {
+              setProgress(basePct + 2, "Đã tách xong " + pageFigures.length + " hình vẽ sạch trang " + (idx + 1), "Bắt đầu đối chiếu hình vẽ với câu hỏi...");
+            }
+
+            // BƯỚC 2: TRÍCH XUẤT CÂU HỎI VÀ ĐỐI CHIẾU HÌNH VẼ
+            setProgress(basePct + 3, "AI đang bóc tách câu hỏi: " + item.label + "...", "Gửi ảnh trang (" + (idx + 1) + "/" + pagesToProcess.length + ") tới Gemini Vision...");
+
+            var currentVisionPrompt = visionPrompt;
+            if (pageFigures.length > 0) {
+              var figListStr = pageFigures.map(function(f) {
+                return "- " + f.figure_id + ": " + f.description;
+              }).join("\n");
+              currentVisionPrompt += "\n\nDANH SÁCH CÁC HÌNH VẼ ĐÃ ĐƯỢC TÁCH RIÊNG TRÊN TRANG NÀY (ĐÃ CÓ SẴN):\n" + figListStr + 
+                "\nNẾU CÂU HỎI SỬ DỤNG HÌNH NÀO, BẮT BUỘC ĐẶT \"figure_id\": \"<mã hình tương ứng>\" (ví dụ \"fig_1\").\nNẾU KHÔNG CÓ HÌNH: ĐẶT \"figure_id\": null, \"has_image\": false.";
+            }
+
+            var pageJpegUrl = item.canvas.toDataURL("image/jpeg", 0.85);
+            var b64 = pageJpegUrl.split(",")[1];
+
+            var payload = {
+              contents: [
+                {
+                  role: "user",
+                  parts: [
+                    { text: currentVisionPrompt },
+                    {
+                      inlineData: {
+                        mimeType: "image/jpeg",
+                        data: b64
+                      }
+                    },
+                    { text: "Hãy trích xuất toàn bộ câu hỏi trong ảnh trang này sang định dạng JSON theo đúng cấu trúc TMA TSA." }
+                  ]
+                }
+              ],
+              generationConfig: {
+                responseMimeType: "application/json"
+              }
+            };
+
+            var geminiRes = await callGemini(payload);
+            var resData = await handleGeminiResponseError(geminiRes);
+            var jsonText = resData.candidates[0].content.parts[0].text;
+            if (jsonText) {
+              jsonText = jsonText.replace(/\\*text(slash|backslash)/gi, "\\\\")
+                                 .replace(/extbackslash/gi, "\\\\");
+            }
+            var parsed = safeParseGeminiJson(jsonText);
+
+            var pageQuestions = [];
+            if (Array.isArray(parsed.questions)) {
+              pageQuestions = parsed.questions;
+            } else if (parsed.data && Array.isArray(parsed.data.questions)) {
+              pageQuestions = parsed.data.questions;
+            }
+
+            var pageGroup = parsed.group || (parsed.data ? parsed.data.group : null);
+
+            // Process auto crop & figure matching for questions
+            for (var qi = 0; qi < pageQuestions.length; qi++) {
+              var q = pageQuestions[qi];
+              q._source_page_idx = idx;
+
+              var matchedFig = null;
+              // 1. Check if AI matched figure_id
+              if (q.figure_id && pageFigures.length > 0) {
+                matchedFig = pageFigures.find(function(f) {
+                  return f.figure_id === q.figure_id;
+                });
+              }
+
+              // 2. Semantic matching against figure descriptions or diagram regex
+              if (!matchedFig && pageFigures.length > 0 && DIAGRAM_REGEX.test(q.question || "")) {
+                matchedFig = findBestMatchingFigure(q.question, pageFigures);
+              }
+
+              if (matchedFig) {
+                q.image_url = matchedFig.image_url;
+                q.has_image = true;
+                q.image_box = matchedFig.box;
+                totalCroppedImages++;
+                setProgress(basePct + 4, "Khớp hình vẽ " + matchedFig.figure_id + " vào câu " + (q.question_no || (qi + 1)), "Đã đối chiếu thành công hình vẽ sạch!");
+              } else {
+                // Fallback: If no pre-extracted figure matched, but question has image box or diagram reference
+                var rawBox = (q.has_image && q.image_box) ? q.image_box : null;
+                var needsTargetedLocalization = (!rawBox && DIAGRAM_REGEX.test(q.question || "")) || 
+                                                (rawBox && DIAGRAM_REGEX.test(q.question || "") && Array.isArray(rawBox) && (rawBox[2] - rawBox[0] > 350));
+
+                if (needsTargetedLocalization) {
+                  setProgress(basePct + 4, "AI đang định vị lại hình vẽ câu " + (q.question_no || (qi + 1)) + "...", "Phát hiện câu hỏi có đồ thị/hình vẽ. Đang tìm toạ độ chính xác 100%...");
+                  var betterBox = await locateDiagramBoxForQuestion(item.canvas, q.question, q.question_no || (qi + 1));
+                  if (betterBox) rawBox = betterBox;
+                }
+
+                if (rawBox) {
+                  var croppedUrl = await cropAndUploadImage(item.canvas, rawBox);
+                  if (croppedUrl) {
+                    q.image_url = croppedUrl;
+                    q.has_image = true;
+                    q.image_box = rawBox;
+                    totalCroppedImages++;
+                  }
+                }
+              }
+              if (typeof window.cleanTmaQuestionData === "function") {
+                window.cleanTmaQuestionData(q);
+              }
+            }
+
+            // Process auto crop & figure matching for group passage
+            if (pageGroup) {
+              var grpFig = null;
+              if (pageGroup.figure_id && pageFigures.length > 0) {
+                grpFig = pageFigures.find(function(f) { return f.figure_id === pageGroup.figure_id; });
+              }
+              if (!grpFig && pageFigures.length > 0 && DIAGRAM_REGEX.test(pageGroup.passage || "")) {
+                grpFig = findBestMatchingFigure(pageGroup.passage || pageGroup.title || "", pageFigures);
+              }
+              if (grpFig) {
+                pageGroup.passage_image_url = grpFig.image_url;
+                if (!pageGroup.stimulus) pageGroup.stimulus = {};
+                pageGroup.stimulus.image_url = grpFig.image_url;
+                totalCroppedImages++;
+              } else {
+                var grpBox = (pageGroup.has_image && pageGroup.image_box) ? pageGroup.image_box : null;
+                if (!grpBox && DIAGRAM_REGEX.test(pageGroup.passage || "")) {
+                  grpBox = await locateDiagramBoxForQuestion(item.canvas, pageGroup.passage || pageGroup.title || "Bài đọc", "Ngữ liệu");
+                }
+                if (grpBox) {
+                  var grpImg = await cropAndUploadImage(item.canvas, grpBox);
+                  if (grpImg) {
+                    pageGroup.passage_image_url = grpImg;
+                    if (!pageGroup.stimulus) pageGroup.stimulus = {};
+                    pageGroup.stimulus.image_url = grpImg;
+                    totalCroppedImages++;
+                  }
+                }
+              }
+              if (Array.isArray(pageGroup.questions)) {
+                for (var gqi = 0; gqi < pageGroup.questions.length; gqi++) {
+                  var gq = pageGroup.questions[gqi];
+                  var gqFig = null;
+                  if (gq.figure_id && pageFigures.length > 0) {
+                    gqFig = pageFigures.find(function(f) { return f.figure_id === gq.figure_id; });
+                  }
+                  if (!gqFig && pageFigures.length > 0 && DIAGRAM_REGEX.test(gq.question || "")) {
+                    gqFig = findBestMatchingFigure(gq.question, pageFigures);
+                  }
+                  if (gqFig) {
+                    gq.image_url = gqFig.image_url;
+                    gq.has_image = true;
+                    totalCroppedImages++;
+                  } else {
+                    var gqBox = (gq.has_image && gq.image_box) ? gq.image_box : null;
+                    if (!gqBox && DIAGRAM_REGEX.test(gq.question || "")) {
+                      gqBox = await locateDiagramBoxForQuestion(item.canvas, gq.question, gq.question_no || (gqi + 1));
+                    }
+                    if (gqBox) {
+                      var croppedUrl = await cropAndUploadImage(item.canvas, gqBox);
+                      if (croppedUrl) {
+                        gq.image_url = croppedUrl;
+                        gq.has_image = true;
+                        totalCroppedImages++;
+                      }
+                    }
+                  }
+                  if (typeof window.cleanTmaQuestionData === "function") {
+                    window.cleanTmaQuestionData(gq);
+                  }
+                }
+              }
+            }
+
+            // Ingest into Question Bank staged queues
+            if (targetSubject === "math") {
+              var stagedMath = [];
+              try { stagedMath = JSON.parse(localStorage.getItem("tma_tsa_staged_math") || "[]"); } catch(e) {}
+              pageQuestions.forEach(function(q) {
+                stagedMath.push(q);
+                totalExtractedQuestions++;
+              });
+              localStorage.setItem("tma_tsa_staged_math", JSON.stringify(stagedMath));
+            } else {
+              // reading or science
+              var stagedKey = "tma_tsa_staged_" + targetSubject;
+              var stagedGroups = [];
+              try { stagedGroups = JSON.parse(localStorage.getItem(stagedKey) || "[]"); } catch(e) {}
+
+              if (pageGroup) {
+                stagedGroups.push(pageGroup);
+                totalExtractedQuestions += (pageGroup.questions ? pageGroup.questions.length : 0);
+              } else if (pageQuestions.length > 0) {
+                var autoGroup = {
+                  group_id: "g_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+                  title: item.label,
+                  passage: "",
+                  questions: pageQuestions
+                };
+                stagedGroups.push(autoGroup);
+                totalExtractedQuestions += pageQuestions.length;
+              }
+              localStorage.setItem(stagedKey, JSON.stringify(stagedGroups));
+            }
+
+            setProgress(basePct + 5, "Trang " + (idx + 1) + " thành công!", "Đã bóc tách " + pageQuestions.length + " câu hỏi từ " + item.label + ".");
+          }
+
+          setProgress(100, "Hoàn tất xuất sắc!", "Tổng cộng: " + totalExtractedQuestions + " câu hỏi, " + totalCroppedImages + " hình vẽ minh hoạ đã cắt & lưu trữ.");
+
+          setTimeout(function() {
+            window.currentQbViewMode = "staged";
+            if (typeof renderPracticeRoom === "function") {
+              renderPracticeRoom();
+            }
+            window.closeQuestionBankModal();
+            window.alert("🎉 AI BÓC TÁCH ĐỀ THI THÀNH CÔNG!\n\n" +
+              "• Tổng số câu hỏi: " + totalExtractedQuestions + " câu\n" +
+              "• Đồ thị / hình vẽ tự cắt: " + totalCroppedImages + " ảnh (đã đồng bộ Cloudflare R2)\n" +
+              "• Trạng thái: Đã đưa vào Hàng chờ duyệt Ngân hàng câu hỏi.");
+          }, 800);
+
+        } catch (err) {
+          console.error("AI File extract error:", err);
+          setProgress(0, "Lỗi quét đề thi", "❌ " + (err.message || err));
+          window.alert("❌ Đã xảy ra lỗi khi quét đề thi: " + (err.message || err));
+        } finally {
+          if (scanBtn) {
+            scanBtn.disabled = false;
+            scanBtn.style.opacity = "1";
+          }
+        }
       };
 
       // One-time cleanup for TMA_RANDOM_001 junk data

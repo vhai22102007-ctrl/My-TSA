@@ -37,6 +37,14 @@
         <p class="loading-subtitle">Đang tải dữ liệu...</p>
       </div>
     </div>
+    <script>
+      try {
+        if (new URLSearchParams(window.location.search).get("fast") === "1") {
+          var ov = document.getElementById("loading-overlay");
+          if (ov) ov.style.display = "none";
+        }
+      } catch (e) {}
+    </script>
 
     <main class="confirm-shell">
       <section class="confirm-card" aria-labelledby="confirm-title">
@@ -51,7 +59,7 @@
             <dd id="student-name"></dd>
           </div>
           <div class="confirm-row">
-            <dt>Mã dự thi</dt>
+            <dt>Mã học viên</dt>
             <dd id="candidate-id"></dd>
           </div>
           <div class="confirm-row">
@@ -59,24 +67,28 @@
             <dd id="exam-title"></dd>
           </div>
           <div class="confirm-row">
-            <dt>Phần thi</dt>
-            <dd id="section-title" style="color: var(--brand-red); font-weight: 700;"></dd>
-          </div>
-          <div class="confirm-row">
             <dt>Thời gian làm bài</dt>
             <dd id="exam-duration"></dd>
           </div>
           <div class="confirm-row">
-            <dt>Số lượng câu hỏi</dt>
+            <dt>Số câu hỏi</dt>
             <dd id="total-questions"></dd>
           </div>
         </dl>
 
-        <p class="confirm-notice">
-          Lưu ý: Bằng việc nhấn nút <strong>"Bắt đầu làm bài"</strong> hệ thống sẽ bắt đầu tính giờ cho bài thi của bạn
+        <div class="timing-selector-wrap">
+          <div class="timing-selector-label">Tính giờ</div>
+          <div class="timing-selector-grid" role="group" aria-label="Chế độ tính giờ">
+            <button type="button" class="timing-option-btn is-active" data-timing="timed">Chuẩn giờ</button>
+            <button type="button" class="timing-option-btn" data-timing="untimed">Không tính giờ</button>
+          </div>
+        </div>
+
+        <p class="confirm-notice" id="confirm-notice">
+          Lưu ý: Bằng việc nhấn nút “Bắt đầu thi” hệ thống sẽ bắt đầu tính giờ cho bài thi của bạn
         </p>
 
-        <button class="start-button" type="button" data-action="start">Bắt đầu làm bài</button>
+        <button class="start-button" type="button" data-action="start">Bắt đầu thi</button>
 
         <section class="checking-panel" aria-live="polite" hidden>
           <p>Đang kiểm tra thông tin bài thi ...</p>
@@ -86,27 +98,14 @@
         </section>
 
         <footer class="confirm-footer">
-          <button class="confirm-link" type="button" data-action="back">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m12 19-7-7 7-7"></path>
-              <path d="M19 12H5"></path>
-            </svg>
-            Quay lại
-          </button>
-          <a class="confirm-link" href="#" data-action="guide">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M12 16v-4"></path>
-              <path d="M12 8h.01"></path>
-            </svg>
-            Hướng dẫn
-          </a>
+          <button class="confirm-link confirm-link-back" type="button" data-action="back">Quay lại</button>
+          <a class="confirm-link confirm-link-guide" href="#" data-action="guide">Hướng dẫn</a>
         </footer>
       </section>
     </main>
 
     <script>
-      const PROGRESS_DURATION_MS = 500;
+      const PROGRESS_DURATION_MS = 250;
       const session = window.demoExamSession || {
         exam: {
           title: "Đề thi thử TSA - Công khai lần 1 (BỘ ĐỀ SHIBA)"
@@ -123,7 +122,7 @@
           },
           reading: {
             name: "Tư duy Đọc hiểu",
-            duration: 20,
+            duration: 30,
             totalQuestions: 20
           },
           science: {
@@ -140,16 +139,53 @@
       const elements = {
         candidateId: document.getElementById("candidate-id"),
         checkingPanel: document.querySelector(".checking-panel"),
+        confirmNotice: document.getElementById("confirm-notice"),
         examDuration: document.getElementById("exam-duration"),
         examTitle: document.getElementById("exam-title"),
-        sectionTitle: document.getElementById("section-title"),
         startButton: document.querySelector('[data-action="start"]'),
         studentName: document.getElementById("student-name"),
         totalQuestions: document.getElementById("total-questions")
       };
 
+      let selectedTimingMode = "timed";
+      document.querySelectorAll(".timing-option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".timing-option-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          selectedTimingMode = btn.dataset.timing === "untimed" ? "untimed" : "timed";
+          if (elements.confirmNotice) {
+            elements.confirmNotice.textContent = selectedTimingMode === "untimed"
+              ? "Lưu ý: Ở chế độ “Không tính giờ” đồng hồ bài thi sẽ giữ cố định để bạn thoải mái ôn luyện."
+              : "Lưu ý: Bằng việc nhấn nút “Bắt đầu thi” hệ thống sẽ bắt đầu tính giờ cho bài thi của bạn";
+          }
+        });
+      });
+
+      function getOrCreateSectionExamCode(examCode, secKey) {
+        const urlCode = (params.get("code") || "").trim().toUpperCase();
+        const storageKey = `tsa_section_code_${examCode}_${secKey}`;
+        if (urlCode && /^[A-Z0-9]{8}$/.test(urlCode)) {
+          try { sessionStorage.setItem(storageKey, urlCode); } catch (e) {}
+          return urlCode;
+        }
+        try {
+          const existing = sessionStorage.getItem(storageKey);
+          if (existing && /^[A-Z0-9]{8}$/.test(existing)) {
+            return existing;
+          }
+        } catch (e) {}
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let code = "";
+        for (let i = 0; i < 8; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        try { sessionStorage.setItem(storageKey, code); } catch (e) {}
+        return code;
+      }
+
       function renderExamInformation() {
         const storedTitle = sessionStorage.getItem("currentExamTitle");
+        const examCode = (params.get("exam") || params.get("examCode") || sessionStorage.getItem("currentExamCode") || "TSA001").trim();
         let studentInfo = null;
         let mockSession = null;
         try {
@@ -165,10 +201,11 @@
             code: mockSession.candidate.code
           };
         }
+        const sectionCode = getOrCreateSectionExamCode(examCode, subjectKey);
+        const examLabel = storedTitle || session.exam.title;
         elements.studentName.textContent = studentInfo ? (studentInfo.name || studentInfo.username || studentInfo.email) : session.student.name;
-        elements.candidateId.textContent = studentInfo ? (studentInfo.code || studentInfo.phone || studentInfo.cccd || studentInfo.email || studentInfo.username) : session.student.code;
-        elements.examTitle.textContent = storedTitle || session.exam.title;
-        elements.sectionTitle.textContent = selectedSubject.name;
+        elements.candidateId.textContent = sectionCode;
+        elements.examTitle.textContent = `${selectedSubject.name} - ${examLabel}`;
         elements.examDuration.textContent = `${selectedSubject.duration} phút`;
         elements.totalQuestions.textContent = `${selectedSubject.totalQuestions} câu`;
       }
@@ -237,8 +274,24 @@
       }
 
       elements.startButton.addEventListener("click", () => {
+        enterFullscreenSafely();
         const urlParams = new URLSearchParams(window.location.search);
+        const curExamCode = (urlParams.get("exam") || urlParams.get("examCode") || sessionStorage.getItem("currentExamCode") || "TSA001").trim();
+        try {
+          if (selectedTimingMode === "untimed") {
+            sessionStorage.setItem(`tsa_untimed_${curExamCode}_${subjectKey}`, "1");
+          } else {
+            sessionStorage.removeItem(`tsa_untimed_${curExamCode}_${subjectKey}`);
+          }
+        } catch (e) {}
         urlParams.delete('subject');
+        urlParams.delete('code');
+        urlParams.delete('fast');
+        if (selectedTimingMode === "untimed") {
+          urlParams.set('untimed', '1');
+        } else {
+          urlParams.delete('untimed');
+        }
         const searchStr = urlParams.toString();
         const destUrl = searchStr ? `exam-${subjectKey}.html?${searchStr}` : `exam-${subjectKey}.html`;
 
@@ -262,10 +315,10 @@
           });
         });
 
-        // Chuyển trang sau khi thanh chạy xong (2600ms)
+        // Chờ thanh đỏ chạy hoàn tất (~1.6s) rồi mới chuyển vào phòng thi
         setTimeout(() => {
           startExamWithFullscreen(destUrl);
-        }, 2600);
+        }, 1650);
       });
 
       document.querySelector('[data-action="back"]').addEventListener("click", () => {
@@ -273,10 +326,18 @@
         const examCode = params.get("exam") || "";
         const isSingle = params.get("single") === "true";
         const fromPortal = params.get("from_portal") === "true";
-        if ((examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_")) && !isSingle) {
-          window.location.href = `waiting.html?exam=${examCode}${fromPortal ? '&from_portal=true&mock=true' : ''}`;
+        const isComposite = (examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_") || examCode.startsWith("TMA") || /^TSA\d+$/i.test(examCode)) && !isSingle;
+        if (isComposite) {
+          window.location.href = `waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true&mock=true' : ''}`;
         } else {
-          window.location.href = fromPortal ? "exam.html" : "select.html";
+          const inIframe = (function() {
+            try { return window.self !== window.top; } catch (e) { return true; }
+          })();
+          if (inIframe) {
+            window.parent.postMessage({ type: "tsa-exam-finished", examCode: examCode }, "*");
+          } else {
+            window.location.href = fromPortal ? "exam.html" : "select.html";
+          }
         }
       });
 
@@ -339,11 +400,12 @@
 
         if (rawExam) {
           let qCount = 0;
-          let duration = rawExam.duration_minutes || (subjectKey === "reading" ? 30 : 60);
+          let duration = subjectKey === "reading" ? 30 : 60;
           
           if (Array.isArray(rawExam.sections)) {
             const section = rawExam.sections.find(s => s.section_id === subjectKey);
             if (section) {
+              if (section.duration_minutes) duration = section.duration_minutes;
               if (subjectKey === "math") {
                 qCount = Array.isArray(section.questions) ? section.questions.length : 0;
               } else {
@@ -357,6 +419,7 @@
               }
             }
           } else {
+            duration = rawExam.duration_minutes || duration;
             if (Array.isArray(rawExam.questions)) {
               qCount = rawExam.questions.length;
             }

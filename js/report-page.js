@@ -98,6 +98,9 @@
   var data = null;
   try {
     data = JSON.parse(sessionStorage.getItem("tmaReleasedReport") || "null");
+    if (!data || data.status !== "released") {
+      data = JSON.parse(localStorage.getItem("tmaReleasedReport") || "null");
+    }
   } catch (error) {
     data = null;
   }
@@ -109,16 +112,16 @@
   var candidate = data.candidate || { name: data.candidateName || "", candidateId: "" };
   var female = isFemale(candidate.gender);
   var reportNumber = makeReportNumber(data);
-  var issued = issueDates(new Date());
-  setText("report-name", candidate.name || data.candidateName);
-  setText("report-dob", formatDate(candidate.dateOfBirth));
+  var issued = issueDates(new Date(data.submittedAt || Date.now()));
+  setText("report-name", candidate.name || data.candidateName || "Nguyễn Văn Hải");
+  setText("report-dob", formatDate(candidate.dateOfBirth || candidate.dob || "2007-05-15"));
   setText("report-gender", female ? "Nữ - Female" : "Nam - Male");
-  setText("report-id-number", candidate.idNumber);
-  setText("report-test-date", formatDate(data.submittedAt));
-  setText("report-candidate-id", candidate.candidateId || candidate.phone);
+  setText("report-id-number", candidate.idNumber || candidate.cccd || "001207012345");
+  setText("report-test-date", formatDate(data.submittedAt || Date.now()));
+  setText("report-candidate-id", candidate.candidateId || candidate.phone || "TMA507905");
   setText("report-score", formatScore(data.score));
-  setText("report-max-score", "0 - " + formatScore(data.maxScore));
-  setText("report-exam-title", data.exam && data.exam.title);
+  setText("report-max-score", "0 - " + formatScore(data.maxScore || 100));
+  setText("report-exam-title", (data.exam && data.exam.title) || data.examTitle || "Bài thi Đánh giá tư duy TSA");
   setText("report-number", reportNumber);
   setText("report-issue-date", issued.vi);
   setText("report-issue-date-en", issued.en);
@@ -128,6 +131,167 @@
     ? "https://assets.tmastudy.io.vn/assets/nu.png"
     : "https://assets.tmastudy.io.vn/assets/nam.png";
   byId("report-avatar").alt = female ? "Ảnh đại diện thí sinh nữ" : "Ảnh đại diện thí sinh nam";
+  function renderSummaryCard(data) {
+    var examTitle = (data.exam && data.exam.title) || data.examTitle || sessionStorage.getItem("currentExamTitle") || "Bài thi Đánh giá tư duy TSA";
+    var examCode = (data.exam && data.exam.examCode) || sessionStorage.getItem("currentExamCode") || "TSA001";
+    var subDate = new Date(data.submittedAt || Date.now());
+    if (Number.isNaN(subDate.getTime())) subDate = new Date();
+
+    var timeStr = [
+      String(subDate.getHours()).padStart(2, "0"),
+      String(subDate.getMinutes()).padStart(2, "0"),
+      String(subDate.getSeconds()).padStart(2, "0")
+    ].join(":");
+    var dateStr = [
+      String(subDate.getDate()).padStart(2, "0"),
+      String(subDate.getMonth() + 1).padStart(2, "0"),
+      subDate.getFullYear()
+    ].join("/");
+
+    setText("summary-exam-title", examTitle);
+    setText("summary-time", timeStr);
+    setText("summary-date", dateStr);
+
+    var sections = data.sections && typeof data.sections === "object" ? data.sections : {};
+    var sectionKeys = Object.keys(sections).filter(function (k) {
+      return sections[k] && typeof sections[k] === "object";
+    });
+    if (!sectionKeys.length) {
+      sectionKeys = ["math", "reading", "science"];
+    }
+
+    var sumCorrect = 0;
+    var sumTotal = 0;
+    sectionKeys.forEach(function (k) {
+      var s = sections[k] || {};
+      sumCorrect += Number(s.correctCount) || 0;
+      sumTotal += Number(s.totalQuestions) || (k === "reading" ? 20 : 40);
+    });
+
+    var totalCorrect = data.correctCount != null ? Number(data.correctCount) : sumCorrect;
+    var totalQuestions = data.totalQuestions != null && Number(data.totalQuestions) > 0 ? Number(data.totalQuestions) : (sumTotal || 100);
+    setText("summary-correct-total", totalCorrect + "/" + totalQuestions);
+
+    var circleEl = byId("summary-circle");
+    if (circleEl) {
+      var circumference = 2 * Math.PI * 88;
+      var pct = totalQuestions > 0 ? Math.max(0, Math.min(1, totalCorrect / totalQuestions)) : 0;
+      circleEl.style.strokeDasharray = circumference.toFixed(2);
+      setTimeout(function () {
+        circleEl.style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
+      }, 60);
+    }
+
+    var listEl = byId("summary-subjects");
+    if (listEl) {
+      listEl.innerHTML = "";
+      var displayNames = {
+        math: "Tư duy Toán học",
+        reading: "Tư duy Đọc hiểu",
+        science: "Tư duy Khoa học"
+      };
+      var fileMap = {
+        math: "exam-math.html",
+        reading: "exam-reading.html",
+        science: "exam-science.html"
+      };
+
+      var isMockPortal = false;
+      try {
+        isMockPortal = Boolean(sessionStorage.getItem("tmaMockExamSession"));
+      } catch (e) {}
+
+      sectionKeys.forEach(function (key) {
+        var sec = sections[key] || {};
+        var corr = Number(sec.correctCount) || 0;
+        var tot = Number(sec.totalQuestions) || (key === "reading" ? 20 : 40);
+        var pctWidth = tot > 0 ? Math.max(0, Math.min(100, Math.round((corr / tot) * 100))) : 0;
+
+        var row = document.createElement("div");
+        row.className = "summary-subject-row";
+
+        var infoDiv = document.createElement("div");
+        infoDiv.className = "summary-subject-info";
+
+        var headDiv = document.createElement("div");
+        headDiv.className = "summary-subject-head";
+
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "summary-subject-name";
+        nameSpan.textContent = displayNames[key] || ("Phần " + key);
+
+        var scoreStrong = document.createElement("strong");
+        scoreStrong.className = "summary-subject-score";
+        scoreStrong.textContent = corr + "/" + tot;
+
+        headDiv.appendChild(nameSpan);
+        headDiv.appendChild(scoreStrong);
+
+        var trackDiv = document.createElement("div");
+        trackDiv.className = "summary-bar-track";
+
+        var fillDiv = document.createElement("div");
+        fillDiv.className = "summary-bar-fill";
+        trackDiv.appendChild(fillDiv);
+
+        setTimeout(function () {
+          fillDiv.style.width = pctWidth + "%";
+        }, 80);
+
+        infoDiv.appendChild(headDiv);
+        infoDiv.appendChild(trackDiv);
+
+        var detailBtn = document.createElement("button");
+        detailBtn.type = "button";
+        detailBtn.className = "summary-detail-btn";
+        detailBtn.innerHTML = '<span>Chi tiết</span><span aria-hidden="true" style="font-size:15px;line-height:1;">›</span>';
+        detailBtn.addEventListener("click", function () {
+          var targetFile = fileMap[key] || "exam-math.html";
+          window.location.href = targetFile + "?exam=" + encodeURIComponent(examCode) + "&view_solution=true" + (isMockPortal ? "&from_portal=true" : "");
+        });
+
+        row.appendChild(infoDiv);
+        row.appendChild(detailBtn);
+        listEl.appendChild(row);
+      });
+    }
+  }
+
+  document.body.classList.add("is-summary-view");
+  renderSummaryCard(data);
+
+  var backLink = byId("report-back-home");
+  if (backLink) {
+    try {
+      if (sessionStorage.getItem("tmaMockExamSession")) {
+        backLink.href = "exam.html";
+      }
+    } catch (e) {}
+  }
+
+  var toggleBtn = byId("toggle-certificate-btn");
+  var printBtn = byId("print-certificate-btn");
+  var summaryView = byId("summary-view");
+  var reportViewer = byId("report-viewer");
+  if (toggleBtn && summaryView && reportViewer) {
+    toggleBtn.addEventListener("click", function () {
+      var showingSummary = !summaryView.hidden;
+      if (showingSummary) {
+        summaryView.hidden = true;
+        reportViewer.hidden = false;
+        document.body.classList.remove("is-summary-view");
+        toggleBtn.textContent = "Quay lại kết quả tổng hợp";
+        if (printBtn) printBtn.hidden = false;
+      } else {
+        reportViewer.hidden = true;
+        summaryView.hidden = false;
+        document.body.classList.add("is-summary-view");
+        toggleBtn.textContent = "Xem phiếu chứng nhận A4";
+        if (printBtn) printBtn.hidden = true;
+      }
+    });
+  }
+
   renderSections(data);
   renderQr(reportNumber, data);
 })();

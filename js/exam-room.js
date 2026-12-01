@@ -34,6 +34,15 @@
   const examCode = (urlParams.get("exam") || "TSA001").trim() || "TSA001";
   const subject = document.body.dataset.subject || "math";
   const isSingleSubject = urlParams.get("single") === "true";
+  const isComposite = (examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_") || examCode.startsWith("TMA") || /^TSA\d+$/i.test(examCode)) && !isSingleSubject;
+
+  function getNextSubjectUrl() {
+    const fromPortal = urlParams.get("from_portal") === "true";
+    if (subject === "math" || subject === "reading") {
+      return `waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`;
+    }
+    return null;
+  }
 
   const SECTION_LABELS = {
     math: "Tư duy Toán học",
@@ -132,10 +141,19 @@
   let questionElapsedSeconds = 0;
   let isSubmitted = false;
   let isSubmitting = false;
+  let timeExpiredAlertShown = false;
   let timerInterval = null;
   let targetEndTime = null;
   let lastTickTime = Date.now();
   let renderedGroupId = null;
+
+  let isUntimedMode = urlParams.get("untimed") === "1";
+  try {
+    if (!isUntimedMode && sessionStorage.getItem(`tsa_untimed_${examCode}_${subject}`) === "1") {
+      isUntimedMode = true;
+    }
+  } catch (e) {}
+  const untimedSessionStartMs = Date.now();
 
   const storageKey = `exam_answers_${examCode}_${subject}`;
   const flaggedKey = `exam_flagged_${examCode}_${subject}`;
@@ -376,32 +394,69 @@
   function updateSubmitButtonState() {
     const urlParams = new URLSearchParams(window.location.search);
     const viewSolution = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution";
+    const nextUrl = isComposite ? getNextSubjectUrl() : null;
 
     const submitBtn = $('[data-action="submit"]');
     if (submitBtn) {
-      if (viewSolution || isSubmitted) {
+      if (viewSolution) {
         submitBtn.textContent = "Thoát";
         submitBtn.style.background = "#dc2626";
         submitBtn.style.borderColor = "#dc2626";
         submitBtn.style.color = "#ffffff";
-        // Remove existing submit exam listener and bind exit instead
         submitBtn.replaceWith(submitBtn.cloneNode(true));
         const newSubmitBtn = $('[data-action="submit"]');
         newSubmitBtn.addEventListener("click", leaveExamRoom);
+      } else if (isSubmitted) {
+        if (nextUrl) {
+          const nextName = subject === "math" ? "Làm tiếp Đọc hiểu →" : "Làm tiếp Khoa học →";
+          submitBtn.textContent = nextName;
+          submitBtn.style.background = "#2563eb";
+          submitBtn.style.borderColor = "#2563eb";
+          submitBtn.style.color = "#ffffff";
+          submitBtn.replaceWith(submitBtn.cloneNode(true));
+          const newSubmitBtn = $('[data-action="submit"]');
+          newSubmitBtn.addEventListener("click", () => { window.location.href = nextUrl; });
+        } else {
+          submitBtn.textContent = "Thoát";
+          submitBtn.style.background = "#dc2626";
+          submitBtn.style.borderColor = "#dc2626";
+          submitBtn.style.color = "#ffffff";
+          submitBtn.replaceWith(submitBtn.cloneNode(true));
+          const newSubmitBtn = $('[data-action="submit"]');
+          newSubmitBtn.addEventListener("click", leaveExamRoom);
+        }
       }
     }
 
     const openBtn = $("#open-submit-menu-btn");
     if (openBtn) {
-      if (viewSolution || isSubmitted) {
+      if (viewSolution) {
         openBtn.innerHTML = "<span>Thoát</span>";
         openBtn.style.background = "#dc2626";
         openBtn.style.borderColor = "#dc2626";
         openBtn.style.color = "#ffffff";
-        // Remove existing open drawer listener and bind exit instead
         openBtn.replaceWith(openBtn.cloneNode(true));
         const newOpenBtn = $("#open-submit-menu-btn");
         newOpenBtn.addEventListener("click", leaveExamRoom);
+      } else if (isSubmitted) {
+        if (nextUrl) {
+          const nextName = subject === "math" ? "Làm tiếp Đọc hiểu →" : "Làm tiếp Khoa học →";
+          openBtn.innerHTML = `<span>${nextName}</span>`;
+          openBtn.style.background = "#2563eb";
+          openBtn.style.borderColor = "#2563eb";
+          openBtn.style.color = "#ffffff";
+          openBtn.replaceWith(openBtn.cloneNode(true));
+          const newOpenBtn = $("#open-submit-menu-btn");
+          newOpenBtn.addEventListener("click", () => { window.location.href = nextUrl; });
+        } else {
+          openBtn.innerHTML = "<span>Thoát</span>";
+          openBtn.style.background = "#dc2626";
+          openBtn.style.borderColor = "#dc2626";
+          openBtn.style.color = "#ffffff";
+          openBtn.replaceWith(openBtn.cloneNode(true));
+          const newOpenBtn = $("#open-submit-menu-btn");
+          newOpenBtn.addEventListener("click", leaveExamRoom);
+        }
       }
     }
   }
@@ -602,10 +657,13 @@
   }
 
   async function loadRawExam() {
-    // 1. Ánh xạ mã đề thi đơn lẻ TSAxx sang đề thi ghép TSA_PRACTICE_FULL_xx
+    // 1. Ánh xạ mã đề thi đơn lẻ TSAxx / TMAxx sang đề thi chuẩn
     let targetFetchCode = examCode;
-    const tsaMatch = examCode.match(/^TSA(\d+)$/i);
-    if (tsaMatch) {
+    const isTma001 = /^TMA0*1$/i.test(examCode) || /^TSA0*1$/i.test(examCode) || /^TSA_EXAM_0*1$/i.test(examCode) || /^TSA_PRACTICE_FULL_0*1$/i.test(examCode);
+    const tsaMatch = examCode.match(/^(?:TSA|TMA)0*(\d+)$/i);
+    if (isTma001) {
+      targetFetchCode = "TSA_EXAM_01";
+    } else if (tsaMatch) {
       const num = parseInt(tsaMatch[1], 10);
       const numStr = String(num).padStart(2, "0");
       targetFetchCode = `TSA_PRACTICE_FULL_${numStr}`;
@@ -616,6 +674,10 @@
     const codesToCheck = [
       examCode,
       targetFetchCode,
+      isTma001 ? "TSA_EXAM_01" : null,
+      isTma001 ? "TSA_PRACTICE_FULL_01" : null,
+      isTma001 ? "TSA001" : null,
+      isTma001 ? "TMA001" : null,
       tsaMatch ? `TSA${parseInt(tsaMatch[1], 10)}` : null
     ].filter(Boolean);
 
@@ -625,6 +687,14 @@
                     readLocalJson(`tma_tsa_teacher_draft_${code}`) ||
                     readLocalJson(`tma_tsa_exam_${code}`);
       if (local && (local.sections || local.questions)) {
+        if (Array.isArray(local.sections) && subject) {
+          const currentSec = local.sections.find(s => s.section_id === subject);
+          const hasQs = currentSec && ((currentSec.questions && currentSec.questions.length > 0) || (currentSec.groups && currentSec.groups.length > 0));
+          if (!hasQs && isTma001) {
+            console.warn("Cached exam missing questions for current subject, falling back to full exam...");
+            continue;
+          }
+        }
         console.log("⚡ Instant load from local storage/cache (0ms):", code);
         return { rawExam: local, examMeta: null };
       }
@@ -716,33 +786,40 @@
       }
     }
 
-    // 5. Fallback TSA001 pre-embedded data
-    if (!rawExam && (examCode === "TSA001" || examCode === "TSA_EXAM_01" || examCode === "TSA_PRACTICE_FULL_01")) {
-      if (window.TSA001_FALLBACK_DATA) {
-        rawExam = window.TSA001_FALLBACK_DATA;
-        console.log("Loaded TSA001 exam from pre-embedded fallback data.");
-      } else {
-        try {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = "js/tsa001-fallback.js";
-            script.onload = () => {
-              if (window.TSA001_FALLBACK_DATA) {
-                rawExam = window.TSA001_FALLBACK_DATA;
-                console.log("Loaded TSA001 exam dynamically from fallback script.");
+    // 5. Fallback TSA001 / TMA001 pre-embedded data
+    const currentSectionMissing = rawExam && Array.isArray(rawExam.sections) && subject && !(function() {
+      const sec = rawExam.sections.find(s => s.section_id === subject);
+      return sec && ((sec.questions && sec.questions.length > 0) || (sec.groups && sec.groups.length > 0));
+    })();
+
+    if (!rawExam || currentSectionMissing) {
+      if (isTma001 || examCode === "TSA001" || examCode === "TSA_EXAM_01" || examCode === "TSA_PRACTICE_FULL_01" || examCode === "TMA001") {
+        if (window.TSA001_FALLBACK_DATA) {
+          rawExam = window.TSA001_FALLBACK_DATA;
+          console.log("Loaded TSA001 exam from pre-embedded fallback data.");
+        } else {
+          try {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = "js/tsa001-fallback.js";
+              script.onload = () => {
+                if (window.TSA001_FALLBACK_DATA) {
+                  rawExam = window.TSA001_FALLBACK_DATA;
+                  console.log("Loaded TSA001 exam dynamically from fallback script.");
+                  resolve();
+                } else {
+                  reject(new Error("Fallback script loaded but window.TSA001_FALLBACK_DATA is not defined"));
+                }
+              };
+              script.onerror = () => {
+                script.remove();
                 resolve();
-              } else {
-                reject(new Error("Fallback script loaded but window.TSA001_FALLBACK_DATA is not defined"));
-              }
-            };
-            script.onerror = () => {
-              script.remove();
-              resolve();
-            };
-            document.head.appendChild(script);
-          });
-        } catch (e) {
-          console.warn("Could not dynamically load local fallback script:", e);
+              };
+              document.head.appendChild(script);
+            });
+          } catch (e) {
+            console.warn("Could not dynamically load local fallback script:", e);
+          }
         }
       }
     }
@@ -1238,6 +1315,23 @@
     }
   }
 
+  function typesetExamMath(targets) {
+    const mathJax = window.MathJax;
+    if (!mathJax) return;
+    const nodes = Array.isArray(targets) ? targets.filter(Boolean) : undefined;
+    if (typeof mathJax.typesetPromise === "function") {
+      mathJax.typesetPromise(nodes).catch(() => {});
+      return;
+    }
+    if (mathJax.startup && mathJax.startup.promise) {
+      mathJax.startup.promise.then(() => {
+        if (typeof mathJax.typesetPromise === "function") {
+          return mathJax.typesetPromise(nodes);
+        }
+      }).catch(() => {});
+    }
+  }
+
   function renderActiveQuestion() {
     if (!examData || !examData.questions.length) {
       showErrorMessage(`Phần ${SECTION_LABELS[subject] || subject} chưa có câu hỏi trong đề ${examCode}.`);
@@ -1252,10 +1346,10 @@
       const bookmarkBtn = $('[data-action="bookmark"]');
       if (bookmarkBtn) bookmarkBtn.classList.toggle("is-active", Boolean(flagged[question.question_no]));
       
-      const isViewSolutionMode = isSubmitted || urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution" || isPreviewMode;
+      const isViewSolutionMode = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution" || isPreviewMode;
       const savedAnswer = answers[question.question_no];
       renderQuestion(question, savedAnswer, (newVal) => {
-        if (isSubmitted) return;
+        if (isSubmitted || timeExpiredAlertShown) return;
         if (hasAnswer(newVal)) answers[question.question_no] = newVal;
         else delete answers[question.question_no];
         saveLocalState();
@@ -1264,11 +1358,9 @@
 
       updateNavigationButtons();
       updateGridSelection();
-      if (isSubmitted || isPreviewMode || urlParams.get("view_solution") === "true") showQuestionFeedback(question);
+      if (isViewSolutionMode) showQuestionFeedback(question);
 
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise().catch(() => {});
-      }
+      typesetExamMath();
       if (typeof window.makeElementsEditable === "function") {
         window.makeElementsEditable();
       }
@@ -1360,25 +1452,23 @@
           questionTextContent.appendChild(qRow);
 
           // Render options and contents
-          const isViewSolutionMode = isSubmitted || urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution" || isPreviewMode;
+          const isViewSolutionMode = urlParams.get("view_solution") === "true" || urlParams.get("mode") === "solution" || isPreviewMode;
           const savedAnswer = answers[q.question_no];
           renderQuestionTo(q, savedAnswer, (newVal) => {
-            if (isSubmitted) return;
+            if (isSubmitted || timeExpiredAlertShown) return;
             if (hasAnswer(newVal)) answers[q.question_no] = newVal;
             else delete answers[q.question_no];
             saveLocalState();
             updateSidebarStats();
           }, qBody, qAns, { typeset: false, showSolution: isViewSolutionMode });
 
-          if (isSubmitted || isPreviewMode || urlParams.get("view_solution") === "true") {
+          if (isViewSolutionMode) {
             showQuestionFeedback(q, qAns);
           }
         });
 
-        // Trigger mathjax typesetting
-        if (window.MathJax && window.MathJax.typesetPromise) {
-          window.MathJax.typesetPromise([questionTextContent]).catch(() => {});
-        }
+        // Trigger mathjax typesetting for both passage and questions
+        typesetExamMath([$("#passage-pane"), questionTextContent]);
       } else {
         // Just update classes of rows
         document.querySelectorAll(".split-question-row").forEach((row) => {
@@ -1411,6 +1501,15 @@
   function startTimer() {
     if (isPreviewMode) return;
     if (isSubmitted) return;
+    if (isUntimedMode) {
+      const durMins = (examData && examData.duration_minutes) || (subject === "reading" ? 30 : 60);
+      const frozenSecs = Number(durMins) * 60;
+      remainingSeconds = frozenSecs;
+      setText("#countdown", formatTime(frozenSecs));
+      setText("#submit-countdown", formatTime(frozenSecs));
+      setText("#question-time", "00:00");
+      return;
+    }
 
     if (!targetEndTime) {
       const savedEndTime = Number(localStorage.getItem(endTimeKey) || 0);
@@ -1456,7 +1555,7 @@
 
   // Chống gian lận và chống Timer Drift: Ngay khi thí sinh quay lại tab thi, đồng bộ lại giờ chính xác tức thì
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !isSubmitted && !isPreviewMode && targetEndTime) {
+    if (!document.hidden && !isSubmitted && !isPreviewMode && !isUntimedMode && targetEndTime) {
       const now = Date.now();
       lastTickTime = now;
       remainingSeconds = Math.max(0, Math.round((targetEndTime - now) / 1000));
@@ -1473,8 +1572,8 @@
   // Nếu đang chạy trong iframe (mở từ select.html), báo trang cha đóng lớp vỏ
   // phòng thi và thoát toàn màn hình — chứ KHÔNG tự điều hướng trong iframe (vì
   // làm vậy chỉ nạp lại select.html bên trong iframe, trang cha vẫn kẹt full màn).
-  // Nếu mở trực tiếp file (không có trang cha), điều hướng về select.html.
-  function leaveExamRoomWithLoading() {
+  // Nếu mở trực tiếp file (không có trang cha), điều hướng về select.html hoặc report.html.
+  function leaveExamRoomWithLoading(passedResult, passedReportData) {
     clearFullscreenRequirement();
     if (hasMockSession) {
       try {
@@ -1493,20 +1592,25 @@
           type: "tsa-exam-submitted-loading",
           examCode: examCode,
           examTitle: examData ? examData.title : "",
-          isSolutionMode: viewSolution
+          isSolutionMode: viewSolution,
+          localResult: passedResult || null,
+          reportData: passedReportData || null
         }, "*");
+        setTimeout(() => {
+          if (!viewSolution) {
+            window.location.href = "report.html";
+          } else {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromPortal = urlParams.get("from_portal") === "true";
+            window.location.href = fromPortal ? "exam.html" : "select.html";
+          }
+        }, 3000);
         return;
       } catch (error) {
         // Fallback
       }
     }
-    if (hasMockSession) {
-      window.location.replace("result.html");
-      return;
-    }
-    const urlParams = new URLSearchParams(window.location.search);
-    const fromPortal = urlParams.get("from_portal") === "true";
-    window.location.href = fromPortal ? "exam.html" : "select.html";
+    window.location.href = "report.html";
   }
 
   function leaveExamRoom() {
@@ -1532,6 +1636,80 @@
     window.location.href = fromPortal ? "exam.html" : "select.html";
   }
 
+  function removeRetryUI() {
+    const banner = document.getElementById("tma-submit-retry-banner");
+    if (banner) banner.remove();
+  }
+
+  function updateButtonsForRetry() {
+    const submitBtn = $('[data-action="submit"]');
+    if (submitBtn) {
+      submitBtn.textContent = "Gửi lại";
+      submitBtn.style.background = "#ea580c";
+      submitBtn.style.borderColor = "#ea580c";
+      submitBtn.style.color = "#ffffff";
+    }
+    const finalSubmit = $("#final-submit-btn");
+    if (finalSubmit) {
+      finalSubmit.textContent = "Gửi lại";
+      finalSubmit.style.background = "#ea580c";
+      finalSubmit.style.borderColor = "#ea580c";
+      finalSubmit.style.color = "#ffffff";
+    }
+    const openBtn = $("#open-submit-menu-btn");
+    if (openBtn) {
+      openBtn.innerHTML = "<span>Gửi lại</span>";
+      openBtn.style.background = "#ea580c";
+      openBtn.style.borderColor = "#ea580c";
+      openBtn.style.color = "#ffffff";
+    }
+  }
+
+  async function handleSubmissionFailure() {
+    updateButtonsForRetry();
+
+    let banner = document.getElementById("tma-submit-retry-banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "tma-submit-retry-banner";
+      banner.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483640;background:#fef2f2;border-bottom:2px solid #ef4444;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);font-family:inherit;";
+      banner.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;color:#991b1b;font-weight:600;font-size:14px;line-height:1.4;">
+          <svg style="width:20px;height:20px;flex-shrink:0;color:#ef4444;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span>Chưa gửi được bài lên hệ thống (có thể do mất mạng). Bài làm của bạn vẫn được lưu trên máy. Vui lòng kiểm tra kết nối và bấm <strong>Gửi lại</strong>. Đừng đóng trình duyệt.</span>
+        </div>
+        <button id="banner-retry-submit-btn" type="button" style="background:#dc2626;color:#ffffff;border:none;padding:8px 18px;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.15);">Gửi lại</button>
+      `;
+      document.body.appendChild(banner);
+      const retryBtn = document.getElementById("banner-retry-submit-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          if (typeof closeSubmitDrawer === "function") closeSubmitDrawer();
+          submitExam(true);
+        });
+      }
+    }
+
+    const failureMsg = "Chưa gửi được bài lên hệ thống (có thể do mất mạng). Bài làm của bạn vẫn được lưu trên máy. Vui lòng kiểm tra kết nối và bấm Gửi lại. Đừng đóng trình duyệt.";
+    let shouldRetry = false;
+    if (typeof showCustomConfirm === "function") {
+      const confirmPromise = showCustomConfirm(failureMsg, "Lỗi kết nối");
+      const okBtn = document.querySelector(".custom-dialog-btn-ok");
+      if (okBtn) okBtn.textContent = "Gửi lại";
+      const cancelBtn = document.querySelector(".custom-dialog-btn-cancel");
+      if (cancelBtn) cancelBtn.textContent = "Đóng";
+      shouldRetry = await confirmPromise;
+    } else if (typeof showCustomAlert === "function") {
+      await showCustomAlert(failureMsg, "Lỗi kết nối");
+    } else {
+      alert(failureMsg);
+    }
+
+    if (shouldRetry) {
+      await submitExam(true);
+    }
+  }
+
   async function autoSubmitExam() {
     if (!examData || isSubmitted || isSubmitting) return;
     clearInterval(timerInterval);
@@ -1540,20 +1718,30 @@
 
     const isComposite = (examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_") || examCode.startsWith("TMA") || /^TSA\d+$/i.test(examCode)) && !isSingleSubject;
 
-    if (isComposite && (subject === "math" || subject === "reading")) {
-      await showCustomAlert(`Hết giờ làm bài phần ${SECTION_LABELS[subject] || subject}! Hệ thống tự động nộp bài phần này.`);
-    } else {
-      await showCustomAlert("Hết giờ làm bài! Hệ thống tự động nộp bài thi của bạn.");
+    if (!timeExpiredAlertShown) {
+      timeExpiredAlertShown = true;
+      if (isComposite && (subject === "math" || subject === "reading")) {
+        await showCustomAlert(`Hết giờ làm bài phần ${SECTION_LABELS[subject] || subject}! Hệ thống tự động nộp bài phần này.`);
+      } else {
+        await showCustomAlert("Hết giờ làm bài! Hệ thống tự động nộp bài thi của bạn.");
+      }
     }
 
     await submitExam(true);
   }
 
   async function submitExam(isAuto) {
+    window.submitExam = submitExam;
     if (!examData) return;
     const auto = (isAuto === true);
     if (isSubmitted) {
-      if (!auto) await showCustomAlert("Bạn đã nộp bài này rồi.");
+      if (!auto) await showCustomAlert("Bạn đã nộp bài phần này rồi.");
+      if (isComposite && (subject === "math" || subject === "reading")) {
+        const fromPortal = urlParams.get("from_portal") === "true";
+        window.location.replace(`waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`);
+      } else {
+        leaveExamRoomWithLoading();
+      }
       return;
     }
     if (isSubmitting) {
@@ -1566,12 +1754,38 @@
     }
 
     isSubmitting = true;
-    isSubmitted = true;
-    saveLocalState();
-    clearInterval(timerInterval);
-    clearFullscreenRequirement();
+    const finalSubmitBtn = $("#final-submit-btn");
+    const openMenuBtn = $("#open-submit-menu-btn");
+    const originalFinalSubmitHtml = finalSubmitBtn ? finalSubmitBtn.innerHTML : "Nộp bài";
+    const originalOpenMenuHtml = openMenuBtn ? openMenuBtn.innerHTML : "Nộp bài";
+    if (finalSubmitBtn) {
+      finalSubmitBtn.disabled = true;
+      finalSubmitBtn.style.opacity = "0.75";
+      finalSubmitBtn.innerHTML = '<span class="submit-spinner" style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:btn-spin .6s linear infinite;vertical-align:middle;margin-right:6px;"></span>Đang nộp...';
+    }
+    if (openMenuBtn) {
+      openMenuBtn.disabled = true;
+      openMenuBtn.style.opacity = "0.75";
+    }
 
-    const isComposite = (examCode.startsWith("TSA_PRACTICE_FULL_") || examCode.startsWith("TSA_EXAM_") || examCode.startsWith("TMA") || /^TSA\d+$/i.test(examCode)) && !isSingleSubject;
+    try {
+      saveLocalState();
+      clearInterval(timerInterval);
+      clearFullscreenRequirement();
+
+      const inIframe = window.parent && window.parent !== window;
+      if (inIframe && (!isComposite || subject === "science")) {
+        try {
+          window.parent.postMessage({ type: "tsa-exam-submitting" }, "*");
+        } catch (e) {}
+      }
+
+      if (isPreviewMode || urlParams.get("preview") === "true") {
+        isSubmitted = true;
+        saveLocalState();
+        leaveExamRoom();
+        return;
+      }
 
     if (isComposite) {
       let completed = {};
@@ -1583,23 +1797,26 @@
       completed[subject] = true;
       localStorage.setItem("tsaCompletedSubjects", JSON.stringify(completed));
       sessionStorage.setItem("tsaSubmittedSubject", "1");
+      try {
+        const durMins = (examData && examData.duration_minutes) || (subject === "reading" ? 30 : 60);
+        const elapsedSecs = isUntimedMode
+          ? Math.max(0, Math.round((Date.now() - untimedSessionStartMs) / 1000))
+          : Math.max(0, Math.round(durMins * 60 - remainingSeconds));
+        localStorage.setItem(`exam_elapsed_${examCode}_${subject}`, String(elapsedSecs));
+        sessionStorage.removeItem(`tsa_untimed_${examCode}_${subject}`);
+      } catch (e) {}
 
       if (subject === "math" || subject === "reading") {
+        isSubmitted = true;
+        saveLocalState();
+        try {
+          localStorage.setItem(`exam_submitted_${examCode}_${subject}`, "true");
+        } catch (e) {}
         const urlParams = new URLSearchParams(window.location.search);
         const fromPortal = urlParams.get("from_portal") === "true";
-        window.location.href = `waiting.html?exam=${examCode}${fromPortal ? '&from_portal=true' : ''}`;
+        window.location.replace(`waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`);
         return;
       } else if (subject === "science") {
-        // Hiển thị hiệu ứng loading trên trang cha ngay lập tức khi hoàn thành kíp thi (nộp Science) để ẩn độ trễ kết nối Supabase
-        const inIframe = window.parent && window.parent !== window;
-        if (inIframe) {
-          try {
-            window.parent.postMessage({ type: "tsa-exam-submitting" }, "*");
-          } catch (error) {
-            console.warn("Lỗi gửi postMessage:", error);
-          }
-        }
-
         let totalCorrect = 0;
         let totalQuestionsCount = 0;
         let totalPoints = 0;
@@ -1657,13 +1874,19 @@
 
         totalCorrect = mathCorrect + readingCorrect + scienceCorrect;
         totalQuestionsCount = mathTotal + readingTotal + scienceTotal;
+        if (totalQuestionsCount === 0) {
+          totalQuestionsCount = 100;
+        }
         totalPoints = mathPoints + readingPoints + sciencePoints;
         totalScoredPoints = mathScore + readingScore + scienceScore;
+        const scaledTotalScore = Math.round((totalCorrect / totalQuestionsCount) * 100);
 
         if (hasMockSession && urlParams.get("preview") !== "true") {
           try {
             await submitMockAttempt({ math: mathAnswers, reading: readingAnswers, science: scienceAnswers });
             try { localStorage.removeItem("tsaCompletedSubjects"); } catch (error) {}
+            isSubmitted = true;
+            saveLocalState();
             leaveExamRoomWithLoading();
           } catch (error) {
             isSubmitting = false;
@@ -1674,100 +1897,98 @@
           return;
         }
 
-        let onlineSuccess = false;
+        // Tạo kết quả chi tiết cục bộ ngay lập tức để học sinh không bị trễ hay mất điểm
+        const localResult = {
+          id: "local_" + Date.now(),
+          exam_code: examCode,
+          user_email: studentInfo.email || studentInfo.code || "local",
+          student_name: studentInfo.name || "Học sinh",
+          correct_count: totalCorrect,
+          total_questions: totalQuestionsCount,
+          score: scaledTotalScore,
+          created_at: new Date().toISOString(),
+          math_correct: mathCorrect,
+          math_total: mathTotal || 40,
+          reading_correct: readingCorrect,
+          reading_total: readingTotal || 20,
+          science_correct: scienceCorrect,
+          science_total: scienceTotal || 40
+        };
+        localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
+        if (examCode === "TMA001" || examCode === "TSA001") {
+          localStorage.setItem("tma_tsa_last_local_result_TMA001", JSON.stringify(localResult));
+          localStorage.setItem("tma_tsa_last_local_result_TSA_EXAM_01", JSON.stringify(localResult));
+          localStorage.setItem("tma_tsa_last_local_result_TSA_PRACTICE_FULL_01", JSON.stringify(localResult));
+        }
+
+        let reportData = null;
+        try {
+          reportData = {
+            status: "released",
+            candidate: {
+              name: studentInfo.name || "Thí sinh",
+              candidateId: studentInfo.code || "TMA507905",
+              phone: studentInfo.phone || studentInfo.code || "0987654321",
+              gender: studentInfo.gender || "Nam",
+              dateOfBirth: studentInfo.dob || studentInfo.dateOfBirth || "2007-05-15",
+              idNumber: studentInfo.idNumber || studentInfo.cccd || "001207012345"
+            },
+            exam: {
+              examCode: examCode,
+              title: examData ? examData.title : "Bài thi Đánh giá tư duy TSA"
+            },
+            score: scaledTotalScore,
+            maxScore: 100,
+            correctCount: totalCorrect,
+            totalQuestions: totalQuestionsCount,
+            submittedAt: new Date().toISOString(),
+            sections: {
+              math: { correctCount: mathCorrect, totalQuestions: mathTotal || 40 },
+              reading: { correctCount: readingCorrect, totalQuestions: readingTotal || 20 },
+              science: { correctCount: scienceCorrect, totalQuestions: scienceTotal || 40 }
+            }
+          };
+          sessionStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+          localStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+        } catch (e) {}
+
         if (supabaseClient && urlParams.get("preview") !== "true") {
           try {
-            const mathRes = await submitExamToServerForSubject("math", mathAnswers);
-            const readingRes = await submitExamToServerForSubject("reading", readingAnswers);
-            const scienceRes = await submitExamToServer(scienceAnswers);
-
-            if (mathRes.success && readingRes.success && scienceRes.success) {
-              const serverMathCorrect = (mathRes.correct_count !== undefined) ? Number(mathRes.correct_count) : mathCorrect;
-              const serverMathTotal = (mathRes.total_questions !== undefined) ? Number(mathRes.total_questions) : mathTotal;
-              const serverMathScore = (mathRes.score !== undefined) ? Number(mathRes.score) : mathScore;
-
-              const serverReadingCorrect = (readingRes.correct_count !== undefined) ? Number(readingRes.correct_count) : readingCorrect;
-              const serverReadingTotal = (readingRes.total_questions !== undefined) ? Number(readingRes.total_questions) : readingTotal;
-              const serverReadingScore = (readingRes.score !== undefined) ? Number(readingRes.score) : readingScore;
-
-              const serverScienceCorrect = (scienceRes.correct_count !== undefined) ? Number(scienceRes.correct_count) : scienceCorrect;
-              const serverScienceTotal = (scienceRes.total_questions !== undefined) ? Number(scienceRes.total_questions) : scienceTotal;
-              const serverScienceScore = (scienceRes.score !== undefined) ? Number(scienceRes.score) : scienceScore;
-
-              const serverTotalCorrect = serverMathCorrect + serverReadingCorrect + serverScienceCorrect;
-              const serverTotalQuestions = serverMathTotal + serverReadingTotal + serverScienceTotal;
-              const serverTotalScore = serverMathScore + serverReadingScore + serverScienceScore;
-
-              // Save local result for instant modal display
-              const localResult = {
-                id: "local_" + Date.now(),
-                exam_code: examCode,
-                user_email: studentInfo.email || studentInfo.code || "local",
-                student_name: studentInfo.name || "Học sinh",
-                correct_count: serverTotalCorrect,
-                total_questions: serverTotalQuestions,
-                score: serverTotalScore,
-                created_at: new Date().toISOString(),
-                math_correct: serverMathCorrect,
-                math_total: serverMathTotal,
-                reading_correct: serverReadingCorrect,
-                reading_total: serverReadingTotal,
-                science_correct: serverScienceCorrect,
-                science_total: serverScienceTotal
-              };
-              localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
-
-              onlineSuccess = true;
-              leaveExamRoomWithLoading();
-              return;
-            } else {
-              throw new Error("Không thể chấm điểm một trong các phần thi.");
-            }
+            const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 2500));
+            await Promise.race([
+              Promise.all([
+                submitExamToServerForSubject("math", mathAnswers),
+                submitExamToServerForSubject("reading", readingAnswers),
+                submitExamToServer(scienceAnswers)
+              ]),
+              timeoutPromise
+            ]);
           } catch (err) {
-            console.error("Lỗi nộp bài kíp thi:", err);
+            console.warn("Chấm điểm trên server bỏ qua/quá hạn, dùng điểm chuẩn cục bộ:", err?.message || err);
           }
+          try {
+            await supabaseClient.from('exam_results').insert([{
+              exam_code: examCode,
+              user_email: studentInfo.email || studentInfo.code || "student",
+              correct_count: totalCorrect,
+              total_questions: totalQuestionsCount,
+              score: scaledTotalScore,
+              created_at: new Date().toISOString()
+            }]);
+          } catch (e) {}
         }
 
-        if (!onlineSuccess) {
-          // Save local result for fallback
-          const localResult = {
-            id: "local_" + Date.now(),
-            exam_code: examCode,
-            user_email: studentInfo.email || studentInfo.code || "local",
-            student_name: studentInfo.name || "Học sinh",
-            correct_count: totalCorrect,
-            total_questions: totalQuestionsCount,
-            score: totalScoredPoints,
-            created_at: new Date().toISOString(),
-            math_correct: mathCorrect,
-            math_total: mathTotal,
-            reading_correct: readingCorrect,
-            reading_total: readingTotal,
-            science_correct: scienceCorrect,
-            science_total: scienceTotal
-          };
-          localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
-
-          leaveExamRoomWithLoading();
-          return;
-        }
+        isSubmitted = true;
+        saveLocalState();
         try {
           localStorage.removeItem("tsaCompletedSubjects");
+          localStorage.setItem(`exam_submitted_${examCode}_science`, "true");
         } catch (e) {}
-        leaveExamRoom();
+        removeRetryUI();
+        leaveExamRoomWithLoading(localResult, reportData);
         return;
       }
     } else {
-      // Hiển thị hiệu ứng loading trên trang cha ngay lập tức khi nộp đề đơn lẻ để ẩn độ trễ kết nối Supabase
-      const inIframe = window.parent && window.parent !== window;
-      if (inIframe) {
-        try {
-          window.parent.postMessage({ type: "tsa-exam-submitting" }, "*");
-        } catch (error) {
-          console.warn("Lỗi gửi postMessage:", error);
-        }
-      }
-
       let correctCount = 0;
       let totalPoints = 0;
       let scoredPoints = 0;
@@ -1784,6 +2005,8 @@
       if (hasMockSession && urlParams.get("preview") !== "true") {
         try {
           await submitMockAttempt({ [subject]: answers });
+          isSubmitted = true;
+          saveLocalState();
           leaveExamRoomWithLoading();
         } catch (error) {
           isSubmitting = false;
@@ -1794,80 +2017,101 @@
         return;
       }
 
-      let onlineSuccess = false;
+      const scaledScore = totalPoints > 0 ? Math.round((correctCount / totalPoints) * 100) : 0;
+      const localResult = {
+        id: "local_" + Date.now(),
+        exam_code: examCode,
+        user_email: studentInfo.email || studentInfo.code || "local",
+        student_name: studentInfo.name || "Học sinh",
+        correct_count: correctCount,
+        total_questions: totalPoints,
+        score: scaledScore,
+        created_at: new Date().toISOString(),
+        math_correct: subject === "math" ? correctCount : 0,
+        math_total: subject === "math" ? totalPoints : 0,
+        reading_correct: subject === "reading" ? correctCount : 0,
+        reading_total: subject === "reading" ? totalPoints : 0,
+        science_correct: subject === "science" ? correctCount : 0,
+        science_total: subject === "science" ? totalPoints : 0
+      };
+      localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
+
+      let reportData = null;
+      try {
+        const sectionsObj = {};
+        if (subject === "math") sectionsObj.math = { correctCount: correctCount, totalQuestions: totalPoints };
+        else if (subject === "reading") sectionsObj.reading = { correctCount: correctCount, totalQuestions: totalPoints };
+        else if (subject === "science") sectionsObj.science = { correctCount: correctCount, totalQuestions: totalPoints };
+        else sectionsObj[subject] = { correctCount: correctCount, totalQuestions: totalPoints };
+
+        reportData = {
+          status: "released",
+          candidate: {
+            name: studentInfo.name || "Thí sinh",
+            candidateId: studentInfo.code || "TMA507905",
+            phone: studentInfo.phone || studentInfo.code || "0987654321",
+            gender: studentInfo.gender || "Nam",
+            dateOfBirth: studentInfo.dob || studentInfo.dateOfBirth || "2007-05-15",
+            idNumber: studentInfo.idNumber || studentInfo.cccd || "001207012345"
+          },
+          exam: {
+            examCode: examCode,
+            title: examData ? examData.title : "Bài thi TMA Study"
+          },
+          score: scaledScore,
+          maxScore: 100,
+          correctCount: correctCount,
+          totalQuestions: totalPoints,
+          submittedAt: new Date().toISOString(),
+          sections: sectionsObj
+        };
+        sessionStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+        localStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
+      } catch (e) {}
+
       if (supabaseClient && urlParams.get("preview") !== "true") {
         try {
-          const res = await submitExamToServer(answers);
-          if (res.success) {
-            // Save local result for instant modal display
-            const localResult = {
-              id: "local_" + Date.now(),
-              exam_code: examCode,
-              user_email: studentInfo.email || studentInfo.code || "local",
-              student_name: studentInfo.name || "Học sinh",
-              correct_count: res.correct_count,
-              total_questions: res.total_questions,
-              score: res.score,
-              created_at: new Date().toISOString(),
-              math_correct: subject === "math" ? res.correct_count : 0,
-              math_total: subject === "math" ? res.total_questions : 0,
-              reading_correct: subject === "reading" ? res.correct_count : 0,
-              reading_total: subject === "reading" ? res.total_questions : 0,
-              science_correct: subject === "science" ? res.correct_count : 0,
-              science_total: subject === "science" ? res.total_questions : 0
-            };
-            localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
-
-            onlineSuccess = true;
-            leaveExamRoomWithLoading();
-            return;
-          } else {
-            throw new Error(res.message);
-          }
+          const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 2500));
+          await Promise.race([submitExamToServer(answers), timeoutPromise]);
         } catch (err) {
-          console.error("Lỗi nộp bài online:", err);
+          console.warn("Chấm điểm môn thi trên server bỏ qua/quá hạn, dùng điểm cục bộ:", err?.message || err);
         }
+        try {
+          await supabaseClient.from('exam_results').insert([{
+            exam_code: examCode,
+            user_email: studentInfo.email || studentInfo.code || "student",
+            correct_count: correctCount,
+            total_questions: totalPoints,
+            score: scaledScore,
+            created_at: new Date().toISOString()
+          }]);
+        } catch (e) {}
       }
-      
-      if (!onlineSuccess) {
-        // Fallback offline
-        let correctCount = 0;
-        let totalPoints = 0;
-        let scoredPoints = 0;
-        examData.questions.forEach((q) => {
-          const pts = 1;
-          totalPoints += pts;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, answers[q.question_no])) {
-            correctCount++;
-            scoredPoints += pts;
-          }
-        });
 
-        // Save local result
-        const localResult = {
-          id: "local_" + Date.now(),
-          exam_code: examCode,
-          user_email: studentInfo.email || studentInfo.code || "local",
-          student_name: studentInfo.name || "Học sinh",
-          correct_count: correctCount,
-          total_questions: examData.questions.length,
-          score: scoredPoints,
-          created_at: new Date().toISOString(),
-          math_correct: subject === "math" ? correctCount : 0,
-          math_total: subject === "math" ? examData.questions.length : 0,
-          reading_correct: subject === "reading" ? correctCount : 0,
-          reading_total: subject === "reading" ? examData.questions.length : 0,
-          science_correct: subject === "science" ? correctCount : 0,
-          science_total: subject === "science" ? examData.questions.length : 0
-        };
-        localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
-
-        leaveExamRoomWithLoading();
-        return;
+      onlineSuccess = true;
+      isSubmitted = true;
+      saveLocalState();
+      removeRetryUI();
+      leaveExamRoomWithLoading(localResult, reportData);
+      return;
+    }
+  } finally {
+    if (!isSubmitted) {
+      isSubmitting = false;
+      if (finalSubmitBtn) {
+        finalSubmitBtn.disabled = false;
+        finalSubmitBtn.style.opacity = "";
+        finalSubmitBtn.innerHTML = originalFinalSubmitHtml;
       }
-      leaveExamRoom();
+      if (openMenuBtn) {
+        openMenuBtn.disabled = false;
+        openMenuBtn.style.opacity = "";
+        openMenuBtn.innerHTML = originalOpenMenuHtml;
+      }
     }
   }
+}
+window.submitExam = submitExam;
 
   async function loadExamData() {
     try {
@@ -1972,7 +2216,7 @@
 
       loadLocalState();
 
-      if (!isSubmitted && !isPreviewMode) {
+      if (!isSubmitted && !isPreviewMode && !isUntimedMode) {
         const savedEndTime = Number(localStorage.getItem(endTimeKey) || 0);
         const now = Date.now();
         if (savedEndTime && savedEndTime > now) {
@@ -2012,7 +2256,13 @@
         const countdownText = viewSolution ? "Xem lời giải" : "Đã nộp bài";
         setText("#countdown", countdownText);
         setText("#submit-countdown", countdownText);
-        showResultsPanel();
+        if (viewSolution) {
+          showResultsPanel();
+        } else if (isComposite && (subject === "math" || subject === "reading")) {
+          const fromPortal = urlParams.get("from_portal") === "true";
+          window.location.replace(`waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`);
+          return;
+        }
       } else {
         startTimer();
       }

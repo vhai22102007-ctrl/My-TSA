@@ -523,7 +523,7 @@
     if (res.instruction) {
       var instDiv = document.createElement("div");
       instDiv.className = "question-instruction";
-      instDiv.style.cssText = "font-size: 15px; font-weight: normal; color: inherit; margin-top: 14px; margin-bottom: 2px; padding-left: 2px;";
+      instDiv.style.cssText = "font-size: 14.5px; font-weight: 400; color: #475569; margin-top: 6px; margin-bottom: 6px; padding-left: 0;";
       instDiv.innerHTML = sanitizeHTML(res.instruction);
       bodyEl.appendChild(instDiv);
     }
@@ -895,9 +895,7 @@
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
           renderDragDrop(question, current, onAnswerChange, container);
-          if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-            window.MathJax.typesetPromise([container]).catch(function () {});
-          }
+          typesetMath([container]);
           document.body.removeChild(overlay);
         };
 
@@ -1126,9 +1124,7 @@
         notify(onAnswerChange, Object.assign({}, current));
         container.innerHTML = "";
         renderDragDrop(question, current, onAnswerChange, container);
-        if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-          window.MathJax.typesetPromise([container]).catch(function () {});
-        }
+        typesetMath([container]);
       });
 
       zone.addEventListener("click", function () {
@@ -1137,9 +1133,7 @@
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
           renderDragDrop(question, current, onAnswerChange, container);
-          if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-            window.MathJax.typesetPromise([container]).catch(function () {});
-          }
+          typesetMath([container]);
         } else if (selectedChipId) {
           var itemId = selectedChipId;
           selectedChipId = null;
@@ -1154,9 +1148,7 @@
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
           renderDragDrop(question, current, onAnswerChange, container);
-          if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-            window.MathJax.typesetPromise([container]).catch(function () {});
-          }
+          typesetMath([container]);
         }
       });
     }
@@ -1678,7 +1670,7 @@
       var mainTitle = document.createElement("h2");
       mainTitle.className = "stimulus-main-title";
       mainTitle.textContent = mainTitleText;
-      mainTitle.style.cssText = "text-align:center; font-weight:800; font-size:18px; color:#000; margin:15px 0 20px 0; text-transform:uppercase; line-height:1.5;";
+      mainTitle.style.cssText = "text-align:center; font-weight:700; font-size:18px; color:#0f172a; margin:15px 0 20px 0; line-height:1.5;";
       box.appendChild(mainTitle);
     } else {
       // Nếu không có tiêu đề cụ thể và không có rangeText, giữ h3 mặc định làm khoảng cách hoặc ẩn

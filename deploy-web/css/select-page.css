@@ -684,7 +684,7 @@
       justify-content: center;
       gap: 6px;
       padding: 8px 16px;
-      border-radius: 8px;
+      border-radius: 6px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -723,13 +723,13 @@
     .btn-sm {
       padding: 6px 12px;
       font-size: 13px;
-      border-radius: 8px;
+      border-radius: 6px;
     }
 
     .btn-xs {
       padding: 4px 8px;
       font-size: 12px;
-      border-radius: 8px;
+      border-radius: 6px;
     }
 
     .btn-full {
@@ -8679,7 +8679,7 @@
     }
     .tsa-shell.hide-sidebar .tsa-content {
       margin-left: 0 !important;
-      padding-left: 24px !important;
+      padding-left: 16px !important;
       padding-right: 24px !important;
     }
     .tsa-shell.hide-sidebar .tsa-topbar {
@@ -10595,12 +10595,664 @@
   display: block;
 }
 
-/* Force Inter font inside practice rooms and exam tabs */
+/* Force Inter font inside practice rooms, courses, and documents tabs */
 #tab-practice,
 #tab-practice *,
 #tab-exam-room,
-#tab-exam-room * {
+#tab-exam-room *,
+#tab-documents,
+#tab-documents * {
   font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+/* =========================================================
+   LAB-STYLE FULL-PAGE SUBPAGES (#tab-exam-room & #tab-documents)
+   ========================================================= */
+#tab-exam-room:not(.is-lab-courses-page) .courses-lab-breadcrumb,
+#tab-exam-room:not(.is-lab-courses-page) .courses-lab-cat-heading,
+#tab-exam-room:not(.is-lab-courses-page) .courses-lab-main-heading,
+#tab-exam-room:not(.is-lab-courses-page) .cat-lab-sub,
+#tab-exam-room:not(.is-lab-courses-page) .pill-unpurchased {
+  display: none !important;
+}
+
+#tab-exam-room:not(.is-lab-courses-page) .courses-lab-layout {
+  display: block;
+}
+
+#tab-exam-room:not(.is-lab-courses-page) .cat-lab-icon,
+#tab-exam-room:not(.is-lab-courses-page) .cat-lab-copy {
+  display: inline-flex;
+  align-items: center;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-inner,
+#tab-documents .docs-lab-inner {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 2px 16px 48px 0 !important;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-my-header {
+  display: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-breadcrumb,
+#tab-documents .courses-lab-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-breadcrumb a,
+#tab-documents .courses-lab-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  color: #135c97;
+  text-decoration: none;
+}
+
+#tab-exam-room.is-lab-courses-page #courses-breadcrumb-current,
+#tab-documents .docs-breadcrumb-current {
+  color: #135c97;
+  font-weight: 600;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-layout,
+#tab-documents .docs-lab-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-sidebar,
+#tab-documents .docs-lab-sidebar {
+  width: 268px;
+  flex-shrink: 0;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-cat-heading,
+#tab-documents .courses-lab-cat-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 12px;
+}
+
+#tab-exam-room.is-lab-courses-page .course-tabs-container,
+#tab-documents #library-category-tabs {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+/* Clean flat sidebar category cards */
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn,
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn {
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 6px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  text-align: left !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: all 0.18s ease !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn::after,
+#tab-documents #library-category-tabs .lib-pill-btn::after {
+  display: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn .cat-lab-icon,
+#tab-documents #library-category-tabs .cat-lab-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #135c97 !important;
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn .cat-lab-icon svg,
+#tab-documents #library-category-tabs .cat-lab-icon svg {
+  stroke: currentColor !important;
+  color: inherit !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn .cat-lab-copy,
+#tab-documents #library-category-tabs .cat-lab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn .cat-lab-title,
+#tab-documents #library-category-tabs .cat-lab-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+  letter-spacing: 0.1px;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn .cat-lab-sub,
+#tab-documents #library-category-tabs .cat-lab-sub {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn:hover:not(.active),
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn:hover:not(.active) {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn.active,
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn.active {
+  background: #135c97 !important;
+  border-color: #135c97 !important;
+  box-shadow: 0 6px 16px rgba(19, 92, 151, 0.22) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn.active .cat-lab-icon,
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn.active .cat-lab-icon {
+  background: #ffffff !important;
+  color: #135c97 !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn.active .cat-lab-title,
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn.active .cat-lab-title {
+  color: #ffffff !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-cat-tab-btn.active .cat-lab-sub,
+#tab-documents #library-category-tabs .lib-pill-btn.docs-cat-tab-btn.active .cat-lab-sub {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-main,
+#tab-documents .docs-lab-main {
+  flex: 1;
+  min-width: 0;
+}
+
+#tab-exam-room.is-lab-courses-page .courses-lab-main-heading,
+#tab-documents .courses-lab-main-heading {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #135c97;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+/* 4-Column Tight Course Grid */
+#tab-exam-room.is-lab-courses-page .course-grid-full {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100%;
+}
+
+#tab-exam-room.is-lab-courses-page .course-card {
+  width: 100% !important;
+  max-width: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: visible !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-card::after {
+  display: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero {
+  height: auto !important;
+  aspect-ratio: 4 / 3 !important;
+  border-radius: 5px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-card:hover .course-hero {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(19, 92, 151, 0.14) !important;
+  border-color: #93c5fd !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-hero-overlay,
+#tab-exam-room.is-lab-courses-page .course-hero-badge {
+  display: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-status-pill {
+  top: 10px !important;
+  right: 10px !important;
+  border-radius: 4px !important;
+  padding: 6px 13px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.1px !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-status-pill.pill-unpurchased {
+  background: #ffffff !important;
+  color: #135c97 !important;
+  border: 1px solid rgba(19, 92, 151, 0.22) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-status-pill.pill-enrolled {
+  background: #ffffff !important;
+  color: #16a34a !important;
+  border: 1px solid rgba(22, 163, 74, 0.2) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-status-pill.pill-online {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  border: 1px solid rgba(2, 132, 199, 0.2) !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-body {
+  padding: 10px 2px 4px !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-name {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  line-height: 1.4 !important;
+  margin: 0 0 6px !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-meta-author {
+  font-size: 12.5px !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#tab-exam-room.is-lab-courses-page .course-meta-author svg {
+  color: #135c97 !important;
+  stroke: #135c97 !important;
+}
+
+#tab-exam-room.is-lab-courses-page .course-footer {
+  display: none !important;
+}
+
+/* =========================================================
+   DOCUMENTS TAB LAB-STYLE 4-COLUMN SHOWCASE (#tab-documents)
+   ========================================================= */
+#tab-documents .docs-lab-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#tab-documents .docs-lab-header-row .courses-lab-main-heading {
+  margin: 0;
+}
+
+#tab-documents .docs-lab-search {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+
+#tab-documents .docs-lab-search input {
+  width: 100%;
+  padding: 9px 38px 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  background: #f8fafc;
+  color: #0f172a;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#tab-documents .docs-lab-search input:focus {
+  border-color: #135c97;
+  background: #ffffff;
+}
+
+#tab-documents .docs-lab-search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #135c97;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+#tab-documents .docs-lab-subtabs {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+#tab-documents .docs-lab-subtabs .lib-sub-tab {
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 5px !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+  cursor: pointer;
+  transition: all 0.15s ease !important;
+}
+
+#tab-documents .docs-lab-subtabs .lib-sub-tab.active {
+  background: #135c97 !important;
+  color: #ffffff !important;
+  border-color: #135c97 !important;
+}
+
+#tab-documents .library-docs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100%;
+}
+
+#tab-documents .lib-doc-card {
+  width: 100% !important;
+  max-width: none !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  color: inherit !important;
+}
+
+#tab-documents .lib-doc-card:hover {
+  transform: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#tab-documents .lib-doc-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f6fc 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+#tab-documents .lib-doc-card:hover .lib-doc-cover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(19, 92, 151, 0.14);
+  border-color: #93c5fd;
+}
+
+#tab-documents .lib-doc-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#tab-documents .lib-doc-cover-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+#tab-documents .lib-doc-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#tab-documents .lib-doc-brand-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+#tab-documents .lib-doc-brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #135c97;
+  letter-spacing: 0.6px;
+}
+
+#tab-documents .lib-doc-cover-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.3px;
+}
+
+#tab-documents .lib-doc-pdf-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #135c97;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+  box-shadow: 0 2px 6px rgba(19, 92, 151, 0.28);
+}
+
+#tab-documents .lib-doc-body {
+  padding: 10px 2px 4px;
+}
+
+#tab-documents .lib-doc-title {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  line-height: 1.4 !important;
+  margin: 0 0 6px !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#tab-documents .lib-doc-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+#tab-documents .lib-doc-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #135c97;
+  font-weight: 500;
+}
+
+#tab-documents .lib-doc-date {
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Floating quick social dock on full-page views */
+.floating-social-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 950;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tsa-shell.hide-sidebar .floating-social-dock {
+  display: flex;
+}
+
+.floating-social-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.floating-social-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+}
+
+.floating-social-btn.is-zalo {
+  background: #0068ff;
+}
+
+.floating-social-btn.is-messenger {
+  background: #0084ff;
+}
+
+.floating-social-btn.is-facebook {
+  background: #1877f2;
+}
+
+@media (max-width: 1180px) {
+  #tab-exam-room.is-lab-courses-page .courses-lab-sidebar,
+  #tab-documents .docs-lab-sidebar {
+    width: 245px;
+  }
+
+  #tab-exam-room.is-lab-courses-page .course-grid-full,
+  #tab-documents .library-docs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 960px) {
+  #tab-exam-room.is-lab-courses-page .courses-lab-inner,
+  #tab-documents .docs-lab-inner {
+    padding: 2px 12px 64px 0 !important;
+  }
+
+  #tab-exam-room.is-lab-courses-page .courses-lab-layout,
+  #tab-documents .docs-lab-layout {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #tab-exam-room.is-lab-courses-page .courses-lab-sidebar,
+  #tab-documents .docs-lab-sidebar {
+    width: 100%;
+  }
+
+  #tab-exam-room.is-lab-courses-page .course-tabs-container,
+  #tab-documents #library-category-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  #tab-exam-room.is-lab-courses-page .course-grid-full,
+  #tab-documents .library-docs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .floating-social-dock {
+    right: 14px;
+    bottom: 14px;
+    gap: 10px;
+  }
+
+  .floating-social-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  #tab-exam-room.is-lab-courses-page .course-tabs-container,
+  #tab-documents #library-category-tabs {
+    grid-template-columns: 1fr !important;
+  }
+
+  #tab-exam-room.is-lab-courses-page .course-grid-full,
+  #tab-documents .library-docs-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 

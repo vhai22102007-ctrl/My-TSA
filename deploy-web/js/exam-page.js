@@ -137,7 +137,7 @@
     setTimeout(function () {
       elements.loadingUi.style.display = "none";
       elements.iframe.style.display = "block";
-    }, 1200);
+    }, 2500);
   }
 
   async function verifyCandidate(phone, examCode) {
@@ -201,7 +201,9 @@
   });
 
   window.addEventListener("message", function (event) {
-    if (!elements.iframe || event.origin !== window.location.origin || event.source !== elements.iframe.contentWindow) return;
+    var isSameOrigin = (event.origin === window.location.origin) ||
+                       (window.location.protocol === "file:" && (event.origin === "null" || event.origin === "file://" || event.origin === ""));
+    if (!elements.iframe || !isSameOrigin || event.source !== elements.iframe.contentWindow) return;
     if (!event || !event.data || (event.data.type !== "tsa-exam-finished" && event.data.type !== "tsa-exam-exit" && event.data.type !== "tsa-exam-submitted-loading")) return;
     if (event.data.type === "tsa-exam-submitted-loading") {
       try {

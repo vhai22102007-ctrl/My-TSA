@@ -9,16 +9,18 @@ echo  [2] Dong bo Anh minh hoa tu Local len Web (Upload Assets)
 echo  [3] TAI TOAN BO DE THI & ANH VE MAY (Backup / Download)
 echo  [4] CAP NHAT GIAO DIEN CODE WEB (Deploy to Pages)
 echo  [5] Dang nhap lai Cloudflare (Wrangler Login)
-echo  [6] Thoat
+echo  [6] AI TRICH XUAT DE THI & TU DONG CAT ANH (PDF to Question Bank)
+echo  [7] Thoat
 echo ======================================================
-set /p choice=Nhap lua chon cua ban (1-6): 
+set /p choice=Nhap lua chon cua ban (1-7): 
 
 if "%choice%"=="1" goto sync_exams
 if "%choice%"=="2" goto sync_assets
 if "%choice%"=="3" goto backup
 if "%choice%"=="4" goto deploy
 if "%choice%"=="5" goto login
-if "%choice%"=="6" exit
+if "%choice%"=="6" goto ai_extract
+if "%choice%"=="7" exit
 
 echo Lua chon khong hop le!
 pause
@@ -66,4 +68,9 @@ echo.
 echo 2. Dang day giao dien len Cloudflare Pages...
 cmd /c npx wrangler pages deploy "%~dp0deploy-web" --project-name=tma-study
 pause
+goto menu
+
+:ai_extract
+cls
+python "%~dp0scripts\tma_smart_exam_extractor.py"
 goto menu

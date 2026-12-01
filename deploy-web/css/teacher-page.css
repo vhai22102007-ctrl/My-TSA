@@ -25,7 +25,7 @@
       min-height: 100vh;
       background: var(--page);
       color: var(--text);
-      font-family: "Quicksand", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       -webkit-font-smoothing: antialiased;
       overflow-y: auto !important;
@@ -1169,11 +1169,12 @@
       border-radius: 50% !important; /* Circular for single choice */
       width: 32px !important;
       height: 32px !important;
+      background-color: #e8e8e8 !important;
     }
     #math-question-form .is-multiple-choice .choice-item::before,
     #reading-question-form .is-multiple-choice .choice-item::before,
     #science-question-form .is-multiple-choice .choice-item::before {
-      border-radius: 8px !important; /* Rounded square for multiple choice */
+      border-radius: 6px !important; /* Rounded square for multiple choice */
     }
     #math-question-form .choice-item.is-selected::before,
     #reading-question-form .choice-item.is-selected::before,
@@ -1203,7 +1204,7 @@
     #science-question-form .statement-table {
       background-color: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
-      border-radius: 8px !important;
+      border-radius: 0 !important;
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
@@ -1263,9 +1264,9 @@
     #math-question-form .statement-btn, 
     #reading-question-form .statement-btn, 
     #science-question-form .statement-btn {
-      width: 26px !important;
-      height: 26px !important;
-      background-color: #e9ecef !important;
+      width: 32px !important;
+      height: 32px !important;
+      background-color: #e8e8e8 !important;
       border: none !important;
       border-radius: 50% !important;
       cursor: pointer;
@@ -1778,7 +1779,7 @@
   border-radius: 8px !important;
   cursor: pointer !important;
   font-size: 14.5px !important;
-  font-family: 'Quicksand', sans-serif !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
 }
 
 .clear-section-questions-btn {
@@ -1861,7 +1862,7 @@
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   border-radius: 0 !important;
-  font-family: 'Quicksand', sans-serif !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
 }
 .lib-sub-tab:hover {
   color: #0f5a9e !important;
@@ -1926,7 +1927,7 @@
   flex-direction: column !important;
   text-align: left !important;
   box-sizing: border-box !important;
-  font-family: 'Quicksand', sans-serif !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease !important;
   width: 100% !important;
   max-width: none !important;
