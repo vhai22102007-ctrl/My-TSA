@@ -108,11 +108,11 @@
       const PROGRESS_DURATION_MS = 250;
       const session = window.demoExamSession || {
         exam: {
-          title: "Đề thi thử TSA - Công khai lần 1 (BỘ ĐỀ SHIBA)"
+          title: "Thi thử Đánh giá tư duy"
         },
         student: {
-          name: "Nguyễn Văn Hải",
-          code: "TMA507905"
+          name: "Thí sinh",
+          code: "TMA001"
         },
         subjects: {
           math: {
@@ -203,11 +203,40 @@
         }
         const sectionCode = getOrCreateSectionExamCode(examCode, subjectKey);
         const examLabel = storedTitle || session.exam.title;
+        let actualTotalQuestions = selectedSubject.totalQuestions;
+        let actualDuration = selectedSubject.duration;
+        try {
+          const candidates = [
+            localStorage.getItem(`tma_exam_preload_${examCode}`),
+            sessionStorage.getItem(`tma_attempt_exam_${examCode}`),
+            localStorage.getItem(`tma_tsa_teacher_draft_${examCode}`),
+            localStorage.getItem(`tma_tsa_exam_${examCode}`)
+          ];
+          for (const raw of candidates) {
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") continue;
+            if (Array.isArray(parsed.sections)) {
+              const sec = parsed.sections.find(s => s && s.section_id === subjectKey);
+              if (sec) {
+                let cnt = Array.isArray(sec.questions) ? sec.questions.length : 0;
+                if (Array.isArray(sec.groups)) {
+                  sec.groups.forEach(g => { if (g && Array.isArray(g.questions)) cnt += g.questions.length; });
+                }
+                if (cnt > 0) actualTotalQuestions = cnt;
+              }
+            } else if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+              actualTotalQuestions = parsed.questions.length;
+            }
+            break;
+          }
+        } catch (e) {}
+
         elements.studentName.textContent = studentInfo ? (studentInfo.name || studentInfo.username || studentInfo.email) : session.student.name;
         elements.candidateId.textContent = sectionCode;
         elements.examTitle.textContent = `${selectedSubject.name} - ${examLabel}`;
-        elements.examDuration.textContent = `${selectedSubject.duration} phút`;
-        elements.totalQuestions.textContent = `${selectedSubject.totalQuestions} câu`;
+        elements.examDuration.textContent = `${actualDuration} phút`;
+        elements.totalQuestions.textContent = `${actualTotalQuestions} câu`;
       }
 
       function setSessionItemSafely(key, value) {
@@ -363,11 +392,11 @@
         let rawExam = null;
         try {
           const codes = [examCode, targetCode, tsaMatch ? `TSA${parseInt(tsaMatch[1], 10)}` : null].filter(Boolean);
+          const isFileProto = window.location.protocol === "file:";
           for (const c of codes) {
             const str = localStorage.getItem(`tma_exam_preload_${c}`) ||
-                        localStorage.getItem(`tma_tsa_exam_cache_${c}`) ||
-                        localStorage.getItem(`tma_tsa_teacher_draft_${c}`) ||
-                        localStorage.getItem(`tma_tsa_exam_${c}`);
+                        sessionStorage.getItem(`tma_attempt_exam_${c}`) ||
+                        (isFileProto ? (localStorage.getItem(`tma_tsa_teacher_draft_${c}`) || localStorage.getItem(`tma_tsa_exam_${c}`) || localStorage.getItem(`tma_tsa_exam_cache_${c}`)) : null);
             if (str) {
               const parsed = JSON.parse(str);
               if (parsed && (parsed.sections || parsed.questions)) {
@@ -378,16 +407,18 @@
           }
         } catch (e) {}
         
-        // 2. Nếu chưa có, tải từ máy chủ R2 và lưu ngay vào cache
+        // 2. Nếu chưa có, tải bản mới nhất từ máy chủ R2 và lưu cho lượt thi hiện tại
         if (!rawExam) {
           try {
             const baseUrl = (window.TMA_STORAGE_CONFIG && window.TMA_STORAGE_CONFIG.examsBaseUrl) || 'https://assets.tmastudy.io.vn/data/exams/';
-            const storageUrl = `${baseUrl}${encodeURIComponent(targetCode)}.json`;
-            const response = await fetch(storageUrl, { cache: "default" });
+            const storageUrl = `${baseUrl}${encodeURIComponent(targetCode)}.json?t=${Date.now()}`;
+            const response = await fetch(storageUrl, { cache: "no-store" });
             if (response.ok) {
               rawExam = await response.json();
               if (rawExam && (rawExam.sections || rawExam.questions)) {
                 try {
+                  sessionStorage.setItem(`tma_attempt_exam_${examCode}`, JSON.stringify(rawExam));
+                  sessionStorage.setItem(`tma_attempt_exam_${targetCode}`, JSON.stringify(rawExam));
                   localStorage.setItem(`tma_tsa_exam_cache_${examCode}`, JSON.stringify(rawExam));
                   localStorage.setItem(`tma_tsa_exam_cache_${targetCode}`, JSON.stringify(rawExam));
                 } catch (e) {}

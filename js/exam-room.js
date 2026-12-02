@@ -594,8 +594,7 @@
     let no = 1;
     (section.groups || []).forEach((group) => {
       (group.questions || []).forEach((question) => {
-        const qNo = Number(question.question_no) || no;
-        no = qNo + 1;
+        const qNo = no++;
         normalized.questions.push({
           ...question,
           question_no: qNo,
@@ -618,27 +617,16 @@
     const cacheKey = `tmaTsaJsonCache_${cleanPath}`;
     const cacheTimeKey = `tmaTsaJsonCacheTime_${cleanPath}`;
     const cachedData = localStorage.getItem(cacheKey);
-    const cachedTime = localStorage.getItem(cacheTimeKey);
-    const now = Date.now();
-
-    const isIndexFile = typeof cleanPath === 'string' && cleanPath.endsWith('index.json');
-    // Cache for 30 minutes for exams, 5 minutes for index (unless teacher preview mode)
-    const cacheTtl = isIndexFile ? 300000 : 1800000; 
-    if (!isPreviewMode && cachedData && cachedTime && (now - parseInt(cachedTime)) < cacheTtl) {
-      try {
-        return JSON.parse(cachedData);
-      } catch (e) {
-        console.warn("Failed to parse cached JSON:", e);
-      }
-    }
+    const sep = path.includes("?") ? "&" : "?";
+    const freshUrl = `${path}${sep}t=${Date.now()}`;
 
     try {
-      const response = await fetch(path, { cache: isPreviewMode ? 'no-store' : 'default' });
+      const response = await fetch(freshUrl, { cache: "no-store" });
       if (response.ok) {
         const data = await response.json();
         try {
           localStorage.setItem(cacheKey, JSON.stringify(data));
-          localStorage.setItem(cacheTimeKey, now.toString());
+          localStorage.setItem(cacheTimeKey, Date.now().toString());
         } catch (e) {}
         return data;
       }
@@ -669,8 +657,8 @@
       targetFetchCode = `TSA_PRACTICE_FULL_${numStr}`;
     }
 
-    // 2. ƯU TIÊN SỐ 1: Kiểm tra ngay trong localStorage/sessionStorage (0ms!)
-    // Bao gồm: đề ngẫu nhiên vừa sinh, đề nháp của giáo viên, đề thi đã tải trước (preloaded)
+    // 2. Ưu tiên đọc bản đã nạp riêng cho lượt thi hiện tại (sessionStorage / preload / preview draft)
+    const isFileMode = window.location.protocol === "file:";
     const codesToCheck = [
       examCode,
       targetFetchCode,
@@ -681,21 +669,29 @@
       tsaMatch ? `TSA${parseInt(tsaMatch[1], 10)}` : null
     ].filter(Boolean);
 
+    function hasSectionQuestions(candidateExam) {
+      if (!candidateExam || (!candidateExam.sections && !candidateExam.questions)) return false;
+      if (Array.isArray(candidateExam.sections) && subject) {
+        const currentSec = candidateExam.sections.find(s => s.section_id === subject);
+        const hasQs = currentSec && ((currentSec.questions && currentSec.questions.length > 0) || (currentSec.groups && currentSec.groups.length > 0));
+        if (!hasQs && isTma001) return false;
+      }
+      return true;
+    }
+
     for (const code of codesToCheck) {
+      let attemptSession = null;
+      try {
+        const rawSess = sessionStorage.getItem(`tma_attempt_exam_${code}`);
+        if (rawSess) attemptSession = JSON.parse(rawSess);
+      } catch (e) {}
+
       const local = readLocalJson(`tma_exam_preload_${code}`) ||
-                    readLocalJson(`tma_tsa_exam_cache_${code}`) ||
-                    readLocalJson(`tma_tsa_teacher_draft_${code}`) ||
-                    readLocalJson(`tma_tsa_exam_${code}`);
-      if (local && (local.sections || local.questions)) {
-        if (Array.isArray(local.sections) && subject) {
-          const currentSec = local.sections.find(s => s.section_id === subject);
-          const hasQs = currentSec && ((currentSec.questions && currentSec.questions.length > 0) || (currentSec.groups && currentSec.groups.length > 0));
-          if (!hasQs && isTma001) {
-            console.warn("Cached exam missing questions for current subject, falling back to full exam...");
-            continue;
-          }
-        }
-        console.log("⚡ Instant load from local storage/cache (0ms):", code);
+                    attemptSession ||
+                    (isPreviewMode ? readLocalJson(`tma_tsa_teacher_draft_${code}`) : null) ||
+                    (isFileMode ? (readLocalJson(`tma_tsa_teacher_draft_${code}`) || readLocalJson(`tma_tsa_exam_${code}`) || readLocalJson(`tma_tsa_exam_cache_${code}`)) : null);
+      if (hasSectionQuestions(local)) {
+        console.log("⚡ Instant load from current attempt/local storage:", code);
         return { rawExam: local, examMeta: null };
       }
     }
@@ -703,7 +699,7 @@
     let rawExam = null;
     let examMeta = null;
 
-    // 3. Tải trực tiếp file đề thi mục tiêu NGAY LẬP TỨC (không đợi tải index.json trước!)
+    // 3. Tải bản mới nhất từ Cloudflare R2 (không dùng cache cũ)
     try {
       rawExam = await fetchJson(`${examStorageUrl}${encodeURIComponent(targetFetchCode)}.json`);
     } catch (e) {}
@@ -714,19 +710,20 @@
       } catch (e) {}
     }
 
-    // 4. Nếu tải trực tiếp không thấy (ví dụ cấu trúc thư mục phân tách), mới đọc index.json để tra đường dẫn
+    // 4. Nếu tải trực tiếp không thấy, mới đọc index.json mới nhất từ R2 để tra đường dẫn
     if (!rawExam) {
-      let examsList = readLocalJson("tma_tsa_exam_index");
-      if (!examsList || examsList.length === 0) {
-        try {
-          const fetchedIndex = await fetchJson(`${examStorageUrl}index.json`);
-          if (Array.isArray(fetchedIndex) && fetchedIndex.length > 0) {
-            examsList = fetchedIndex;
-            writeLocalJson("tma_tsa_exam_index", fetchedIndex);
-          }
-        } catch (error) {
-          console.warn("Không tải được index.json từ R2.");
+      let examsList = null;
+      try {
+        const fetchedIndex = await fetchJson(`${examStorageUrl}index.json`);
+        if (Array.isArray(fetchedIndex) && fetchedIndex.length > 0) {
+          examsList = fetchedIndex;
+          writeLocalJson("tma_tsa_exam_index", fetchedIndex);
         }
+      } catch (error) {
+        console.warn("Không tải được index.json mới từ R2, dùng fallback local.");
+      }
+      if (!examsList || examsList.length === 0) {
+        examsList = readLocalJson("tma_tsa_exam_index");
       }
 
       examMeta = Array.isArray(examsList)
@@ -786,7 +783,21 @@
       }
     }
 
-    // 5. Fallback TSA001 / TMA001 pre-embedded data
+    // 5. Fallback offline cache nếu R2 lỗi mạng, sau đó mới tới fallback TSA001
+    if (!rawExam) {
+      for (const code of codesToCheck) {
+        const offline = readLocalJson(`tma_tsa_exam_cache_${code}`) ||
+                        readLocalJson(`tma_tsa_teacher_draft_${code}`) ||
+                        readLocalJson(`tma_tsa_exam_${code}`);
+        if (hasSectionQuestions(offline)) {
+          console.log("Using offline local fallback exam:", code);
+          rawExam = offline;
+          break;
+        }
+      }
+    }
+
+    // 6. Fallback TSA001 / TMA001 pre-embedded data
     const currentSectionMissing = rawExam && Array.isArray(rawExam.sections) && subject && !(function() {
       const sec = rawExam.sections.find(s => s.section_id === subject);
       return sec && ((sec.questions && sec.questions.length > 0) || (sec.groups && sec.groups.length > 0));
@@ -824,9 +835,11 @@
       }
     }
 
-    // 6. Lưu vào cache nhanh để các lần chuyển môn (Toán -> Đọc hiểu -> KHTN) mở lập tức 0ms
+    // 7. Lưu riêng cho lượt thi hiện tại (sessionStorage) để chuyển môn Toán -> Đọc hiểu -> Khoa học tức thì mà không giữ cache cũ qua lượt thi sau
     if (rawExam && (rawExam.sections || rawExam.questions)) {
       try {
+        sessionStorage.setItem(`tma_attempt_exam_${examCode}`, JSON.stringify(rawExam));
+        sessionStorage.setItem(`tma_attempt_exam_${targetFetchCode}`, JSON.stringify(rawExam));
         writeLocalJson(`tma_tsa_exam_cache_${examCode}`, rawExam);
         writeLocalJson(`tma_tsa_exam_cache_${targetFetchCode}`, rawExam);
       } catch (e) {}
@@ -1806,25 +1819,10 @@
         sessionStorage.removeItem(`tsa_untimed_${examCode}_${subject}`);
       } catch (e) {}
 
-      if (subject === "math" || subject === "reading") {
-        isSubmitted = true;
-        saveLocalState();
-        try {
-          localStorage.setItem(`exam_submitted_${examCode}_${subject}`, "true");
-        } catch (e) {}
-        const urlParams = new URLSearchParams(window.location.search);
-        const fromPortal = urlParams.get("from_portal") === "true";
-        window.location.replace(`waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`);
-        return;
-      } else if (subject === "science") {
-        let totalCorrect = 0;
-        let totalQuestionsCount = 0;
-        let totalPoints = 0;
-        let totalScoredPoints = 0;
-
-        const mathAnswers = readLocalJson(`exam_answers_${examCode}_math`) || {};
-        const readingAnswers = readLocalJson(`exam_answers_${examCode}_reading`) || {};
-        const scienceAnswers = answers;
+      function buildCompositeResultPayload() {
+        const mathAnswers = subject === "math" ? answers : (readLocalJson(`exam_answers_${examCode}_math`) || {});
+        const readingAnswers = subject === "reading" ? answers : (readLocalJson(`exam_answers_${examCode}_reading`) || {});
+        const scienceAnswers = subject === "science" ? answers : (readLocalJson(`exam_answers_${examCode}_science`) || {});
 
         let mathData = { questions: [] };
         let readingData = { questions: [] };
@@ -1834,52 +1832,120 @@
           mathData = normalizeExamForSubject(rawExamData, examMetaGlobal, "math");
           readingData = normalizeExamForSubject(rawExamData, examMetaGlobal, "reading");
           scienceData = normalizeExamForSubject(rawExamData, examMetaGlobal, "science");
+        } else if (subject === "math") {
+          mathData = examData;
+        } else if (subject === "reading") {
+          readingData = examData;
         } else {
           scienceData = examData;
         }
 
-        let mathCorrect = 0, mathTotal = 0, mathPoints = 0, mathScore = 0;
-        let readingCorrect = 0, readingTotal = 0, readingPoints = 0, readingScore = 0;
-        let scienceCorrect = 0, scienceTotal = 0, sciencePoints = 0, scienceScore = 0;
+        let mathCorrect = 0, mathTotal = 0;
+        let readingCorrect = 0, readingTotal = 0;
+        let scienceCorrect = 0, scienceTotal = 0;
 
-        mathData.questions.forEach((q) => {
-          const pts = 1;
-          mathPoints += pts;
+        (mathData.questions || []).forEach((q) => {
           mathTotal++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, mathAnswers[q.question_no])) {
-            mathCorrect++;
-            mathScore += pts;
-          }
+          if (typeof gradeQuestion === "function" && gradeQuestion(q, mathAnswers[q.question_no])) mathCorrect++;
         });
-
-        readingData.questions.forEach((q) => {
-          const pts = 1;
-          readingPoints += pts;
+        (readingData.questions || []).forEach((q) => {
           readingTotal++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, readingAnswers[q.question_no])) {
-            readingCorrect++;
-            readingScore += pts;
-          }
+          if (typeof gradeQuestion === "function" && gradeQuestion(q, readingAnswers[q.question_no])) readingCorrect++;
         });
-
-        scienceData.questions.forEach((q) => {
-          const pts = 1;
-          sciencePoints += pts;
+        (scienceData.questions || []).forEach((q) => {
           scienceTotal++;
-          if (typeof gradeQuestion === "function" && gradeQuestion(q, scienceAnswers[q.question_no])) {
-            scienceCorrect++;
-            scienceScore += pts;
-          }
+          if (typeof gradeQuestion === "function" && gradeQuestion(q, scienceAnswers[q.question_no])) scienceCorrect++;
         });
 
-        totalCorrect = mathCorrect + readingCorrect + scienceCorrect;
-        totalQuestionsCount = mathTotal + readingTotal + scienceTotal;
-        if (totalQuestionsCount === 0) {
-          totalQuestionsCount = 100;
-        }
-        totalPoints = mathPoints + readingPoints + sciencePoints;
-        totalScoredPoints = mathScore + readingScore + scienceScore;
-        const scaledTotalScore = Math.round((totalCorrect / totalQuestionsCount) * 100);
+        const totalCorrectCalc = mathCorrect + readingCorrect + scienceCorrect;
+        const rawTotalCalc = mathTotal + readingTotal + scienceTotal;
+        const totalQuestionsCalc = rawTotalCalc > 0 ? rawTotalCalc : 100;
+        const scaledTotalScore = Math.round((totalCorrectCalc / totalQuestionsCalc) * 100);
+
+        const sectionsPayload = {};
+        if (mathTotal > 0 || rawTotalCalc === 0) sectionsPayload.math = { correctCount: mathCorrect, totalQuestions: mathTotal || 40 };
+        if (readingTotal > 0 || rawTotalCalc === 0) sectionsPayload.reading = { correctCount: readingCorrect, totalQuestions: readingTotal || 20 };
+        if (scienceTotal > 0 || rawTotalCalc === 0) sectionsPayload.science = { correctCount: scienceCorrect, totalQuestions: scienceTotal || 40 };
+
+        const localResult = {
+          id: "local_" + Date.now(),
+          exam_code: examCode,
+          user_email: studentInfo.email || studentInfo.code || "local",
+          student_name: studentInfo.name || "Học sinh",
+          correct_count: totalCorrectCalc,
+          total_questions: totalQuestionsCalc,
+          score: scaledTotalScore,
+          created_at: new Date().toISOString(),
+          math_correct: mathCorrect,
+          math_total: mathTotal,
+          reading_correct: readingCorrect,
+          reading_total: readingTotal,
+          science_correct: scienceCorrect,
+          science_total: scienceTotal
+        };
+
+        const reportData = {
+          status: "released",
+          candidate: {
+            name: studentInfo.name || "Thí sinh",
+            candidateId: studentInfo.code || "TMA507905",
+            phone: studentInfo.phone || studentInfo.code || "0987654321",
+            gender: studentInfo.gender || "Nam",
+            dateOfBirth: studentInfo.dob || studentInfo.dateOfBirth || "2007-05-15",
+            idNumber: studentInfo.idNumber || studentInfo.cccd || "001207012345"
+          },
+          exam: {
+            examCode: examCode,
+            title: (rawExamData && rawExamData.title) || (examData ? examData.title : "Thi thử Đánh giá tư duy")
+          },
+          score: scaledTotalScore,
+          maxScore: 100,
+          correctCount: totalCorrectCalc,
+          totalQuestions: totalQuestionsCalc,
+          durationMinutes: (rawExamData && Number(rawExamData.duration_minutes)) || 150,
+          elapsedMinutes: Math.max(1, Math.round((((examData && examData.duration_minutes) || 60) * 60 - (Number(remainingSeconds) || 0)) / 60)),
+          submittedAt: new Date().toISOString(),
+          sections: sectionsPayload
+        };
+
+        return {
+          mathAnswers,
+          readingAnswers,
+          scienceAnswers,
+          totalCorrect: totalCorrectCalc,
+          totalQuestionsCount: totalQuestionsCalc,
+          scaledTotalScore,
+          localResult,
+          reportData
+        };
+      }
+
+      if (subject === "math" || subject === "reading") {
+        isSubmitted = true;
+        saveLocalState();
+        try {
+          localStorage.setItem(`exam_submitted_${examCode}_${subject}`, "true");
+          const partial = buildCompositeResultPayload();
+          localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(partial.localResult));
+          sessionStorage.setItem("tmaReleasedReport", JSON.stringify(partial.reportData));
+          localStorage.setItem("tmaReleasedReport", JSON.stringify(partial.reportData));
+        } catch (e) {}
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromPortal = urlParams.get("from_portal") === "true";
+        window.location.replace(`waiting.html?exam=${encodeURIComponent(examCode)}${fromPortal ? '&from_portal=true' : ''}`);
+        return;
+      } else if (subject === "science") {
+        const compositeSummary = buildCompositeResultPayload();
+        const {
+          mathAnswers,
+          readingAnswers,
+          scienceAnswers,
+          totalCorrect,
+          totalQuestionsCount,
+          scaledTotalScore,
+          localResult,
+          reportData
+        } = compositeSummary;
 
         if (hasMockSession && urlParams.get("preview") !== "true") {
           try {
@@ -1898,22 +1964,6 @@
         }
 
         // Tạo kết quả chi tiết cục bộ ngay lập tức để học sinh không bị trễ hay mất điểm
-        const localResult = {
-          id: "local_" + Date.now(),
-          exam_code: examCode,
-          user_email: studentInfo.email || studentInfo.code || "local",
-          student_name: studentInfo.name || "Học sinh",
-          correct_count: totalCorrect,
-          total_questions: totalQuestionsCount,
-          score: scaledTotalScore,
-          created_at: new Date().toISOString(),
-          math_correct: mathCorrect,
-          math_total: mathTotal || 40,
-          reading_correct: readingCorrect,
-          reading_total: readingTotal || 20,
-          science_correct: scienceCorrect,
-          science_total: scienceTotal || 40
-        };
         localStorage.setItem("tma_tsa_last_local_result_" + examCode, JSON.stringify(localResult));
         if (examCode === "TMA001" || examCode === "TSA001") {
           localStorage.setItem("tma_tsa_last_local_result_TMA001", JSON.stringify(localResult));
@@ -1921,33 +1971,7 @@
           localStorage.setItem("tma_tsa_last_local_result_TSA_PRACTICE_FULL_01", JSON.stringify(localResult));
         }
 
-        let reportData = null;
         try {
-          reportData = {
-            status: "released",
-            candidate: {
-              name: studentInfo.name || "Thí sinh",
-              candidateId: studentInfo.code || "TMA507905",
-              phone: studentInfo.phone || studentInfo.code || "0987654321",
-              gender: studentInfo.gender || "Nam",
-              dateOfBirth: studentInfo.dob || studentInfo.dateOfBirth || "2007-05-15",
-              idNumber: studentInfo.idNumber || studentInfo.cccd || "001207012345"
-            },
-            exam: {
-              examCode: examCode,
-              title: examData ? examData.title : "Bài thi Đánh giá tư duy TSA"
-            },
-            score: scaledTotalScore,
-            maxScore: 100,
-            correctCount: totalCorrect,
-            totalQuestions: totalQuestionsCount,
-            submittedAt: new Date().toISOString(),
-            sections: {
-              math: { correctCount: mathCorrect, totalQuestions: mathTotal || 40 },
-              reading: { correctCount: readingCorrect, totalQuestions: readingTotal || 20 },
-              science: { correctCount: scienceCorrect, totalQuestions: scienceTotal || 40 }
-            }
-          };
           sessionStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
           localStorage.setItem("tmaReleasedReport", JSON.stringify(reportData));
         } catch (e) {}
@@ -2062,6 +2086,8 @@
           maxScore: 100,
           correctCount: correctCount,
           totalQuestions: totalPoints,
+          durationMinutes: (examData && Number(examData.duration_minutes)) || 45,
+          elapsedMinutes: Math.max(1, Math.round((((examData && examData.duration_minutes) || (subject === "reading" ? 30 : 60)) * 60 - (Number(remainingSeconds) || 0)) / 60)),
           submittedAt: new Date().toISOString(),
           sections: sectionsObj
         };

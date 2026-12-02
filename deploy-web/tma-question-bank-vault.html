@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +9,12 @@
   <link rel="icon" href="https://assets.tmastudy.io.vn/assets/tsa.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Quicksand:wght@400;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/ai-studio.css">
-  <link rel="stylesheet" href="css/exam-room.css">
-  <link rel="stylesheet" href="css/question-bank.css">
+  <link rel="stylesheet" href="css/exam-room.css?v=1.5.9">
+  <link rel="stylesheet" href="css/question-bank.css?v=1.5.9">
   <style>
     /* Reset clashing exam-room.css body styles */
     body {
@@ -26,19 +29,27 @@
     }
   </style>
 </head>
+
 <body>
   <div class="studio-shell">
     <!-- Header -->
     <header class="studio-header qb-header">
       <div class="header-left">
-        <a class="qb-home-btn" href="tma-teacher-portal-vault.html" aria-label="Trang chủ giáo viên" title="Trang chủ giáo viên">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <a class="qb-home-btn" href="tma-teacher-portal-vault.html" aria-label="Trang chủ giáo viên"
+          title="Trang chủ giáo viên">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
         </a>
       </div>
       <div class="header-actions">
+        <button class="button qb-reset-btn" id="reset-all-btn" onclick="window.openResetBankModal()" type="button"
+          title="Xóa sạch toàn bộ câu hỏi, đề cũ, ảnh rác trên máy và Cloud">
+          <i data-lucide="trash-2"></i>
+          <span>Xóa sạch web</span>
+        </button>
         <button class="button qb-ai-btn" id="top-ai-extract-btn" onclick="window.openQuestionBankModal()" type="button">
           <i data-lucide="sparkles"></i>
           <span>Quét đề AI</span>
@@ -52,13 +63,16 @@
 
     <!-- Content Layout -->
     <div class="studio-layout">
-      
+
       <!-- SCREEN 1: LIST VIEW (LAB 2-Column Layout + Datatable) -->
       <div id="list-view" class="studio-main qb-main">
         <!-- Breadcrumb -->
         <div class="qb-breadcrumb">
           <a href="tma-teacher-portal-vault.html" title="Trang chủ giáo viên">
-            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
           </a>
           <span>&gt;</span>
           <span class="qb-breadcrumb-current">Ngân hàng câu hỏi</span>
@@ -71,7 +85,8 @@
             <div class="subject-tabs qb-lab-tabs">
               <button class="subject-tab active" id="tab-math" onclick="window.switchSubjectTab('math')" type="button">
                 <span class="cat-lab-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <rect x="4" y="2" width="16" height="20" rx="2"></rect>
                     <line x1="8" y1="6" x2="16" y2="6"></line>
                     <line x1="8" y1="10" x2="8.01" y2="10"></line>
@@ -91,7 +106,8 @@
               </button>
               <button class="subject-tab" id="tab-reading" onclick="window.switchSubjectTab('reading')" type="button">
                 <span class="cat-lab-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                   </svg>
@@ -103,7 +119,8 @@
               </button>
               <button class="subject-tab" id="tab-science" onclick="window.switchSubjectTab('science')" type="button">
                 <span class="cat-lab-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 2v7.31"></path>
                     <path d="M14 9.3V1.99"></path>
                     <path d="M8.5 2h7"></path>
@@ -116,6 +133,22 @@
                   <small class="cat-lab-sub">Hệ thống TMA Study</small>
                 </span>
               </button>
+              <button class="subject-tab" id="tab-pending" onclick="window.switchSubjectTab('pending')" type="button">
+                <span class="cat-lab-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                    <path
+                      d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                    </path>
+                  </svg>
+                </span>
+                <span class="cat-lab-copy">
+                  <span class="cat-lab-title">VỪA NHẬP GẦN ĐÂY <span id="pending-count-pill" class="qb-pending-pill"
+                      style="display: none;">0</span></span>
+                  <small class="cat-lab-sub">Chờ kiểm tra &amp; duyệt lưu</small>
+                </span>
+              </button>
             </div>
           </aside>
 
@@ -125,18 +158,35 @@
               <h2 class="qb-lab-main-heading" id="page-title">TƯ DUY TOÁN HỌC</h2>
               <div class="qb-lab-header-actions">
                 <div class="qb-lab-search">
-                  <input type="text" id="search-input" oninput="window.applyFilters()" placeholder="Nhập ID (VD: Math 001) hoặc nội dung...">
+                  <input type="text" id="search-input" oninput="window.applyFilters()"
+                    placeholder="Nhập ID (VD: Math 001) hoặc nội dung...">
                   <span class="qb-lab-search-icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
                   </span>
                 </div>
-                <button class="button primary qb-add-btn" id="header-add-math-btn" onclick="window.addNewMathQuestion()" type="button">
+                <button class="button primary qb-add-btn" id="header-add-math-btn" onclick="window.addNewMathQuestion()"
+                  type="button">
                   <i data-lucide="plus"></i>
                   <span>Thêm câu hỏi</span>
                 </button>
-                <button class="button primary qb-add-btn" id="header-add-passage-btn" onclick="window.addNewPassage()" type="button" style="display: none;">
+                <button class="button primary qb-add-btn" id="header-add-passage-btn" onclick="window.addNewPassage()"
+                  type="button" style="display: none;">
                   <i data-lucide="plus"></i>
                   <span>Thêm ngữ liệu</span>
+                </button>
+                <button class="button qb-approve-all-btn" id="header-approve-all-btn"
+                  onclick="window.approveAllPendingItems()" type="button" style="display: none;">
+                  <i data-lucide="check-circle-2"></i>
+                  <span>Lưu tất cả vào NH</span>
+                </button>
+                <button class="button qb-clear-pending-btn" id="header-clear-pending-btn"
+                  onclick="window.clearPendingQueue()" type="button" style="display: none;">
+                  <i data-lucide="trash-2"></i>
+                  <span>Xóa hàng chờ</span>
                 </button>
               </div>
             </div>
@@ -189,11 +239,13 @@
             <!-- Pagination -->
             <div class="pagination-bar" id="pagination-bar">
               <div class="pagination-buttons" aria-label="Phân trang danh sách câu hỏi">
-                <button class="qb-page-btn qb-page-nav" id="prev-page-btn" onclick="window.prevPage()" type="button" title="Trang trước" aria-label="Trang trước">
+                <button class="qb-page-btn qb-page-nav" id="prev-page-btn" onclick="window.prevPage()" type="button"
+                  title="Trang trước" aria-label="Trang trước">
                   <i data-lucide="chevron-left"></i>
                 </button>
                 <div class="qb-page-numbers" id="pagination-pages"></div>
-                <button class="qb-page-btn qb-page-nav" id="next-page-btn" onclick="window.nextPage()" type="button" title="Trang sau" aria-label="Trang sau">
+                <button class="qb-page-btn qb-page-nav" id="next-page-btn" onclick="window.nextPage()" type="button"
+                  title="Trang sau" aria-label="Trang sau">
                   <i data-lucide="chevron-right"></i>
                 </button>
               </div>
@@ -204,18 +256,33 @@
 
       <div id="editor-view" class="studio-main">
         <div class="editor-header-bar">
-          <button class="qb-home-btn" onclick="window.backToListView()" title="Quay lại danh sách" aria-label="Quay lại danh sách" type="button" style="margin-right: 12px;">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <button class="qb-home-btn" onclick="window.backToListView()" title="Quay lại danh sách"
+            aria-label="Quay lại danh sách" type="button" style="margin-right: 12px;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
           </button>
           <div style="min-width: 0; flex: 1;">
-            <div style="font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;" id="editor-subtitle">TƯ DUY TOÁN HỌC</div>
-            <h2 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0; line-height: 1.2; display: flex; align-items: center; gap: 6px;">
+            <div
+              style="font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;"
+              id="editor-subtitle">TƯ DUY TOÁN HỌC</div>
+            <h2
+              style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0; line-height: 1.2; display: flex; align-items: center; gap: 6px;">
               <span id="editor-question-id">Math 001</span>
-              <span style="font-size: 13px; font-weight: 600; color: #64748b;" id="editor-question-no-text"> (Câu số 1)</span>
+              <span style="font-size: 13px; font-weight: 600; color: #64748b;" id="editor-question-no-text"> (Câu số
+                1)</span>
             </h2>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-            <button class="qb-editor-save-btn" id="editor-save-btn" onclick="window.saveActiveQuestionChanges()" type="button">
+            <button class="qb-editor-draft-btn" id="editor-save-pending-draft-btn"
+              onclick="window.savePendingDraftOnly()" type="button" style="display: none;">
+              <i data-lucide="file-edit"></i>
+              <span>Lưu tạm</span>
+            </button>
+            <button class="qb-editor-save-btn" id="editor-save-btn" onclick="window.saveActiveQuestionChanges()"
+              type="button">
               <i data-lucide="save"></i>
               <span>Lưu câu hỏi</span>
             </button>
@@ -251,9 +318,16 @@
       <div class="qb-ai-modal-header">
         <div class="qb-ai-modal-title-wrap">
           <h3 class="qb-ai-modal-title">Quét đề AI</h3>
-          <span class="qb-ai-target-pill" id="qb-modal-target-badge">Tư duy Toán học</span>
+          <span class="qb-ai-target-pill" id="qb-modal-target-badge" style="display: none;">Tư duy Toán học</span>
+          <select id="qb-modal-subject-select" class="qb-modal-subject-select"
+            onchange="window.onQbModalSubjectChange(this.value)" aria-label="Chọn môn nhập câu hỏi">
+            <option value="math">Tư duy Toán học</option>
+            <option value="reading">Tư duy Đọc hiểu</option>
+            <option value="science">Tư duy Khoa học</option>
+          </select>
         </div>
-        <button type="button" class="qb-ai-modal-close" onclick="window.closeQuestionBankModal()" aria-label="Đóng">✕</button>
+        <button type="button" class="qb-ai-modal-close" onclick="window.closeQuestionBankModal()"
+          aria-label="Đóng">✕</button>
       </div>
 
       <div class="qb-ai-tabs">
@@ -268,12 +342,19 @@
       <!-- TAB 1: FILE UPLOAD & AUTO CROP -->
       <div id="qb-mode-file-box" class="qb-ai-pane" style="display: flex;">
         <div id="qb-file-dropzone" class="qb-ai-dropzone" onclick="document.getElementById('qb-file-input').click()">
-          <input type="file" id="qb-file-input" accept=".pdf,image/png,image/jpeg,image/webp" multiple style="display: none;" onchange="window.handleQbFileSelect(this.files)">
+          <input type="file" id="qb-file-input" accept=".pdf,image/png,image/jpeg,image/webp" multiple
+            style="display: none;" onchange="window.handleQbFileSelect(this.files)">
           <div class="qb-ai-dropzone-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
           </div>
           <div class="qb-ai-dropzone-title" id="qb-file-name-display">Chọn hoặc kéo thả file PDF / ảnh đề thi</div>
-          <div class="qb-ai-dropzone-sub">Hỗ trợ .PDF, .PNG, .JPG — Tự tách câu hỏi, phân loại chủ đề, chuẩn hóa LaTeX &amp; cắt hình minh họa</div>
+          <div class="qb-ai-dropzone-sub">Hỗ trợ .PDF, .PNG, .JPG — Tự tách câu hỏi, phân loại chủ đề, chuẩn hóa LaTeX
+            &amp; cắt hình minh họa</div>
         </div>
 
         <div id="qb-file-progress-container" class="qb-ai-progress" style="display: none;">
@@ -299,13 +380,15 @@
       <div id="qb-mode-ai-box" class="qb-ai-pane" style="display: none;">
         <div class="qb-ai-text-wrap">
           <label for="qb-ai-raw-text" class="qb-ai-text-label">Nội dung đề thi / bài đọc / JSON</label>
-          <textarea id="qb-ai-raw-text" class="qb-ai-textarea" rows="10" placeholder="Dán đề thi, bài đọc hoặc JSON câu hỏi vào đây..."></textarea>
+          <textarea id="qb-ai-raw-text" class="qb-ai-textarea" rows="10"
+            placeholder="Dán đề thi, bài đọc hoặc JSON câu hỏi vào đây..."></textarea>
         </div>
         <div class="qb-ai-modal-footer">
           <div id="qb-ai-status" class="qb-ai-status" style="display: none;"></div>
           <div class="qb-ai-footer-actions">
             <button type="button" class="qb-ai-btn-cancel" onclick="window.closeQuestionBankModal()">Hủy</button>
-            <button type="button" id="qb-start-text-btn" class="qb-ai-btn-submit" onclick="window.processAiSmartExtract()">
+            <button type="button" id="qb-start-text-btn" class="qb-ai-btn-submit"
+              onclick="window.processAiSmartExtract()">
               Phân tích &amp; Nhập
             </button>
           </div>
@@ -315,92 +398,134 @@
   </div>
 
   <!-- VISUAL CROPPER MODAL (CẮT ẢNH TRỰC QUAN TỪ TRANG ĐỀ) -->
-  <div class="modal-backdrop" id="modal-visual-cropper" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 99999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
-    <div class="modal-content" style="background: #ffffff; border-radius: 12px; width: 94vw; max-width: 1280px; height: 92vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); overflow: hidden;">
-      
+  <div class="modal-backdrop" id="modal-visual-cropper"
+    style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 99999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div class="modal-content"
+      style="background: #ffffff; border-radius: 12px; width: 94vw; max-width: 1280px; height: 92vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); overflow: hidden;">
+
       <!-- Modal Header -->
-      <div style="padding: 12px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+      <div
+        style="padding: 12px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
         <div style="display: flex; align-items: center; gap: 12px;">
-          <h3 style="margin: 0; font-size: 15.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+          <h3
+            style="margin: 0; font-size: 15.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
             <i data-lucide="crop" style="color: #c2272d; width: 18px; height: 18px;"></i>
             Công cụ Cắt Hình Vẽ Từ Trang Đề Thi
           </h3>
-          <span id="vc-question-badge" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 12px;">
+          <span id="vc-question-badge"
+            style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 12px;">
             Đang cắt cho: Câu hỏi
           </span>
         </div>
-        
+
         <div style="display: flex; align-items: center; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #475569;">
             <span>Trang đề:</span>
-            <select id="vc-page-select" class="filter-control" style="height: 32px; font-size: 12px; padding: 0 8px;" onchange="window.onVisualCropPageChange(this.value)">
+            <select id="vc-page-select" class="filter-control" style="height: 32px; font-size: 12px; padding: 0 8px;"
+              onchange="window.onVisualCropPageChange(this.value)">
               <option value="0">Trang 1</option>
             </select>
           </div>
-          <button type="button" class="button secondary" style="height: 32px; font-size: 12px; padding: 0 10px;" onclick="document.getElementById('vc-file-input').click()">
+          <button type="button" class="button secondary" style="height: 32px; font-size: 12px; padding: 0 10px;"
+            onclick="document.getElementById('vc-file-input').click()">
             <i data-lucide="file-up" style="width: 14px; height: 14px;"></i> Tải trang khác
           </button>
-          <input type="file" id="vc-file-input" accept="image/*,application/pdf" style="display: none;" onchange="window.handleVisualCropFileUpload(this.files)">
-          <button type="button" class="btn" onclick="window.closeVisualCropper()" style="border: none; background: transparent; cursor: pointer; color: #64748b; padding: 6px; border-radius: 6px;" title="Đóng">
+          <input type="file" id="vc-file-input" accept="image/*,application/pdf" style="display: none;"
+            onchange="window.handleVisualCropFileUpload(this.files)">
+          <button type="button" class="btn" onclick="window.closeVisualCropper()"
+            style="border: none; background: transparent; cursor: pointer; color: #64748b; padding: 6px; border-radius: 6px;"
+            title="Đóng">
             <i data-lucide="x" style="width: 20px; height: 20px;"></i>
           </button>
         </div>
       </div>
 
       <!-- Toolbar -->
-      <div style="padding: 8px 20px; background: #ffffff; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+      <div
+        style="padding: 8px 20px; background: #ffffff; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span style="color: #64748b; font-size: 12px;">💡 Kéo chuột trên ảnh để vẽ vùng chọn, hoặc kéo 4 góc khung viền đỏ để chỉnh sát hình vẽ:</span>
-          <button type="button" class="button secondary" style="height: 28px; font-size: 11.5px; padding: 0 9px; color: #be185d; border-color: #fbcfe8; background: #fdf2f8;" onclick="window.visualCropAutoSnap()" title="Tự động nhận diện nét vẽ và co sát mép hình">
+          <span style="color: #64748b; font-size: 12px;">💡 Kéo chuột trên ảnh để vẽ vùng chọn, hoặc kéo 4 góc khung
+            viền đỏ để chỉnh sát hình vẽ:</span>
+          <button type="button" class="button secondary"
+            style="height: 28px; font-size: 11.5px; padding: 0 9px; color: #be185d; border-color: #fbcfe8; background: #fdf2f8;"
+            onclick="window.visualCropAutoSnap()" title="Tự động nhận diện nét vẽ và co sát mép hình">
             <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i> Tự căn sát mép (Auto-Snap)
           </button>
-          <button type="button" class="button secondary" style="height: 28px; font-size: 11.5px; padding: 0 9px;" onclick="window.visualCropResetBox()">
+          <button type="button" class="button secondary" style="height: 28px; font-size: 11.5px; padding: 0 9px;"
+            onclick="window.visualCropResetBox()">
             <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i> Đặt lại khung
           </button>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span id="vc-dim-badge" style="font-weight: 700; color: #334155; font-size: 12px; font-family: monospace; background: #f1f5f9; padding: 3px 8px; border-radius: 4px;">Kích thước: 0 × 0 px</span>
+          <span id="vc-dim-badge"
+            style="font-weight: 700; color: #334155; font-size: 12px; font-family: monospace; background: #f1f5f9; padding: 3px 8px; border-radius: 4px;">Kích
+            thước: 0 × 0 px</span>
         </div>
       </div>
 
       <!-- Main Interactive Canvas Body -->
-      <div id="vc-canvas-container" style="flex: 1; position: relative; overflow: auto; background: #1e293b; display: flex; justify-content: center; align-items: flex-start; padding: 24px; user-select: none;">
-        <div id="vc-empty-prompt" style="display: none; color: #94a3b8; text-align: center; margin: auto; padding: 40px;">
+      <div id="vc-canvas-container"
+        style="flex: 1; position: relative; overflow: auto; background: #1e293b; display: flex; justify-content: center; align-items: flex-start; padding: 24px; user-select: none;">
+        <div id="vc-empty-prompt"
+          style="display: none; color: #94a3b8; text-align: center; margin: auto; padding: 40px;">
           <i data-lucide="image" style="width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5;"></i>
           <p style="font-size: 15px; font-weight: 600; margin: 0 0 12px;">Chưa có trang đề thi nào trong bộ nhớ đệm.</p>
-          <button type="button" class="button primary" onclick="document.getElementById('vc-file-input').click()" style="background: #c2272d;">
+          <button type="button" class="button primary" onclick="document.getElementById('vc-file-input').click()"
+            style="background: #c2272d;">
             <i data-lucide="upload"></i> Chọn file PDF hoặc ảnh đề thi để cắt
           </button>
         </div>
-        <div id="vc-stage" style="position: relative; box-shadow: 0 12px 30px rgba(0,0,0,0.6); border-radius: 4px; overflow: hidden; display: none;">
+        <div id="vc-stage"
+          style="position: relative; box-shadow: 0 12px 30px rgba(0,0,0,0.6); border-radius: 4px; overflow: hidden; display: none;">
           <canvas id="vc-page-canvas" style="display: block; max-width: none; cursor: crosshair;"></canvas>
-          <div id="vc-crop-box" style="position: absolute; border: 2px solid #ef4444; background: rgba(239,68,68,0.1); box-shadow: 0 0 0 9999px rgba(15,23,42,0.6); cursor: move; display: none; touch-action: none; box-sizing: border-box;">
+          <div id="vc-crop-box"
+            style="position: absolute; border: 2px solid #ef4444; background: rgba(239,68,68,0.1); box-shadow: 0 0 0 9999px rgba(15,23,42,0.6); cursor: move; display: none; touch-action: none; box-sizing: border-box;">
             <!-- 4 Corner Handles -->
-            <div class="vc-handle nw" data-handle="nw" style="position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nwse-resize;"></div>
-            <div class="vc-handle ne" data-handle="ne" style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nesw-resize;"></div>
-            <div class="vc-handle sw" data-handle="sw" style="position: absolute; bottom: -6px; left: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nesw-resize;"></div>
-            <div class="vc-handle se" data-handle="se" style="position: absolute; bottom: -6px; right: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nwse-resize;"></div>
+            <div class="vc-handle nw" data-handle="nw"
+              style="position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nwse-resize;">
+            </div>
+            <div class="vc-handle ne" data-handle="ne"
+              style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nesw-resize;">
+            </div>
+            <div class="vc-handle sw" data-handle="sw"
+              style="position: absolute; bottom: -6px; left: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nesw-resize;">
+            </div>
+            <div class="vc-handle se" data-handle="se"
+              style="position: absolute; bottom: -6px; right: -6px; width: 12px; height: 12px; background: #ffffff; border: 2.5px solid #ef4444; border-radius: 50%; cursor: nwse-resize;">
+            </div>
             <!-- 4 Edge Handles -->
-            <div class="vc-handle n" data-handle="n" style="position: absolute; top: -5px; left: 50%; margin-left: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ns-resize;"></div>
-            <div class="vc-handle s" data-handle="s" style="position: absolute; bottom: -5px; left: 50%; margin-left: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ns-resize;"></div>
-            <div class="vc-handle w" data-handle="w" style="position: absolute; top: 50%; left: -5px; margin-top: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ew-resize;"></div>
-            <div class="vc-handle e" data-handle="e" style="position: absolute; top: 50%; right: -5px; margin-top: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ew-resize;"></div>
+            <div class="vc-handle n" data-handle="n"
+              style="position: absolute; top: -5px; left: 50%; margin-left: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ns-resize;">
+            </div>
+            <div class="vc-handle s" data-handle="s"
+              style="position: absolute; bottom: -5px; left: 50%; margin-left: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ns-resize;">
+            </div>
+            <div class="vc-handle w" data-handle="w"
+              style="position: absolute; top: 50%; left: -5px; margin-top: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ew-resize;">
+            </div>
+            <div class="vc-handle e" data-handle="e"
+              style="position: absolute; top: 50%; right: -5px; margin-top: -5px; width: 10px; height: 10px; background: #ffffff; border: 2px solid #ef4444; border-radius: 2px; cursor: ew-resize;">
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Modal Footer -->
-      <div style="padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+      <div
+        style="padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
         <div id="vc-preview-container" style="display: flex; align-items: center; gap: 12px;">
           <span style="font-size: 12px; font-weight: 600; color: #64748b;">Xem trước ảnh cắt:</span>
-          <img id="vc-mini-thumb" style="max-height: 44px; max-width: 140px; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; object-fit: contain;">
+          <img id="vc-mini-thumb"
+            style="max-height: 44px; max-width: 140px; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; object-fit: contain;">
         </div>
-        
+
         <div style="display: flex; gap: 10px;">
-          <button type="button" class="button secondary" onclick="window.closeVisualCropper()" style="height: 38px; padding: 0 16px;">
+          <button type="button" class="button secondary" onclick="window.closeVisualCropper()"
+            style="height: 38px; padding: 0 16px;">
             Hủy bỏ
           </button>
-          <button type="button" class="button primary" onclick="window.applyVisualCropToQuestion()" style="height: 38px; padding: 0 20px; font-weight: 700; background: #c2272d;">
+          <button type="button" class="button primary" onclick="window.applyVisualCropToQuestion()"
+            style="height: 38px; padding: 0 20px; font-weight: 700; background: #c2272d;">
             <i data-lucide="check" style="width: 16px; height: 16px;"></i> Cắt &amp; Lưu vào câu hỏi
           </button>
         </div>
@@ -410,39 +535,51 @@
   </div>
 
   <!-- FIGURE GALLERY PICKER MODAL (KHO HÌNH ẢNH ĐÃ TÁCH TỪ ĐỀ) -->
-  <div class="modal-backdrop" id="modal-figure-gallery" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 99999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
-    <div class="modal-content" style="background: #ffffff; border-radius: 12px; width: 90vw; max-width: 1100px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); overflow: hidden;">
-      
+  <div class="modal-backdrop" id="modal-figure-gallery"
+    style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 99999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div class="modal-content"
+      style="background: #ffffff; border-radius: 12px; width: 90vw; max-width: 1100px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); overflow: hidden;">
+
       <!-- Header -->
-      <div style="padding: 14px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+      <div
+        style="padding: 14px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
         <div>
-          <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+          <h3
+            style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
             <i data-lucide="images" style="color: #c2272d; width: 20px; height: 20px;"></i>
             Kho Hình Ảnh Đã Tách Từ Đề Thi
           </h3>
-          <p style="margin: 2px 0 0; font-size: 12px; color: #64748b;">Chọn hình vẽ sạch phù hợp để chèn trực tiếp vào câu hỏi.</p>
+          <p style="margin: 2px 0 0; font-size: 12px; color: #64748b;">Chọn hình vẽ sạch phù hợp để chèn trực tiếp vào
+            câu hỏi.</p>
         </div>
-        <button type="button" class="btn" onclick="window.closeFigureGallery()" style="border: none; background: transparent; cursor: pointer; color: #64748b; padding: 6px; border-radius: 6px;" title="Đóng">
+        <button type="button" class="btn" onclick="window.closeFigureGallery()"
+          style="border: none; background: transparent; cursor: pointer; color: #64748b; padding: 6px; border-radius: 6px;"
+          title="Đóng">
           <i data-lucide="x" style="width: 20px; height: 20px;"></i>
         </button>
       </div>
 
       <!-- Gallery Grid Body -->
       <div id="fg-gallery-body" style="flex: 1; overflow-y: auto; padding: 20px; background: #f8fafc;">
-        <div id="fg-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
+        <div id="fg-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
         <div id="fg-empty" style="display: none; text-align: center; padding: 50px 20px; color: #94a3b8;">
           <i data-lucide="image-off" style="width: 48px; height: 48px; margin-bottom: 10px; opacity: 0.5;"></i>
           <p style="font-size: 14px; font-weight: 600;">Chưa có hình ảnh nào được tách sẵn trong phiên này.</p>
-          <p style="font-size: 12.5px; color: #64748b; margin-bottom: 16px;">Bạn có thể bấm 'Cắt từ đề gốc' để tự khoanh vùng hình vẽ hoặc quét lại đề thi.</p>
-          <button type="button" class="button secondary" onclick="window.closeFigureGallery(); window.openVisualCropper();">
+          <p style="font-size: 12.5px; color: #64748b; margin-bottom: 16px;">Bạn có thể bấm 'Cắt từ đề gốc' để tự khoanh
+            vùng hình vẽ hoặc quét lại đề thi.</p>
+          <button type="button" class="button secondary"
+            onclick="window.closeFigureGallery(); window.openVisualCropper();">
             <i data-lucide="crop"></i> Mở Bàn Cắt Ảnh Trực Quan
           </button>
         </div>
       </div>
 
       <!-- Footer -->
-      <div style="padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; background: #ffffff;">
-        <button type="button" class="button secondary" onclick="window.closeFigureGallery()" style="height: 36px; padding: 0 16px;">
+      <div
+        style="padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; background: #ffffff;">
+        <button type="button" class="button secondary" onclick="window.closeFigureGallery()"
+          style="height: 36px; padding: 0 16px;">
           Đóng
         </button>
       </div>
@@ -470,7 +607,8 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/ai-service.js?v=security-20261105-1"></script>
   <script src="js/vendor/dompurify-3.4.17.min.js"></script>
-  <script src="js/question-renderers.js?v=security-20261105-1"></script>
-  <script src="js/question-bank-page.js?v=security-20261105-1"></script>
+  <script src="js/question-renderers.js?v=security-20261202-4"></script>
+  <script src="js/question-bank-page.js?v=security-20261202-3"></script>
 </body>
+
 </html>

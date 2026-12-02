@@ -121,7 +121,12 @@
   setText("report-candidate-id", candidate.candidateId || candidate.phone || "TMA507905");
   setText("report-score", formatScore(data.score));
   setText("report-max-score", "0 - " + formatScore(data.maxScore || 100));
-  setText("report-exam-title", (data.exam && data.exam.title) || data.examTitle || "Bài thi Đánh giá tư duy TSA");
+  var rawCertExamTitle = (data.exam && data.exam.title) || data.examTitle || "";
+  var cleanCertExamTitle = String(rawCertExamTitle).replace(/\s*-\s*Tư duy\s+(?:Toán học|Đọc hiểu|Khoa học).*$/i, "").trim();
+  if (!cleanCertExamTitle || /^Đề ngẫu nhiên số 01$/i.test(cleanCertExamTitle)) {
+    cleanCertExamTitle = "Thi thử Đánh giá tư duy";
+  }
+  setText("report-exam-title", cleanCertExamTitle);
   setText("report-number", reportNumber);
   setText("report-issue-date", issued.vi);
   setText("report-issue-date-en", issued.en);
@@ -132,7 +137,11 @@
     : "https://assets.tmastudy.io.vn/assets/nam.png";
   byId("report-avatar").alt = female ? "Ảnh đại diện thí sinh nữ" : "Ảnh đại diện thí sinh nam";
   function renderSummaryCard(data) {
-    var examTitle = (data.exam && data.exam.title) || data.examTitle || sessionStorage.getItem("currentExamTitle") || "Bài thi Đánh giá tư duy TSA";
+    var rawExamTitle = (data.exam && data.exam.title) || data.examTitle || sessionStorage.getItem("currentExamTitle") || "Thi thử Đánh giá tư duy";
+    var examTitle = String(rawExamTitle).replace(/\s*-\s*Tư duy\s+(?:Toán học|Đọc hiểu|Khoa học).*$/i, "").trim();
+    if (!examTitle || /^Đề ngẫu nhiên số 01$/i.test(examTitle)) {
+      examTitle = "Thi thử Đánh giá tư duy";
+    }
     var examCode = (data.exam && data.exam.examCode) || sessionStorage.getItem("currentExamCode") || "TSA001";
     var subDate = new Date(data.submittedAt || Date.now());
     if (Number.isNaN(subDate.getTime())) subDate = new Date();
@@ -143,12 +152,21 @@
       String(subDate.getSeconds()).padStart(2, "0")
     ].join(":");
     var dateStr = [
-      String(subDate.getDate()).padStart(2, "0"),
-      String(subDate.getMonth() + 1).padStart(2, "0"),
+      subDate.getDate(),
+      subDate.getMonth() + 1,
       subDate.getFullYear()
     ].join("/");
 
+    var candObj = data.candidate || {};
+    var candName = candObj.name || data.candidateName || "Thí sinh";
+    var candId = candObj.candidateId || candObj.phone || "TMA507905";
+    var durMins = data.elapsedMinutes != null ? Number(data.elapsedMinutes) : (data.durationMinutes != null ? Number(data.durationMinutes) : 150);
+    var durText = (Number.isFinite(durMins) && durMins >= 0 ? durMins : 150) + " phút";
+
     setText("summary-exam-title", examTitle);
+    setText("summary-candidate-name", candName);
+    setText("summary-candidate-id", candId);
+    setText("summary-duration", durText);
     setText("summary-time", timeStr);
     setText("summary-date", dateStr);
 
@@ -174,7 +192,7 @@
 
     var circleEl = byId("summary-circle");
     if (circleEl) {
-      var circumference = 2 * Math.PI * 88;
+      var circumference = 2 * Math.PI * 112;
       var pct = totalQuestions > 0 ? Math.max(0, Math.min(1, totalCorrect / totalQuestions)) : 0;
       circleEl.style.strokeDasharray = circumference.toFixed(2);
       setTimeout(function () {
@@ -244,7 +262,7 @@
         var detailBtn = document.createElement("button");
         detailBtn.type = "button";
         detailBtn.className = "summary-detail-btn";
-        detailBtn.innerHTML = '<span>Chi tiết</span><span aria-hidden="true" style="font-size:15px;line-height:1;">›</span>';
+        detailBtn.textContent = "CHI TIẾT";
         detailBtn.addEventListener("click", function () {
           var targetFile = fileMap[key] || "exam-math.html";
           window.location.href = targetFile + "?exam=" + encodeURIComponent(examCode) + "&view_solution=true" + (isMockPortal ? "&from_portal=true" : "");
@@ -261,34 +279,46 @@
   renderSummaryCard(data);
 
   var backLink = byId("report-back-home");
-  if (backLink) {
-    try {
-      if (sessionStorage.getItem("tmaMockExamSession")) {
-        backLink.href = "exam.html";
-      }
-    } catch (e) {}
-  }
+  var summaryHomeBtn = byId("summary-home-btn");
+  try {
+    if (sessionStorage.getItem("tmaMockExamSession")) {
+      if (backLink) backLink.href = "exam.html";
+      if (summaryHomeBtn) summaryHomeBtn.href = "exam.html";
+    }
+  } catch (e) {}
 
   var toggleBtn = byId("toggle-certificate-btn");
+  var summaryCertBtn = byId("summary-cert-btn");
   var printBtn = byId("print-certificate-btn");
   var summaryView = byId("summary-view");
   var reportViewer = byId("report-viewer");
+
+  function openCertificateView() {
+    if (!summaryView || !reportViewer) return;
+    summaryView.hidden = true;
+    reportViewer.hidden = false;
+    document.body.classList.remove("is-summary-view");
+    if (toggleBtn) toggleBtn.textContent = "Quay lại kết quả tổng hợp";
+    if (printBtn) printBtn.hidden = false;
+  }
+
+  function openSummaryView() {
+    if (!summaryView || !reportViewer) return;
+    reportViewer.hidden = true;
+    summaryView.hidden = false;
+    document.body.classList.add("is-summary-view");
+    if (toggleBtn) toggleBtn.textContent = "Xem phiếu chứng nhận A4";
+    if (printBtn) printBtn.hidden = true;
+  }
+
+  if (summaryCertBtn) {
+    summaryCertBtn.addEventListener("click", openCertificateView);
+  }
+
   if (toggleBtn && summaryView && reportViewer) {
     toggleBtn.addEventListener("click", function () {
-      var showingSummary = !summaryView.hidden;
-      if (showingSummary) {
-        summaryView.hidden = true;
-        reportViewer.hidden = false;
-        document.body.classList.remove("is-summary-view");
-        toggleBtn.textContent = "Quay lại kết quả tổng hợp";
-        if (printBtn) printBtn.hidden = false;
-      } else {
-        reportViewer.hidden = true;
-        summaryView.hidden = false;
-        document.body.classList.add("is-summary-view");
-        toggleBtn.textContent = "Xem phiếu chứng nhận A4";
-        if (printBtn) printBtn.hidden = true;
-      }
+      if (!summaryView.hidden) openCertificateView();
+      else openSummaryView();
     });
   }
 

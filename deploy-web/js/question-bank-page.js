@@ -11,12 +11,22 @@
     return typeof window.TMASanitizeHTML === "function" ? window.TMASanitizeHTML(value) : escapeHtml(value);
   }
 
+  function safeRichHtml(value) {
+    if (typeof window.TMAParseRichHTML === "function") return window.TMAParseRichHTML(value);
+    return safeHtml(value);
+  }
+
   var targetCode = "TMA_RANDOM_001";
   var examObj = null;
   var indexList = [];
 
   // Active view state
   var selectedSubject = "math"; // 'math', 'reading', 'science'
+  var activeListTab = "math"; // 'math', 'reading', 'science', 'pending'
+  var lastBankSubject = "math";
+  var modalTargetSubject = "math";
+  var editingPendingId = null;
+  var pendingQueue = [];
   
   // Selected state for editor
   var selectedGroupId = null; 
@@ -75,7 +85,9 @@
     }
     if (window.lucide) window.lucide.createIcons();
     checkAiHealth();
+    loadPendingQueue();
     await loadExamData();
+    updatePendingCountBadge();
     
     // Default load Math tab
     window.switchSubjectTab("math");
@@ -109,8 +121,8 @@
 
     if (!examObj) {
       try {
-        var r2Url = window.TMAR2.examUrl(targetCode + ".json");
-        var res = await fetch(r2Url);
+        var r2Url = window.TMAR2.examUrl(targetCode + ".json") + "?t=" + Date.now();
+        var res = await fetch(r2Url, { cache: "no-store" });
         if (res.ok) {
           examObj = await res.json();
           localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
@@ -154,7 +166,7 @@
     });
 
     try {
-      var idxRes = await fetch(window.TMAR2.examUrl("index.json"));
+      var idxRes = await fetch(window.TMAR2.examUrl("index.json") + "?t=" + Date.now(), { cache: "no-store" });
       if (idxRes.ok) indexList = await idxRes.json();
     } catch (e) {}
   }
@@ -163,7 +175,67 @@
     return (examObj.sections || []).find(s => s.section_id === id);
   }
 
+  function getPendingStorageKey() {
+    return "tma_qb_pending_v1_" + targetCode;
+  }
+
+  function loadPendingQueue() {
+    try {
+      var raw = localStorage.getItem(getPendingStorageKey());
+      var parsed = raw ? JSON.parse(raw) : [];
+      pendingQueue = Array.isArray(parsed) ? parsed.filter(function (x) { return x && x.id && x.data; }) : [];
+    } catch (e) {
+      pendingQueue = [];
+    }
+  }
+
+  function savePendingQueue() {
+    try {
+      localStorage.setItem(getPendingStorageKey(), JSON.stringify(pendingQueue));
+    } catch (e) {
+      console.warn("Save pending queue error:", e);
+    }
+    updatePendingCountBadge();
+  }
+
+  function updatePendingCountBadge() {
+    var pill = document.getElementById("pending-count-pill");
+    if (!pill) return;
+    var count = Array.isArray(pendingQueue) ? pendingQueue.length : 0;
+    pill.textContent = String(count);
+    pill.style.display = count > 0 ? "inline-flex" : "none";
+  }
+
+  function findPendingItem(pendingId) {
+    if (!pendingId) return null;
+    return pendingQueue.find(function (x) { return x && x.id === pendingId; }) || null;
+  }
+
+  function syncEditorHeaderSaveButtons(isPending) {
+    var saveBtn = document.getElementById("editor-save-btn");
+    var draftBtn = document.getElementById("editor-save-pending-draft-btn");
+    if (draftBtn) {
+      draftBtn.style.display = isPending ? "inline-flex" : "none";
+    }
+    if (saveBtn) {
+      if (isPending) {
+        saveBtn.style.background = "#16a34a";
+        saveBtn.style.borderColor = "#16a34a";
+        saveBtn.innerHTML = `<i data-lucide="check-circle-2"></i><span>Lưu vào ngân hàng</span>`;
+      } else {
+        saveBtn.style.background = "";
+        saveBtn.style.borderColor = "";
+        saveBtn.innerHTML = `<i data-lucide="save"></i><span>Lưu câu hỏi</span>`;
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+  }
+
   function getActiveGroup() {
+    if (editingPendingId) {
+      var pItem = findPendingItem(editingPendingId);
+      return (pItem && pItem.kind === "passage") ? pItem.data : null;
+    }
     if (selectedSubject === "math") return null;
     var section = getSection(selectedSubject);
     if (!section || !Array.isArray(section.groups)) return null;
@@ -171,6 +243,12 @@
   }
 
   function getActiveQuestion() {
+    if (editingPendingId) {
+      var pItem = findPendingItem(editingPendingId);
+      if (!pItem) return null;
+      if (pItem.kind === "math_q") return pItem.data;
+      return (pItem.data && Array.isArray(pItem.data.questions)) ? pItem.data.questions[selectedQuestionIdx] : null;
+    }
     var section = getSection(selectedSubject);
     if (!section) return null;
     if (selectedSubject === "math") {
@@ -183,7 +261,15 @@
 
   // Switch large top navigation tabs
   window.switchSubjectTab = function (sub) {
-    selectedSubject = sub;
+    activeListTab = sub;
+    editingPendingId = null;
+    if (sub !== "pending") {
+      selectedSubject = sub;
+      lastBankSubject = sub;
+      modalTargetSubject = sub;
+    } else {
+      selectedSubject = lastBankSubject || "math";
+    }
     currentPage = 1;
 
     // Toggle tab active styles
@@ -196,11 +282,24 @@
     var pageTitle = document.getElementById("page-title");
     var addMathBtn = document.getElementById("header-add-math-btn");
     var addPassageBtn = document.getElementById("header-add-passage-btn");
+    var approveAllBtn = document.getElementById("header-approve-all-btn");
+    var clearPendingBtn = document.getElementById("header-clear-pending-btn");
 
-    if (sub === "math") {
+    if (sub === "pending") {
+      if (pageTitle) pageTitle.textContent = "VỪA NHẬP GẦN ĐÂY (CHỜ DUYỆT)";
+      if (addMathBtn) addMathBtn.style.display = "none";
+      if (addPassageBtn) addPassageBtn.style.display = "none";
+      if (approveAllBtn) approveAllBtn.style.display = "inline-flex";
+      if (clearPendingBtn) clearPendingBtn.style.display = "inline-flex";
+
+      document.getElementById("filter-difficulty-wrapper").style.display = "flex";
+      document.getElementById("filter-type-wrapper").style.display = "flex";
+    } else if (sub === "math") {
       if (pageTitle) pageTitle.textContent = "TƯ DUY TOÁN HỌC";
       if (addMathBtn) addMathBtn.style.display = "inline-flex";
       if (addPassageBtn) addPassageBtn.style.display = "none";
+      if (approveAllBtn) approveAllBtn.style.display = "none";
+      if (clearPendingBtn) clearPendingBtn.style.display = "none";
 
       // Show difficulty and type filters for Math
       document.getElementById("filter-difficulty-wrapper").style.display = "flex";
@@ -210,6 +309,8 @@
       if (pageTitle) pageTitle.textContent = subText;
       if (addMathBtn) addMathBtn.style.display = "none";
       if (addPassageBtn) addPassageBtn.style.display = "inline-flex";
+      if (approveAllBtn) approveAllBtn.style.display = "none";
+      if (clearPendingBtn) clearPendingBtn.style.display = "none";
 
       // Hide difficulty and type filters (passages contain multiple question types & difficulties)
       document.getElementById("filter-difficulty-wrapper").style.display = "none";
@@ -227,19 +328,32 @@
     if (!topicSelect) return;
 
     var topicsSet = new Set();
-    var section = getSection(selectedSubject);
-    if (section) {
-      if (selectedSubject === "math") {
-        (section.questions || []).forEach(q => {
-          if (q.topic) topicsSet.add(q.topic.trim());
-        });
-      } else {
-        (section.groups || []).forEach(g => {
-          // Check passage level topic or search question topic
-          (g.questions || []).forEach(q => {
+    if (activeListTab === "pending") {
+      (pendingQueue || []).forEach(function (item) {
+        if (!item || !item.data) return;
+        if (item.kind === "math_q") {
+          if (item.data.topic) topicsSet.add(String(item.data.topic).trim());
+        } else {
+          if (item.data.topic) topicsSet.add(String(item.data.topic).trim());
+          (item.data.questions || []).forEach(function (q) {
+            if (q && q.topic) topicsSet.add(String(q.topic).trim());
+          });
+        }
+      });
+    } else {
+      var section = getSection(selectedSubject);
+      if (section) {
+        if (selectedSubject === "math") {
+          (section.questions || []).forEach(q => {
             if (q.topic) topicsSet.add(q.topic.trim());
           });
-        });
+        } else {
+          (section.groups || []).forEach(g => {
+            (g.questions || []).forEach(q => {
+              if (q.topic) topicsSet.add(q.topic.trim());
+            });
+          });
+        }
       }
     }
 
@@ -253,12 +367,56 @@
     });
   }
 
-  // Filter Items (questions for math, groups for passages)
+  // Filter Items (questions for math, groups for passages, or pending queue)
   window.applyFilters = function () {
     var query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
     var fTopic = document.getElementById("filter-topic")?.value || "all";
     var fDiff = document.getElementById("filter-difficulty")?.value || "all";
     var fType = document.getElementById("filter-type")?.value || "all";
+
+    if (activeListTab === "pending") {
+      filteredItems = (pendingQueue || []).map(function (pItem, idx) {
+        return {
+          type: pItem.kind === "math_q" ? "pending_math" : "pending_passage",
+          pendingId: pItem.id,
+          subject: pItem.subject || "math",
+          ref: pItem.data,
+          index: idx,
+          codeLabel: "Chờ #" + padZero(idx + 1, 2)
+        };
+      }).filter(function (item) {
+        var data = item.ref || {};
+        if (item.type === "pending_math") {
+          if (fTopic !== "all" && data.topic !== fTopic) return false;
+          if (fDiff !== "all" && String(data.difficulty || 1) !== fDiff) return false;
+          if (fType !== "all" && data.question_type !== fType) return false;
+          if (query) {
+            var codeMatch = item.codeLabel.toLowerCase().includes(query);
+            var textMatch = (data.question || "").toLowerCase().includes(query);
+            var topicMatch = (data.topic || "").toLowerCase().includes(query);
+            if (!codeMatch && !textMatch && !topicMatch) return false;
+          }
+          return true;
+        }
+        if (fDiff !== "all" && String(data.difficulty || 1) !== fDiff) return false;
+        if (fType !== "all" && !(data.questions || []).some(function (q) { return q.question_type === fType; })) return false;
+        if (fTopic !== "all") {
+          var hasT = (data.topic === fTopic) || (data.questions || []).some(function (q) { return q.topic === fTopic; });
+          if (!hasT) return false;
+        }
+        if (query) {
+          var cMatch = item.codeLabel.toLowerCase().includes(query);
+          var tMatch = (data.title || "").toLowerCase().includes(query);
+          var pMatch = (data.passage || "").toLowerCase().includes(query);
+          var tpMatch = (data.questions || []).some(function (q) { return (q.topic || "").toLowerCase().includes(query); });
+          if (!cMatch && !tMatch && !pMatch && !tpMatch) return false;
+        }
+        return true;
+      });
+      currentPage = 1;
+      renderDatatable();
+      return;
+    }
 
     var section = getSection(selectedSubject);
     if (!section) return;
@@ -359,6 +517,58 @@
     return text;
   }
 
+  function truncateSnippetPreservingMath(str, maxLen) {
+    if (!str || str.length <= maxLen) return str;
+    var inDollar = false;
+    var inParen = false;
+    var lastSafeOpenIdx = -1;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === "\\" && i + 1 < str.length) {
+        var next = str[i + 1];
+        if (next === "(" && !inDollar) {
+          if (!inParen) lastSafeOpenIdx = i;
+          inParen = true;
+          i++;
+          continue;
+        }
+        if (next === ")" && inParen) {
+          inParen = false;
+          i++;
+          if (i + 1 >= maxLen) {
+            return str.slice(0, i + 1).trim() + (i + 1 < str.length ? "..." : "");
+          }
+          continue;
+        }
+        i++;
+        continue;
+      }
+      if (ch === "$") {
+        if (!inDollar) {
+          lastSafeOpenIdx = i;
+          inDollar = true;
+        } else {
+          inDollar = false;
+          if (i + 1 >= maxLen) {
+            return str.slice(0, i + 1).trim() + (i + 1 < str.length ? "..." : "");
+          }
+        }
+      }
+      if (i >= maxLen && !inDollar && !inParen) {
+        return str.slice(0, maxLen).trim() + "...";
+      }
+      if (i >= maxLen + 140 && (inDollar || inParen)) {
+        var cut = lastSafeOpenIdx > 0 ? lastSafeOpenIdx : maxLen;
+        return str.slice(0, cut).trim() + "...";
+      }
+    }
+    if (inDollar || inParen) {
+      var cutEnd = lastSafeOpenIdx > 0 ? lastSafeOpenIdx : maxLen;
+      return str.slice(0, cutEnd).trim() + "...";
+    }
+    return str.slice(0, maxLen).trim() + "...";
+  }
+
   function getTableSnippet(rawText, maxLength) {
     if (!rawText) return '<span style="color:var(--muted);font-style:italic;">Chưa có nội dung...</span>';
     var maxLen = maxLength || 140;
@@ -380,9 +590,7 @@
     // Collapse whitespace
     clean = clean.replace(/[ \t\r\n]+/g, " ").trim();
 
-    if (clean.length > maxLen) {
-      clean = clean.substring(0, maxLen) + "...";
-    }
+    clean = truncateSnippetPreservingMath(clean, maxLen);
 
     var snippetHtml = safeHtml(clean);
     if (hasImage) {
@@ -402,7 +610,16 @@
     if (!tbody) return;
 
     if (barsHeader) {
-      if (selectedSubject === "math") {
+      if (activeListTab === "pending") {
+        barsHeader.innerHTML = `
+          <span>CHỜ DUYỆT</span>
+          <span>MÔN / PHÂN LOẠI</span>
+          <span>NỘI DUNG VỪA NHẬP</span>
+          <span>DẠNG / SỐ CÂU</span>
+          <span>MỨC ĐỘ</span>
+          <span class="qb-col-right">THAO TÁC</span>
+        `;
+      } else if (selectedSubject === "math") {
         barsHeader.innerHTML = `
           <span>ID</span>
           <span>PHÂN LOẠI</span>
@@ -437,11 +654,15 @@
     renderPaginationControls(totalItems === 0 ? 0 : totalPages);
 
     if (pagInfo) {
-      pagInfo.innerHTML = `Hiển thị <strong>${totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, totalItems)}</strong> trong tổng số <strong>${totalItems}</strong> ${selectedSubject === 'math' ? 'câu hỏi' : 'ngữ liệu'}.`;
+      var unitLabel = activeListTab === "pending" ? "mục chờ duyệt" : (selectedSubject === "math" ? "câu hỏi" : "ngữ liệu");
+      pagInfo.innerHTML = `Hiển thị <strong>${totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, totalItems)}</strong> trong tổng số <strong>${totalItems}</strong> ${unitLabel}.`;
     }
 
     if (totalItems === 0) {
-      tbody.innerHTML = `<div class="qb-empty-bars">Không tìm thấy kết quả nào phù hợp với bộ lọc.</div>`;
+      var emptyMsg = activeListTab === "pending"
+        ? "Chưa có câu hỏi nào đang chờ duyệt. Khi bạn Quét đề AI hoặc Dán JSON, câu hỏi sẽ xuất hiện tại đây để bạn kiểm tra trước khi lưu vào ngân hàng."
+        : "Không tìm thấy kết quả nào phù hợp với bộ lọc.";
+      tbody.innerHTML = `<div class="qb-empty-bars">${emptyMsg}</div>`;
       if (window.lucide) window.lucide.createIcons();
       return;
     }
@@ -464,7 +685,57 @@
         }
       }
 
-      if (item.type === "math_q") {
+      if (item.type === "pending_math" || item.type === "pending_passage") {
+        var pSubjLabel = item.subject === "reading" ? "Đọc hiểu" : (item.subject === "science" ? "Khoa học" : "Toán");
+        var pData = item.ref || {};
+        var isPendingPassage = (item.type === "pending_passage");
+        var pTopicTxt = isPendingPassage
+          ? ((pData.questions && pData.questions[0] && pData.questions[0].topic) || pData.topic || pSubjLabel)
+          : (pData.topic || "Toán học");
+        var pDiff = isPendingPassage
+          ? ((pData.questions && pData.questions[0] && Number(pData.questions[0].difficulty)) || Number(pData.difficulty) || 1)
+          : (Number(pData.difficulty) || 1);
+        var pDiffLabel = pDiff === 3 ? "M3" : (pDiff === 2 ? "M2" : "M1");
+        var pDiffClass = pDiff === 3 ? "level-3" : (pDiff === 2 ? "level-2" : "level-1");
+
+        var pTypeBadge = "";
+        var pContentHtml = "";
+        if (isPendingPassage) {
+          var pQCount = Array.isArray(pData.questions) ? pData.questions.length : 0;
+          pTypeBadge = `<span class="badge-type">${pQCount} câu</span>`;
+          var pClean = getPlainSnippet(pData.passage || "", 110);
+          pContentHtml = `
+            <div class="qb-bar-title">${escapeHtml(pData.title || "Ngữ liệu mới")}</div>
+            <div class="qb-bar-snippet-line">${escapeHtml(pClean || "Không có nội dung văn bản...")}</div>
+          `;
+        } else {
+          var ptLabel = "Trắc nghiệm";
+          if (pData.question_type === "true_false") ptLabel = "Đúng / Sai";
+          else if (pData.question_type === "numeric_answer" || pData.question_type === "short_answer") ptLabel = "Trả lời ngắn";
+          else if (pData.question_type === "fill_blank") ptLabel = "Điền khuyết";
+          else if (pData.question_type === "drag_drop") ptLabel = isMatchingDragDropQuestion(pData) ? "Ghép cặp" : "Kéo thả";
+          pTypeBadge = `<span class="badge-type type-${pData.question_type || 'single_choice'}">${escapeHtml(ptLabel)}</span>`;
+          pContentHtml = `<div class="qb-bar-title" title="${escapeHtml(getPlainSnippet(pData.question || '', 300))}">${getTableSnippet(pData.question || "", 150)}</div>`;
+        }
+
+        card.dataset.pendingId = item.pendingId;
+        card.onclick = (function(pid) {
+          return function() { window.editPendingItem(pid); };
+        })(item.pendingId);
+
+        card.innerHTML = `
+          <div class="qb-cell qb-cell-id"><span class="qb-bar-id is-pending">${codeLabel}</span></div>
+          <div class="qb-cell qb-cell-topic"><span class="qb-topic-pill" title="${escapeHtml(pSubjLabel + ' • ' + pTopicTxt)}">${escapeHtml(pSubjLabel)}: ${escapeHtml(pTopicTxt)}</span></div>
+          <div class="qb-cell qb-cell-content">${pContentHtml}</div>
+          <div class="qb-cell qb-cell-type">${pTypeBadge}</div>
+          <div class="qb-cell qb-cell-diff"><span class="badge-diff ${pDiffClass}"><span class="diff-dot">●</span> ${pDiffLabel}</span></div>
+          <div class="qb-cell qb-cell-actions">
+            <button type="button" class="qb-bar-approve-btn" onclick="event.stopPropagation(); window.approvePendingItem('${escapeHtml(item.pendingId)}')" title="Lưu ngay vào Ngân hàng câu hỏi">✓ Lưu</button>
+            <button type="button" class="qb-bar-detail-btn" onclick="event.stopPropagation(); window.editPendingItem('${escapeHtml(item.pendingId)}')">Kiểm tra &rarr;</button>
+            <button type="button" class="qb-action-btn delete-btn" onclick="event.stopPropagation(); window.deletePendingItem('${escapeHtml(item.pendingId)}')" title="Xóa khỏi hàng chờ" aria-label="Xóa"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+          </div>
+        `;
+      } else if (item.type === "math_q") {
         var q = item.ref;
         var diffNum = Number(q.difficulty) || 1;
         var diffLabel = diffNum === 3 ? "M3" : (diffNum === 2 ? "M2" : "M1");
@@ -611,6 +882,7 @@
 
   // Switch to Editor Mode
   window.editMathQuestion = function (idx) {
+    editingPendingId = null;
     selectedSubject = "math";
     selectedGroupId = null;
     selectedQuestionIdx = idx;
@@ -621,8 +893,115 @@
     var mainHeader = document.querySelector(".studio-header");
     if (mainHeader) mainHeader.style.display = "none";
 
+    syncEditorHeaderSaveButtons(false);
     var section = getSection("math");
     loadQuestionToEditor(section.questions[idx]);
+  };
+
+  window.editPendingItem = function (pendingId) {
+    var pItem = findPendingItem(pendingId);
+    if (!pItem) return;
+    editingPendingId = pendingId;
+    selectedSubject = pItem.subject || "math";
+
+    if (pItem.kind === "passage") {
+      var grp = pItem.data;
+      if (!grp.group_id) grp.group_id = "g_pending_" + Date.now();
+      ensureDefaultPassageQuestions(grp, selectedSubject);
+      selectedGroupId = grp.group_id;
+      selectedQuestionIdx = (grp.questions && grp.questions.length > 0) ? 0 : null;
+    } else {
+      selectedGroupId = null;
+      selectedQuestionIdx = 0;
+    }
+
+    document.getElementById("list-view").style.display = "none";
+    document.getElementById("editor-view").style.display = "flex";
+
+    var mainHeader = document.querySelector(".studio-header");
+    if (mainHeader) mainHeader.style.display = "none";
+
+    syncEditorHeaderSaveButtons(true);
+    if (pItem.kind === "passage") {
+      loadQuestionToEditor(selectedQuestionIdx !== null ? pItem.data.questions[selectedQuestionIdx] : null, pItem.data);
+    } else {
+      loadQuestionToEditor(pItem.data);
+    }
+  };
+
+  function commitPendingItemToBank(pItem) {
+    if (!pItem || !pItem.data) return;
+    var subj = pItem.subject || "math";
+    var sec = ensureTargetSection(subj);
+    var cloned = JSON.parse(JSON.stringify(pItem.data));
+
+    if (subj === "math" || pItem.kind === "math_q") {
+      cleanTmaQuestionData(cloned, "math");
+      cloned.question_no = sec.questions.length + 1;
+      sec.questions.push(cloned);
+    } else {
+      if (!Array.isArray(sec.groups)) sec.groups = [];
+      var collision = sec.groups.some(function (g) { return g && g.group_id === cloned.group_id; });
+      if (!cloned.group_id || collision) {
+        cloned.group_id = "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      }
+      normalizeGroupData(cloned, subj, cloned.title || "Ngữ liệu");
+      sec.groups.push(cloned);
+    }
+  }
+
+  window.approvePendingItem = function (pendingId) {
+    var pItem = findPendingItem(pendingId);
+    if (!pItem) return;
+    commitPendingItemToBank(pItem);
+    pendingQueue = pendingQueue.filter(function (x) { return x.id !== pendingId; });
+    savePendingQueue();
+    localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
+    localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+    populateTopicDropdown();
+    applyFilters();
+    showToast("✓ Đã duyệt và lưu vào Ngân hàng câu hỏi!");
+  };
+
+  window.deletePendingItem = function (pendingId) {
+    showConfirmModal("Xóa mục này khỏi hàng chờ duyệt?", function () {
+      pendingQueue = pendingQueue.filter(function (x) { return x.id !== pendingId; });
+      savePendingQueue();
+      populateTopicDropdown();
+      applyFilters();
+      showToast("✓ Đã xóa khỏi mục Vừa nhập gần đây!");
+    });
+  };
+
+  window.approveAllPendingItems = function () {
+    if (!pendingQueue || pendingQueue.length === 0) {
+      showToast("Không có câu hỏi nào trong hàng chờ.");
+      return;
+    }
+    var totalPending = pendingQueue.length;
+    showConfirmModal("Duyệt và lưu toàn bộ " + totalPending + " mục đang chờ vào Ngân hàng câu hỏi?", function () {
+      pendingQueue.forEach(function (pItem) {
+        commitPendingItemToBank(pItem);
+      });
+      pendingQueue = [];
+      savePendingQueue();
+      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
+      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+      populateTopicDropdown();
+      applyFilters();
+      showToast("✓ Đã duyệt và lưu " + totalPending + " mục vào Ngân hàng câu hỏi!");
+    });
+  };
+
+  window.clearPendingQueue = function () {
+    if (!pendingQueue || pendingQueue.length === 0) return;
+    showConfirmModal("Xóa toàn bộ câu hỏi trong mục Vừa nhập gần đây? (Không ảnh hưởng Ngân hàng câu hỏi đã lưu)", function () {
+      pendingQueue = [];
+      savePendingQueue();
+      populateTopicDropdown();
+      applyFilters();
+      showToast("✓ Đã dọn trống hàng chờ!");
+    });
   };
 
   function createDefaultPassageQuestion(questionNo, subj) {
@@ -656,6 +1035,7 @@
   }
 
   window.editPassage = function (groupId) {
+    editingPendingId = null;
     selectedGroupId = groupId;
     
     var section = getSection(selectedSubject);
@@ -673,16 +1053,22 @@
     var mainHeader = document.querySelector(".studio-header");
     if (mainHeader) mainHeader.style.display = "none";
 
+    syncEditorHeaderSaveButtons(false);
     loadQuestionToEditor(selectedQuestionIdx !== null ? group.questions[0] : null, group);
   };
 
   window.backToListView = function () {
+    editingPendingId = null;
+    syncEditorHeaderSaveButtons(false);
     document.getElementById("editor-view").style.display = "none";
     document.getElementById("list-view").style.display = "block";
     
     var mainHeader = document.querySelector(".studio-header");
     if (mainHeader) mainHeader.style.display = "flex";
     
+    if (activeListTab === "pending") {
+      selectedSubject = lastBankSubject || "math";
+    }
     populateTopicDropdown();
     applyFilters();
   };
@@ -894,7 +1280,10 @@
     }
 
     var codeLabel = "";
-    if (selectedSubject === "math") {
+    if (editingPendingId) {
+      var pendingIdx = pendingQueue.findIndex(function (x) { return x && x.id === editingPendingId; });
+      codeLabel = "Chờ #" + padZero(pendingIdx !== -1 ? (pendingIdx + 1) : 1, 2);
+    } else if (selectedSubject === "math") {
       codeLabel = "Math " + padZero(selectedQuestionIdx + 1, 3);
     } else {
       var section = getSection(selectedSubject);
@@ -905,7 +1294,8 @@
     
     var editorSub = document.getElementById("editor-subtitle");
     if (editorSub) {
-      editorSub.textContent = selectedSubject === "math" ? "TƯ DUY TOÁN HỌC" : (selectedSubject === "reading" ? "TƯ DUY ĐỌC HIỂU" : "TƯ DUY KHOA HỌC");
+      var subTitleTxt = selectedSubject === "math" ? "TƯ DUY TOÁN HỌC" : (selectedSubject === "reading" ? "TƯ DUY ĐỌC HIỂU" : "TƯ DUY KHOA HỌC");
+      editorSub.textContent = editingPendingId ? ("CHỜ DUYỆT • " + subTitleTxt) : subTitleTxt;
     }
     var editorIdEl = document.getElementById("editor-question-id");
     if (editorIdEl) {
@@ -1006,10 +1396,23 @@
 
         <div id="q-fields-container" style="margin-bottom: 14px;"></div>
 
-        <label class="field" style="margin-bottom: 4px;">
-          <span>Lời giải chi tiết</span>
-          <textarea id="q-explanation" rows="4" style="min-height: 90px; font-size: 13px; font-family: inherit; width: 100%;" oninput="window.updateLivePreview()">${escapeHtml(unwrapMjxContainers(q.explanation || q.solution_details || ""))}</textarea>
-        </label>
+        <div class="field" style="margin-bottom: 4px;">
+          <div class="qb-field-label-row">
+            <span>Lời giải chi tiết</span>
+            <div class="qb-exp-actions">
+              <input type="file" id="qb-exp-img-input" accept="image/*" style="display: none;" onchange="window.handleExplanationImageUpload(this)">
+              <button type="button" class="qb-exp-img-btn" onclick="window.triggerExplanationImageUpload()" title="Chọn hoặc dán ảnh (Ctrl+V) vào lời giải chi tiết">
+                <i data-lucide="image-plus" style="width:13px;height:13px;"></i>
+                <span>Chèn ảnh</span>
+              </button>
+              <button type="button" id="qb-ai-solve-btn" class="qb-ai-solve-btn" onclick="window.runQbAiSolveOneClick()" title="AI tự động giải chi tiết chuẩn form Word">
+                <i data-lucide="sparkles"></i>
+                <span>AI Giải chi tiết</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="q-explanation" rows="5" style="min-height: 110px; font-size: 13px; font-family: inherit; width: 100%;" placeholder="Nhập lời giải chi tiết, dán ảnh (Ctrl+V) hoặc bấm AI Giải chi tiết..." oninput="window.updateLivePreview()">${escapeHtml(unwrapMjxContainers(q.explanation || q.solution_details || ""))}</textarea>
+        </div>
       </div>
     `;
 
@@ -1180,8 +1583,12 @@
       loadQuestionToEditor(newQ, group);
     }
 
-    localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
-    localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+    if (editingPendingId) {
+      savePendingQueue();
+    } else {
+      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
+      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+    }
     showToast("✓ Đã thêm câu hỏi con mới!");
   };
 
@@ -1189,6 +1596,19 @@
   window.deleteCurrentQuestionPill = function () {
     if (selectedQuestionIdx === null) return;
     if (!confirm("Bạn có chắc chắn muốn xóa câu hỏi con này?")) return;
+
+    if (editingPendingId) {
+      var pItem = findPendingItem(editingPendingId);
+      if (pItem && pItem.kind === "passage" && pItem.data && Array.isArray(pItem.data.questions)) {
+        pItem.data.questions.splice(selectedQuestionIdx, 1);
+        pItem.data.questions.forEach(function (q, idx) { q.question_no = idx + 1; });
+        selectedQuestionIdx = pItem.data.questions.length > 0 ? 0 : null;
+        loadQuestionToEditor(pItem.data.questions[0] || null, pItem.data);
+        savePendingQueue();
+        showToast("✓ Đã xóa câu hỏi con!");
+      }
+      return;
+    }
 
     var section = getSection(selectedSubject);
     if (!section) return;
@@ -1593,6 +2013,117 @@
     window.onEditorQuestionTextInput();
   };
 
+  window.triggerExplanationImageUpload = function () {
+    var input = document.getElementById("qb-exp-img-input");
+    if (input) {
+      input.value = "";
+      input.click();
+    }
+  };
+
+  window.handleExplanationImageUpload = function (input) {
+    var file = input && input.files && input.files[0];
+    var expEl = document.getElementById("q-explanation");
+    if (!file || !expEl) return;
+    uploadAndInsertImageIntoTextarea(expEl, file);
+    input.value = "";
+  };
+
+  window.triggerOptionImageUpload = function (optKey) {
+    var input = document.getElementById("qb-opt-img-input-" + optKey);
+    if (input) {
+      input.value = "";
+      input.click();
+    }
+  };
+
+  window.handleOptionImageUpload = function (optKey, input) {
+    var file = input && input.files && input.files[0];
+    var optEl = document.getElementById("opt-" + optKey);
+    if (!file || !optEl) return;
+    uploadAndInsertImageIntoTextarea(optEl, file);
+    input.value = "";
+  };
+
+  function buildChoiceRowHtml(optKey, txt, isSelected, isMulti) {
+    var safeKey = escapeHtml(optKey);
+    var dotClass = isMulti ? "qb-choice-dot is-square" : "qb-choice-dot";
+    var dotClick = isMulti ? ("window.toggleMultiCorrectOption('" + safeKey + "')") : ("window.selectSingleCorrectOption('" + safeKey + "')");
+    var hiddenCheckbox = isMulti ? (`<input type="checkbox" id="opt-multi-${safeKey}" ${isSelected ? "checked" : ""} style="display: none;">`) : "";
+    return `
+      <div class="qb-choice-row">
+        <button type="button" class="${dotClass} ${isSelected ? 'is-selected' : ''}" data-opt-key="${safeKey}" aria-pressed="${isSelected ? 'true' : 'false'}" title="Chọn làm đáp án đúng" onclick="${dotClick}"></button>
+        ${hiddenCheckbox}
+        <input type="text" id="opt-${safeKey}" class="qb-choice-input" value="${escapeHtml(txt)}" placeholder="Phương án ${safeKey} (hoặc Ctrl+V dán ảnh)" oninput="window.updateLivePreview()">
+        <input type="file" id="qb-opt-img-input-${safeKey}" accept="image/*" style="display: none;" onchange="window.handleOptionImageUpload('${safeKey}', this)">
+        <button type="button" class="qb-opt-img-btn" onclick="window.triggerOptionImageUpload('${safeKey}')" title="Chèn hoặc dán ảnh (Ctrl+V) vào phương án ${safeKey}" aria-label="Chèn ảnh phương án ${safeKey}">
+          <i data-lucide="image-plus" style="width:14px;height:14px;"></i>
+        </button>
+      </div>
+    `;
+  }
+
+  function attachCroppedImageLink(targetObj, newUrl, box, previousUrl) {
+    if (!targetObj || !newUrl) return;
+    var cleanUrl = String(newUrl).trim();
+    if (!cleanUrl) return;
+
+    var curText = String(targetObj.question || "");
+    if (previousUrl) {
+      var prevEsc = String(previousUrl).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (prevEsc) {
+        curText = curText.replace(new RegExp("\\n?\\[IMG:\\s*" + prevEsc + "[^\\]]*\\]", "gi"), "");
+      }
+    }
+    if (curText.indexOf(cleanUrl) === -1) {
+      curText = curText.replace(/\s+$/, "");
+      curText = curText ? (curText + "\n[IMG: " + cleanUrl + "]") : ("[IMG: " + cleanUrl + "]");
+    }
+    targetObj.question = curText;
+    targetObj.image_url = "";
+    targetObj.has_image = true;
+    if (box) targetObj.image_box = box;
+
+    var activeQ = getActiveQuestion();
+    if (activeQ && targetObj === activeQ) {
+      var qTextEl = document.getElementById("q-text");
+      if (qTextEl) qTextEl.value = curText;
+      var input = document.getElementById("q-image-url");
+      if (input) input.value = "";
+      var thumbContainer = document.getElementById("q-image-thumb-container");
+      var removeBtn = document.getElementById("q-image-remove-btn");
+      if (thumbContainer) thumbContainer.style.display = "none";
+      if (removeBtn) removeBtn.style.display = "none";
+    }
+  }
+
+  function buildOptionsHeaderHtml(currentLayout) {
+    var layout = currentLayout || "vertical";
+    return `
+      <div class="qb-options-header-row">
+        <span style="font-weight: 700; font-size: 12px; color: #344054;">Phương án lựa chọn</span>
+        <div class="qb-layout-pills" role="group" aria-label="Kiểu xếp đáp án">
+          <button type="button" class="qb-layout-pill ${layout === "vertical" ? "is-active" : ""}" data-layout="vertical" onclick="window.selectOptionsLayout('vertical')">4 hàng</button>
+          <button type="button" class="qb-layout-pill ${layout === "grid_2" ? "is-active" : ""}" data-layout="grid_2" onclick="window.selectOptionsLayout('grid_2')">2 hàng</button>
+          <button type="button" class="qb-layout-pill ${layout === "horizontal" ? "is-active" : ""}" data-layout="horizontal" onclick="window.selectOptionsLayout('horizontal')">1 hàng</button>
+        </div>
+        <input type="hidden" id="opt-layout" value="${escapeHtml(layout)}">
+      </div>
+    `;
+  }
+
+  window.selectOptionsLayout = function (layout) {
+    var normalized = (layout === "horizontal" || layout === "grid_2") ? layout : "vertical";
+    var hidden = document.getElementById("opt-layout");
+    if (hidden) hidden.value = normalized;
+    document.querySelectorAll(".qb-layout-pill[data-layout]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-layout") === normalized);
+    });
+    var q = getActiveQuestion();
+    if (q) q.options_layout = normalized;
+    window.updateLivePreview();
+  };
+
   window.selectSingleCorrectOption = function (key) {
     var hiddenCorr = document.getElementById("opt-correct");
     if (hiddenCorr) hiddenCorr.value = key;
@@ -1665,16 +2196,10 @@
         var corr = String(q.correct_answer || "A").toUpperCase();
         var singleRows = ["A", "B", "C", "D"].map(function (k) {
           var txt = k === "A" ? optA : (k === "B" ? optB : (k === "C" ? optC : optD));
-          var isSel = (corr === k);
-          return `
-            <div class="qb-choice-row">
-              <button type="button" class="qb-choice-dot ${isSel ? 'is-selected' : ''}" data-opt-key="${k}" aria-pressed="${isSel ? 'true' : 'false'}" title="Chọn làm đáp án đúng" onclick="window.selectSingleCorrectOption('${k}')"></button>
-              <input type="text" id="opt-${k}" class="qb-choice-input" value="${escapeHtml(txt)}" placeholder="Phương án ${k}" oninput="window.updateLivePreview()">
-            </div>
-          `;
+          return buildChoiceRowHtml(k, txt, corr === k, false);
         }).join("");
         container.innerHTML = `
-          <span style="font-weight: 700; font-size: 12px; color: #344054; display: block; margin-bottom: 8px;">Phương án lựa chọn</span>
+          ${buildOptionsHeaderHtml(q.options_layout)}
           <input type="hidden" id="opt-correct" value="${escapeHtml(corr)}">
           <div class="qb-choices-list">${singleRows}</div>
         `;
@@ -1684,17 +2209,10 @@
           : String(q.correct_answer || "A").split(/[\s,|]+/).map(function (x) { return x.trim().toUpperCase(); }).filter(Boolean);
         var multiRows = ["A", "B", "C", "D"].map(function (k) {
           var txt = k === "A" ? optA : (k === "B" ? optB : (k === "C" ? optC : optD));
-          var isChecked = corrList.indexOf(k) !== -1;
-          return `
-            <div class="qb-choice-row">
-              <button type="button" class="qb-choice-dot is-square ${isChecked ? 'is-selected' : ''}" data-opt-key="${k}" aria-pressed="${isChecked ? 'true' : 'false'}" title="Chọn làm đáp án đúng" onclick="window.toggleMultiCorrectOption('${k}')"></button>
-              <input type="checkbox" id="opt-multi-${k}" ${isChecked ? "checked" : ""} style="display: none;">
-              <input type="text" id="opt-${k}" class="qb-choice-input" value="${escapeHtml(txt)}" placeholder="Phương án ${k}" oninput="window.updateLivePreview()">
-            </div>
-          `;
+          return buildChoiceRowHtml(k, txt, corrList.indexOf(k) !== -1, true);
         }).join("");
         container.innerHTML = `
-          <span style="font-weight: 700; font-size: 12px; color: #344054; display: block; margin-bottom: 8px;">Phương án lựa chọn</span>
+          ${buildOptionsHeaderHtml(q.options_layout)}
           <div class="qb-choices-list">${multiRows}</div>
         `;
       }
@@ -1832,7 +2350,7 @@
     expDiv.className = "qb-preview-solution";
     expDiv.innerHTML = `
       <div class="qb-preview-solution-title">Lời giải chi tiết</div>
-      <div class="qb-preview-solution-body">${safeHtml(explanationText.replace(/\n/g, "<br>"))}</div>
+      <div class="qb-preview-solution-body">${safeRichHtml(explanationText.trim())}</div>
     `;
     parentEl.appendChild(expDiv);
   }
@@ -2594,25 +3112,15 @@
 
     var q = getActiveQuestion();
     if (q) {
-      q.image_url = finalUrl;
-      q.has_image = true;
       q._source_page_idx = vcActivePageIndex;
-      q.image_box = [
+      var cropBox = [
         Math.round((vcCurrentCrop.y / targetCanvas.height) * 1000),
         Math.round((vcCurrentCrop.x / targetCanvas.width) * 1000),
         Math.round(((vcCurrentCrop.y + vcCurrentCrop.h) / targetCanvas.height) * 1000),
         Math.round(((vcCurrentCrop.x + vcCurrentCrop.w) / targetCanvas.width) * 1000)
       ];
+      attachCroppedImageLink(q, finalUrl, cropBox, q.image_url);
     }
-
-    var input = document.getElementById("q-image-url");
-    if (input) input.value = finalUrl;
-    var thumb = document.getElementById("q-image-thumb");
-    var thumbContainer = document.getElementById("q-image-thumb-container");
-    var removeBtn = document.getElementById("q-image-remove-btn");
-    if (thumb) thumb.src = finalUrl;
-    if (thumbContainer) thumbContainer.style.display = "block";
-    if (removeBtn) removeBtn.style.display = "inline-flex";
 
     window.updateLivePreview();
     window.closeVisualCropper();
@@ -2705,17 +3213,7 @@
 
     var url = await cropAndUploadImage(targetCanvas, newBox);
     if (url) {
-      q.image_url = url;
-      q.has_image = true;
-      q.image_box = newBox;
-      var input = document.getElementById("q-image-url");
-      if (input) input.value = url;
-      var thumb = document.getElementById("q-image-thumb");
-      var thumbContainer = document.getElementById("q-image-thumb-container");
-      var removeBtn = document.getElementById("q-image-remove-btn");
-      if (thumb) thumb.src = url;
-      if (thumbContainer) thumbContainer.style.display = "block";
-      if (removeBtn) removeBtn.style.display = "inline-flex";
+      attachCroppedImageLink(q, url, newBox, q.image_url);
       window.updateLivePreview();
       showToast("✓ AI đã cắt lại hình vẽ chuẩn xác thành công!");
     } else {
@@ -2791,16 +3289,7 @@
       showToast("⚠ Vui lòng chọn câu hỏi trong danh sách trước khi gán ảnh.");
       return;
     }
-    q.image_url = url;
-    q.has_image = true;
-    var input = document.getElementById("q-image-url");
-    if (input) input.value = url;
-    var thumb = document.getElementById("q-image-thumb");
-    var thumbContainer = document.getElementById("q-image-thumb-container");
-    var removeBtn = document.getElementById("q-image-remove-btn");
-    if (thumb) thumb.src = url;
-    if (thumbContainer) thumbContainer.style.display = "block";
-    if (removeBtn) removeBtn.style.display = "inline-flex";
+    attachCroppedImageLink(q, url, null, q.image_url);
     window.updateLivePreview();
     window.closeFigureGallery();
     showToast("✓ Đã gán hình vẽ vào câu hỏi thành công!");
@@ -2892,6 +3381,8 @@
     };
 
     if (qType === "single_choice" || qType === "multiple_choice") {
+      var optLayoutEl = document.getElementById("opt-layout");
+      base.options_layout = optLayoutEl ? (optLayoutEl.value || "vertical") : (activeQ?.options_layout || "vertical");
       var hasOptInputs = !!document.getElementById("opt-A");
       if (hasOptInputs) {
         var allFourOpts = [
@@ -3085,16 +3576,32 @@
     return base;
   }
 
-  // Save active changes in-memory
-  window.saveActiveQuestionChanges = function () {
-    if (selectedQuestionIdx === null && selectedSubject === "math") return;
-    
+  function applyFormChangesToActiveTarget() {
+    if (editingPendingId) {
+      var pItem = findPendingItem(editingPendingId);
+      if (!pItem) return null;
+      if (pItem.kind === "math_q") {
+        pItem.data = collectFormQuestion();
+      } else {
+        var grp = pItem.data;
+        var titleEl = document.getElementById("g-title");
+        var passageEl = document.getElementById("g-passage");
+        if (titleEl) grp.title = titleEl.value;
+        if (passageEl) grp.passage = passageEl.value;
+        if (!grp.stimulus) grp.stimulus = { type: "passage", content: grp.passage };
+        else grp.stimulus.content = grp.passage;
+        if (selectedQuestionIdx !== null && Array.isArray(grp.questions)) {
+          grp.questions[selectedQuestionIdx] = collectFormQuestion();
+        }
+      }
+      return pItem;
+    }
+
     var section = getSection(selectedSubject);
-    if (!section) return;
+    if (!section) return null;
 
     if (selectedSubject === "math") {
-      var updatedQ = collectFormQuestion();
-      section.questions[selectedQuestionIdx] = updatedQ;
+      section.questions[selectedQuestionIdx] = collectFormQuestion();
     } else {
       var group = getActiveGroup();
       if (group) {
@@ -3105,11 +3612,43 @@
         if (group.stimulus) group.stimulus.content = group.passage;
 
         if (selectedQuestionIdx !== null) {
-          var updatedQ = collectFormQuestion();
-          group.questions[selectedQuestionIdx] = updatedQ;
+          group.questions[selectedQuestionIdx] = collectFormQuestion();
         }
       }
     }
+    return true;
+  }
+
+  window.savePendingDraftOnly = function () {
+    if (!editingPendingId) return;
+    var updated = applyFormChangesToActiveTarget();
+    if (!updated) return;
+    savePendingQueue();
+    showToast("✓ Đã lưu tạm vào mục Vừa nhập gần đây!");
+    var activeGrp = getActiveGroup();
+    var activeQ = getActiveQuestion();
+    loadQuestionToEditor(activeQ, activeGrp);
+  };
+
+  // Save active changes in-memory (or approve pending item into main Question Bank)
+  window.saveActiveQuestionChanges = function () {
+    if (selectedQuestionIdx === null && selectedSubject === "math") return;
+
+    if (editingPendingId) {
+      var pItem = applyFormChangesToActiveTarget();
+      if (!pItem) return;
+      commitPendingItemToBank(pItem);
+      var removedId = editingPendingId;
+      pendingQueue = pendingQueue.filter(function (x) { return x.id !== removedId; });
+      savePendingQueue();
+      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
+      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+      showToast("✓ Đã kiểm tra và lưu vào Ngân hàng câu hỏi!");
+      window.backToListView();
+      return;
+    }
+
+    if (!applyFormChangesToActiveTarget()) return;
 
     localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
     localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
@@ -3257,48 +3796,270 @@
     }
   };
 
-  // AI Solver
-  window.triggerAiSolver = async function () {
-    var qText = document.getElementById("q-text")?.value || "";
-    var qType = document.getElementById("q-type")?.value || "single_choice";
-    
-    var optionsContext = "";
-    if (qType === "single_choice") {
-      optionsContext = `\nCác phương án lựa chọn:\nA: ${document.getElementById("opt-A")?.value}\nB: ${document.getElementById("opt-B")?.value}\nC: ${document.getElementById("opt-C")?.value}\nD: ${document.getElementById("opt-D")?.value}\nĐáp án đúng: ${document.getElementById("opt-correct")?.value}`;
+  var SOLVER_AI_PROFILE = {
+    id: "tma-qb-word-solver-v1",
+    name: "TMA TSA Word Solution Writer",
+    systemPrompt: "Bạn là giáo viên luyện thi Đánh giá tư duy TSA Bách Khoa. Nhiệm vụ là viết lời giải chi tiết CHÍNH XÁC 100%, văn phong chuẩn tài liệu Word chuyên nghiệp, hành văn liền mạch và hạn chế tối đa xuống dòng thừa.",
+    latexRules: "Mọi biểu thức toán học, ký hiệu, số đo, đơn vị ghép công thức phải bọc trong cặp $ ... $ (nội dòng). Tuyệt đối KHÔNG dùng $$ ... $$ hay \\[ ... \\] để tách công thức thành dòng riêng.",
+    outputRules: "Chỉ trả về nội dung lời giải thuần văn bản kết hợp LaTeX nội dòng $...$. Không chào hỏi, không Markdown (** / * / #), không bọc JSON hay code block.",
+    examples: "",
+    temperature: 0.15
+  };
+
+  function normalizeWordStandardSolution(rawText) {
+    if (!rawText || typeof rawText !== "string") return "";
+    var s = rawText.trim();
+    s = s.replace(/^```[a-zA-Z]*\s*\n?/i, "").replace(/\n?```$/i, "").trim();
+    s = repairLatexString(s);
+    s = s.replace(/\*\*(.*?)\*\*/g, "$1");
+    s = s.replace(/^\s*#{1,6}\s+/gm, "");
+    s = s.replace(/^\s*[-*•]\s+(?![a-d]\))/gmi, "");
+
+    // Convert display math $$...$$ or \[...\] into inline $...$ unless multiline environment
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (full, inner) {
+      if (/\\begin\{(?:cases|aligned|align|array|matrix|pmatrix|bmatrix)\}/.test(inner)) {
+        return full;
+      }
+      return "$" + inner.replace(/\s*\n\s*/g, " ").trim() + "$";
+    });
+    s = s.replace(/\\\[([\s\S]*?)\\\]/g, function (full, inner) {
+      if (/\\begin\{(?:cases|aligned|align|array|matrix|pmatrix|bmatrix)\}/.test(inner)) {
+        return full;
+      }
+      return "$" + inner.replace(/\s*\n\s*/g, " ").trim() + "$";
+    });
+
+    var rawLines = s.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var merged = [];
+    var sectionStartRx = /^(?:[a-d]\)|Ý\s*[a-d]\b|Mệnh đề\s*[a-d]\b|Bước\s*\d+\s*:|Cách\s*\d+\s*:|Phần\s*\d+|Ô\s*\d+\s*[:=]|Dòng\s*\d+\s*[:=])/i;
+    var finalSentenceRx = /^(?:Vậy\b|Chọn\s+(?:đáp\s+án\s+)?[A-D]\b|Kết\s+luận\s*:)/i;
+
+    rawLines.forEach(function (line) {
+      if (merged.length === 0) {
+        merged.push(line);
+        return;
+      }
+      var prev = merged[merged.length - 1];
+      var startsWithFormula = /^\$/.test(line) || /^\\\(/.test(line);
+      var prevEndsConnector = /(?:[:,;=⇒⇔→]|suy ra|do đó|ta có|nên|vì|với|là|bằng)$/i.test(prev);
+      var isNewSection = sectionStartRx.test(line);
+      var isFinalLine = finalSentenceRx.test(line) && prev.length > 180;
+
+      if (isNewSection || isFinalLine) {
+        merged.push(line);
+      } else if (startsWithFormula || prevEndsConnector || !/[.!?]$/.test(prev) || prev.length < 220) {
+        merged[merged.length - 1] = prev + " " + line;
+      } else {
+        merged.push(line);
+      }
+    });
+
+    return merged.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function extractImageUrlsFromQuestionContext(q, group) {
+    var urls = [];
+    function scanText(txt) {
+      if (!txt || typeof txt !== "string") return;
+      var rx = /\[IMG:\s*([^\]]+)\]/gi;
+      var m;
+      while ((m = rx.exec(txt)) !== null) {
+        var u = (m[1] || "").trim();
+        if (u && urls.indexOf(u) === -1) urls.push(u);
+      }
+    }
+    if (q) {
+      if (q.image_url) urls.push(String(q.image_url).trim());
+      scanText(q.question);
+      if (Array.isArray(q.body)) {
+        q.body.forEach(function (b) { if (b && b.content) scanText(b.content); });
+      }
+    }
+    if (group) {
+      if (group.passage_image_url) urls.push(String(group.passage_image_url).trim());
+      if (group.stimulus && group.stimulus.image_url) urls.push(String(group.stimulus.image_url).trim());
+      scanText(group.passage);
+    }
+    return urls.filter(Boolean).slice(0, 2);
+  }
+
+  async function urlToInlineImagePart(url) {
+    if (!url || typeof url !== "string") return null;
+    if (url.indexOf("data:image/") === 0) {
+      var m = url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (m) return { inlineData: { mimeType: m[1], data: m[2] } };
+      return null;
+    }
+    if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) return null;
+    try {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+      var res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      var blob = await res.blob();
+      var dataUrl = await new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function (ev) { resolve(ev.target.result); };
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+      var m2 = String(dataUrl || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (m2) return { inlineData: { mimeType: m2[1], data: m2[2] } };
+    } catch (_e) {}
+    return null;
+  }
+
+  function formatQuestionContextForSolver(q, group) {
+    var parts = [];
+    parts.push("Môn: " + getSubjectDisplayName(selectedSubject));
+
+    if (selectedSubject !== "math" && group) {
+      var pTitle = (document.getElementById("g-title")?.value || group.title || "").trim();
+      var pBody = (document.getElementById("g-passage")?.value || group.passage || "").trim();
+      if (pTitle) parts.push("Tiêu đề ngữ liệu: " + pTitle);
+      if (pBody) parts.push("Nội dung ngữ liệu tham chiếu:\n" + pBody);
     }
 
-    if (!qText.trim()) {
-      alert("Vui lòng nhập nội dung câu hỏi trước.");
+    var qType = q.question_type || "single_choice";
+    parts.push("Dạng câu hỏi: " + qType);
+    if (q.question) parts.push("Đề bài:\n" + q.question);
+
+    if (qType === "single_choice" || qType === "multiple_choice") {
+      if (Array.isArray(q.options) && q.options.length > 0) {
+        parts.push("Các phương án:\n" + q.options.map(function (o) { return o.key + ". " + o.text; }).join("\n"));
+      }
+      if (q.correct_answer) {
+        parts.push("Đáp án đang chọn: " + (Array.isArray(q.correct_answer) ? q.correct_answer.join(", ") : q.correct_answer));
+      }
+    } else if (qType === "true_false") {
+      if (Array.isArray(q.statements) && q.statements.length > 0) {
+        parts.push("Các mệnh đề:\n" + q.statements.map(function (st) {
+          var ansTag = "";
+          if (q.correct_answer && typeof q.correct_answer === "object" && q.correct_answer.hasOwnProperty(st.id)) {
+            ansTag = q.correct_answer[st.id] ? " [Đang chọn: Đúng]" : " [Đang chọn: Sai]";
+          }
+          return st.id + ") " + st.text + ansTag;
+        }).join("\n"));
+      }
+    } else if (qType === "numeric_answer" || qType === "fill_blank") {
+      if (q.correct_answer !== undefined && q.correct_answer !== null && q.correct_answer !== "") {
+        var ansStr = typeof q.correct_answer === "object" ? JSON.stringify(q.correct_answer) : String(q.correct_answer);
+        parts.push("Đáp án đang điền: " + ansStr);
+      }
+    } else if (qType === "drag_drop") {
+      if (Array.isArray(q.items) && q.items.length > 0) {
+        parts.push("Danh sách thẻ chọn:\n" + q.items.map(function (it, idx) {
+          return String.fromCharCode(65 + idx) + " (" + it.id + "): " + it.text;
+        }).join("\n"));
+      }
+      if (Array.isArray(q.body) && q.body.length > 0) {
+        var bodyTxt = q.body.map(function (b) { return b.type === "blank" ? "[" + b.id + "]" : (b.content || ""); }).join("");
+        parts.push("Nội dung cần ghép / điền:\n" + bodyTxt);
+      }
+      if (q.correct_answer && typeof q.correct_answer === "object") {
+        parts.push("Đáp án ghép đang chọn: " + JSON.stringify(q.correct_answer));
+      }
+    }
+
+    return parts.join("\n\n");
+  }
+
+  window.runQbAiSolveOneClick = async function () {
+    if (!window.TMA_AI || typeof window.TMA_AI.generate !== "function") {
+      showToast("❌ Dịch vụ AI chưa sẵn sàng.", true);
+      return;
+    }
+    var q = collectFormQuestion();
+    if (!q) return;
+    var group = selectedSubject !== "math" ? getActiveGroup() : null;
+
+    var hasStem = Boolean((q.question || "").trim()) ||
+      (Array.isArray(q.statements) && q.statements.some(function (s) { return s && s.text && s.text.trim(); })) ||
+      (Array.isArray(q.body) && q.body.some(function (b) { return b && b.content && b.content.replace(/→/g, "").trim(); })) ||
+      Boolean((q.image_url || "").trim());
+
+    if (!hasStem) {
+      showToast("Vui lòng nhập nội dung câu hỏi trước khi giải AI.", true);
       return;
     }
 
-    setAiStatus("⏳ AI đang giải chi tiết (LaTeX)...");
-
-    var prompt = `Hãy viết lời giải chi tiết cho câu hỏi sau:\n"${qText}"\n\nDạng đề: ${qType}${optionsContext}\n\nYêu cầu lời giải:\n- Viết bằng tiếng Việt.\n- Trình bày từng bước rõ ràng.\n- Công thức toán bọc trong đô-la $...$ (ví dụ: $x^2$, $\\dfrac{a}{b}$).\n- KHÔNG dùng dấu sao ** để bôi đậm.\n- Trả về lời giải thô không kèm chào hỏi.`;
+    var solveBtn = document.getElementById("qb-ai-solve-btn");
+    if (solveBtn) {
+      solveBtn.disabled = true;
+      solveBtn.innerHTML = `<span>⏳ Đang giải...</span>`;
+    }
+    setAiStatus("⏳ AI đang giải chi tiết chuẩn Word...");
 
     try {
-      var payload = { contents: [{ parts: [{ text: prompt }] }] };
-      var response = await window.TMA_AI.generate(payload);
-      if (response.ok) {
-        var resData = await response.json();
-        var aiText = resData.candidates[0].content.parts[0].text;
-        
-        var expArea = document.getElementById("q-explanation");
-        if (expArea) {
-          expArea.value = aiText.trim();
-          window.updateLivePreview();
-        }
-        
-        setAiStatus("✅ Đã tạo xong lời giải!");
-        showToast("✓ Lời giải LaTeX đã tạo!");
-      } else {
-        throw new Error("Mã lỗi " + response.status);
+      var qContext = formatQuestionContextForSolver(q, group);
+      var prompt = [
+        "Hãy giải chi tiết câu hỏi TSA sau đây theo đúng chuẩn văn bản Word ôn thi chuyên nghiệp:",
+        "",
+        qContext,
+        "",
+        "QUY TẮC TRÌNH BÀY BẮT BUỘC (PHẢI TUÂN THỦ TUYỆT ĐỐI):",
+        "1. HẠN CHẾ XUỐNG DÒNG TỐI ĐA — KHÔNG ĐƯỢC TÁCH 1 CÔNG THỨC THÀNH 1 DÒNG RIÊNG: Các bước tính toán và biểu thức phải viết nối tiếp liền mạch ngay trên cùng một dòng văn bản bằng từ nối tự nhiên (ta có, suy ra, do đó, khi đó, nên...).",
+        "2. TUYỆT ĐỐI KHÔNG DÙNG $$ ... $$ HAY \\[ ... \\] (vì sẽ đẩy công thức xuống dòng riêng). Mọi công thức, phân số \\dfrac{a}{b}, căn thức \\sqrt{...}, tích phân, vectơ đều phải viết nội dòng bằng $ ... $ (trừ khi thực sự là hệ phương trình nhiều dòng \\begin{cases}...\\end{cases}).",
+        "3. VÍ DỤ CHUẨN WORD PHẢI BẮT CHƯỚC:",
+        "   - ĐÚNG: Gọi $I$ là trung điểm $AB$, ta có $I\\left(\\dfrac{1}{2}; \\dfrac{1}{2}; 0\\right)$ và $\\overrightarrow{AB} = (-3; 3; -6)$ nên $AB = 3\\sqrt{6}$. Áp dụng bất đẳng thức tam giác, ta được $|AM - BN| \\le 3\\sqrt{5}$. Chọn đáp án A.",
+        "   - SAI (CẤM): Xuống dòng riêng chỉ để viết $AB = 3\\sqrt{6}$ hoặc dùng $$AB = 3\\sqrt{6}$$.",
+        "4. KHÔNG DÙNG MARKDOWN: Tuyệt đối không dùng **, *, #, gạch đầu dòng lộn xộn. Chỉ viết chữ tiếng Việt thuần kết hợp $...$.",
+        "5. FORM CHỐT ĐÁP ÁN THEO TỪNG DẠNG:",
+        "   - Trắc nghiệm (1 hoặc nhiều lựa chọn): Viết 1–2 đoạn văn liền mạch súc tích, câu cuối ghi rõ \"Chọn đáp án ...\" (tự kiểm tra tính toán thật chính xác).",
+        "   - Đúng/Sai: Giải lần lượt từng ý a), b), c), d); mỗi ý viết gọn trên ĐÚNG 1 dòng liền mạch, cuối ý chốt \"Mệnh đề a) đúng.\" hoặc \"Mệnh đề a) sai.\" (chỉ xuống dòng giữa a, b, c, d).",
+        "   - Điền số / Điền khuyết / Kéo thả / Ghép cặp: Giải thích mạch lạc trên 1 đoạn liền và chốt rõ đáp án từng ô ở cuối câu.",
+        "6. CHỈ TRẢ VỀ NỘI DUNG LỜI GIẢI THUẦN VĂN BẢN (không chào hỏi, không bọc JSON hay ```)."
+      ].join("\n");
+
+      var parts = [{ text: prompt }];
+      var imgUrls = extractImageUrlsFromQuestionContext(q, group);
+      if (imgUrls.length > 0) {
+        var imgParts = await Promise.all(imgUrls.map(urlToInlineImagePart));
+        imgParts.forEach(function (p) { if (p) parts.push(p); });
       }
+
+      var payload = {
+        contents: [{ role: "user", parts: parts }],
+        generationConfig: { temperature: 0.15 }
+      };
+
+      var response = await window.TMA_AI.generate(payload, { profile: SOLVER_AI_PROFILE });
+      if (!response.ok) {
+        throw await extractWorkerError(response);
+      }
+
+      var resData = await response.json();
+      var rawAiText = resData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!rawAiText.trim()) {
+        throw new Error("AI không trả về nội dung lời giải.");
+      }
+
+      var formatted = normalizeWordStandardSolution(rawAiText);
+      var expArea = document.getElementById("q-explanation");
+      if (expArea) {
+        expArea.value = formatted;
+        window.updateLivePreview();
+      }
+
+      setAiStatus("✅ Đã tạo xong lời giải chuẩn Word!");
+      showToast("✓ Đã tạo xong lời giải chi tiết!");
     } catch (err) {
-      console.error(err);
-      setAiStatus("❌ Lỗi AI: " + err.message);
+      console.error("AI Solve Error:", err);
+      if (!promptReloginIfExpired(err)) {
+        setAiStatus("❌ Lỗi AI: " + (err.message || err));
+        showToast("❌ Lỗi AI giải bài: " + (err.message || err), true);
+      }
+    } finally {
+      if (solveBtn) {
+        solveBtn.disabled = false;
+        solveBtn.innerHTML = `<i data-lucide="sparkles"></i><span>AI Giải chi tiết</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
     }
   };
+
+  window.triggerAiSolver = window.runQbAiSolveOneClick;
 
   function setAiStatus(msg) {
     if (aiStatusEl) aiStatusEl.textContent = msg;
@@ -3365,6 +4126,121 @@
     }
   };
 
+  function clearAllLocalExamStorage() {
+    var keysToDelete = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if (
+        k.indexOf("tma_tsa_") === 0 ||
+        k.indexOf("tmaTsaJsonCache") === 0 ||
+        k.indexOf("tma_exam_") === 0 ||
+        k.indexOf("tma_qb_") === 0 ||
+        k === "tsaCompletedSubjects" ||
+        k === "tmaReleasedReport"
+      ) {
+        keysToDelete.push(k);
+      }
+    }
+    keysToDelete.forEach(function (k) {
+      localStorage.removeItem(k);
+    });
+    return keysToDelete.length;
+  }
+
+  async function executeFullBankAndCloudWipe() {
+    var resetBtn = document.getElementById("reset-all-btn");
+    if (resetBtn) {
+      resetBtn.disabled = true;
+      resetBtn.innerHTML = `<span>⏳ Đang dọn...</span>`;
+    }
+
+    var deletedR2Count = 0;
+    var deletedExamCodes = new Set([targetCode]);
+
+    try {
+      if (window.TMAR2 && typeof window.TMAR2.list === "function" && typeof window.TMAR2.remove === "function") {
+        var prefixes = ["data/exams/", "passages/", "questions/", "assets/TSA_PRACTICE_FULL_01/"];
+        var keepKeys = new Set(["data/exams/index.json", "data/exams/drive_links.json"]);
+
+        for (var pIdx = 0; pIdx < prefixes.length; pIdx++) {
+          var prefix = prefixes[pIdx];
+          for (var round = 0; round < 20; round++) {
+            var res = await window.TMAR2.list(prefix);
+            var objs = Array.isArray(res && res.objects) ? res.objects : [];
+            var targets = objs
+              .map(function (o) { return o && o.key ? String(o.key) : ""; })
+              .filter(function (k) { return k && !keepKeys.has(k); });
+
+            if (targets.length === 0) break;
+
+            for (var i = 0; i < targets.length; i += 6) {
+              var batch = targets.slice(i, i + 6);
+              await Promise.all(batch.map(function (key) {
+                var codeMatch = key.match(/^data\/exams\/([^/]+)\.json$/i);
+                if (codeMatch && codeMatch[1]) deletedExamCodes.add(codeMatch[1]);
+                return window.TMAR2.remove(key).then(function () {
+                  deletedR2Count++;
+                });
+              }));
+            }
+
+            if (objs.length < 200) break;
+          }
+        }
+
+        await window.TMAR2.putJson("data/exams/index.json", []);
+      }
+
+      if (window.supabaseClient && deletedExamCodes.size > 0) {
+        try {
+          await window.supabaseClient.from("exam_answers").delete().in("exam_code", Array.from(deletedExamCodes));
+        } catch (sbErr) {
+          console.warn("Supabase exam_answers cleanup warning:", sbErr);
+        }
+      }
+
+      clearAllLocalExamStorage();
+
+      examObj = {
+        exam_code: targetCode,
+        title: "Đề ngẫu nhiên số 01",
+        duration_minutes: 150,
+        status: "published",
+        sections: [
+          { section_id: "math", section_label: "Tư duy Toán học", layout: "single", questions: [] },
+          { section_id: "reading", section_label: "Tư duy Đọc hiểu", layout: "passage", groups: [] },
+          { section_id: "science", section_label: "Tư duy Khoa học", layout: "passage", groups: [] }
+        ]
+      };
+      indexList = [];
+      selectedGroupId = null;
+      selectedQuestionIdx = null;
+      currentPage = 1;
+
+      window.switchSubjectTab(selectedSubject || "math");
+      showToast("✓ Đã xóa sạch toàn bộ câu hỏi và " + deletedR2Count + " tệp cũ trên Cloud!");
+    } catch (err) {
+      console.error("Reset bank & cloud error:", err);
+      showToast("❌ Lỗi khi xóa trên Cloud: " + (err.message || err), true);
+    } finally {
+      if (resetBtn) {
+        resetBtn.disabled = false;
+        resetBtn.innerHTML = `<i data-lucide="trash-2"></i><span>Xóa sạch web</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }
+  }
+
+  window.openResetBankModal = function () {
+    showConfirmModal(
+      "Xóa SẠCH toàn bộ câu hỏi, đề thi cũ và ảnh rác (trên máy bạn + Cloudflare R2) để nhập lại từ đầu?\n(Không xóa tài khoản, khóa học và link tài liệu)",
+      function () {
+        executeFullBankAndCloudWipe();
+      }
+    );
+  };
+
   window.switchRightPanelTab = function (tabId) {
     document.querySelectorAll(".output-tab").forEach(function (tab) {
       var id = tab.getAttribute("data-output-tab");
@@ -3395,6 +4271,7 @@
     }
     var q = collectFormQuestion();
     populateTypeFields(q, qType);
+    if (window.lucide) window.lucide.createIcons();
     window.updateLivePreview();
   };
 
@@ -3598,8 +4475,8 @@
   var EXTRACTOR_AI_PROFILE = {
     id: "tma-qb-extractor-v2",
     name: "TMA TSA Question Extractor",
-    systemPrompt: "Bạn là chuyên gia khảo thí Đánh giá Tư duy TSA (Đại học Bách khoa Hà Nội). Nhiệm vụ là bóc tách đề thi chính xác 100%, giữ nguyên dữ kiện gốc, tách đúng từng câu hỏi và phân loại chính xác dạng bài, mức độ, chuyên đề.",
-    latexRules: "Mọi biểu thức toán học bọc trong $ ... $ (nội dòng) hoặc $$ ... $$ (khối). Escape backslash đúng chuẩn JSON: \\\\frac, \\\\dfrac, \\\\left, \\\\right, \\\\sqrt, \\\\int, \\\\sum, \\\\vec. Tuyệt đối không bọc văn bản tiếng Việt thuần túy vào trong dấu $.",
+    systemPrompt: "Bạn là chuyên gia khảo thí Đánh giá Tư duy TSA (Đại học Bách khoa Hà Nội). Nhiệm vụ là bóc tách đề thi chính xác 100%, giữ nguyên dữ kiện gốc, tách đúng từng câu hỏi và phân loại chính xác dạng bài, mức độ, chuyên đề. Chỉ bóc tách đề, KHÔNG tự giải bài hay tự viết lời giải chi tiết.",
+    latexRules: "Mọi biểu thức toán học bọc trong $ ... $ (nội dòng). Escape backslash đúng chuẩn JSON: \\\\frac, \\\\dfrac, \\\\left, \\\\right, \\\\sqrt, \\\\int, \\\\sum, \\\\vec. Tuyệt đối không bọc văn bản tiếng Việt thuần túy vào trong dấu $.",
     outputRules: "Chỉ trả về duy nhất JSON hợp lệ đúng schema được yêu cầu. Không thêm markdown, không lời chào, không giải thích ngoài JSON.",
     examples: "",
     temperature: 0.1
@@ -3615,7 +4492,8 @@
       .replace(/\u000c(?=[a-zA-Z])/g, "\\f")
       .replace(/\r(?=(?:ight|ho))/g, "\\r")
       .replace(/\t(?=(?:ext|imes|heta|an|o|riangle|au))/g, "\\t")
-      .replace(/\u0008(?=(?:eta|egin|inom|ar|ig))/g, "\\b");
+      .replace(/\u0008(?=(?:eta|egin|inom|ar|ig))/g, "\\b")
+      .replace(/\\n(?!(?:abla|atural|eq?|eg|ewline|i(?![a-zA-Z])|mid|ot(?:in)?|u(?:ll)?|vdash|parallel|geq|leq|leftrightarrow|rightarrow|Rightarrow)\b)/g, "\n");
     return s;
   }
 
@@ -3828,21 +4706,27 @@
     return "Tư duy Toán học";
   }
 
-  window.openQuestionBankModal = function() {
-    var modal = document.getElementById("modal-question-bank-manager");
-    if (modal) modal.style.display = "flex";
+  window.onQbModalSubjectChange = function(val) {
+    modalTargetSubject = (val === "reading" || val === "science") ? val : "math";
     var targetBadge = document.getElementById("qb-modal-target-badge");
-    if (targetBadge) {
-      targetBadge.textContent = getSubjectDisplayName(selectedSubject);
-    }
+    if (targetBadge) targetBadge.textContent = getSubjectDisplayName(modalTargetSubject);
     var rawTextarea = document.getElementById("qb-ai-raw-text");
     if (rawTextarea) {
-      if (selectedSubject === "reading" || selectedSubject === "science") {
+      if (modalTargetSubject === "reading" || modalTargetSubject === "science") {
         rawTextarea.placeholder = "Dán ngữ liệu và các câu hỏi Đọc hiểu / Khoa học hoặc JSON...\nVí dụ:\n[1] Nội dung đoạn văn...\nCâu 1. ...\nA. ...  B. ...  C. ...  D. ...";
       } else {
         rawTextarea.placeholder = "Dán đề thi Toán (nhiều câu cùng lúc), văn bản thô hoặc JSON vào đây...";
       }
     }
+  };
+
+  window.openQuestionBankModal = function() {
+    var modal = document.getElementById("modal-question-bank-manager");
+    if (modal) modal.style.display = "flex";
+    modalTargetSubject = (activeListTab === "reading" || activeListTab === "science") ? activeListTab : (lastBankSubject || "math");
+    var subSelect = document.getElementById("qb-modal-subject-select");
+    if (subSelect) subSelect.value = modalTargetSubject;
+    window.onQbModalSubjectChange(modalTargetSubject);
     initQbDropzoneEvents();
   };
 
@@ -4459,7 +5343,7 @@ JSON FORMAT:
       "2. MỨC ĐỘ (difficulty): 1 = M1 (Nhận biết/Thông hiểu), 2 = M2 (Vận dụng), 3 = M3 (Vận dụng cao).",
       "3. LATEX & ESCAPE JSON: Bọc mọi công thức toán bằng $ ... $. Tuyệt đối escape backslash trong chuỗi JSON: \\\\frac, \\\\dfrac, \\\\left, \\\\right, \\\\sqrt, \\\\int. Không bọc chữ tiếng Việt thuần túy vào $.",
       figureRules,
-      "4. LỜI GIẢI (explanation): Ngắn gọn, chặt chẽ từng bước theo kiến thức THPT, kết luận rõ đáp án.",
+      "4. KHÔNG TỰ ĐỘNG GIẢI BÀI: Khi quét từ ảnh, PDF hoặc văn bản thô, CHỈ trích xuất đề bài, các phương án và đáp án (nếu trên tài liệu có in sẵn bảng đáp án). TUYỆT ĐỐI để \"explanation\": \"\" (chuỗi rỗng), KHÔNG tự giải hoặc viết tóm tắt lời giải chi tiết.",
       "",
       "JSON SCHEMA:",
       "{",
@@ -4479,7 +5363,7 @@ JSON FORMAT:
       "      \"correct_answer\": \"A\",",
       "      \"difficulty\": 2,",
       "      \"topic\": \"Tên chuyên đề\",",
-      "      \"explanation\": \"Lời giải chi tiết...\"",
+      "      \"explanation\": \"\"",
       "    }",
       "  ],",
       "  \"groups\": [",
@@ -4561,6 +5445,82 @@ JSON FORMAT:
     return group;
   }
 
+  function enqueuePendingGroups(targetSubject, rawGroups, standaloneQuestions, fallbackTitle, lastPendingGroup) {
+    var addedQuestionsCount = 0;
+    var latestGroup = lastPendingGroup || null;
+
+    rawGroups.forEach(function (grp) {
+      var normalized = normalizeGroupData(grp, targetSubject, fallbackTitle);
+      if (!normalized) return;
+
+      if (normalized.continues_previous_group && latestGroup && (!normalized.passage || normalized.passage.length < 40)) {
+        normalized.questions.forEach(function (gq) {
+          gq.question_no = latestGroup.questions.length + 1;
+          latestGroup.questions.push(gq);
+          addedQuestionsCount++;
+        });
+        return;
+      }
+
+      if (!normalized.passage && normalized.questions.length === 0) return;
+      pendingQueue.push({
+        id: "pq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        subject: targetSubject,
+        kind: "passage",
+        data: normalized,
+        createdAt: Date.now()
+      });
+      latestGroup = normalized;
+      addedQuestionsCount += normalized.questions.length;
+    });
+
+    if (Array.isArray(standaloneQuestions) && standaloneQuestions.length > 0) {
+      standaloneQuestions.forEach(function (sq) { cleanTmaQuestionData(sq, targetSubject); });
+      if (latestGroup && rawGroups.length === 0) {
+        standaloneQuestions.forEach(function (sq) {
+          sq.question_no = latestGroup.questions.length + 1;
+          latestGroup.questions.push(sq);
+          addedQuestionsCount++;
+        });
+      } else {
+        var autoGroup = normalizeGroupData({
+          title: fallbackTitle || "Ngữ liệu vừa nhập",
+          passage: "",
+          questions: standaloneQuestions
+        }, targetSubject, fallbackTitle);
+        if (autoGroup) {
+          pendingQueue.push({
+            id: "pq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            subject: targetSubject,
+            kind: "passage",
+            data: autoGroup,
+            createdAt: Date.now()
+          });
+          latestGroup = autoGroup;
+          addedQuestionsCount += autoGroup.questions.length;
+        }
+      }
+    }
+
+    return { addedCount: addedQuestionsCount, latestGroup: latestGroup };
+  }
+
+  function enqueuePendingMathQuestions(rawQuestions) {
+    var count = 0;
+    (rawQuestions || []).forEach(function (mq) {
+      cleanTmaQuestionData(mq, "math");
+      pendingQueue.push({
+        id: "pq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        subject: "math",
+        kind: "math_q",
+        data: mq,
+        createdAt: Date.now()
+      });
+      count++;
+    });
+    return count;
+  }
+
   function ingestGroupsIntoSection(sec, targetSubject, rawGroups, standaloneQuestions, fallbackTitle, lastActiveGroup) {
     var addedQuestionsCount = 0;
     var stagedKey = "tma_tsa_staged_" + targetSubject;
@@ -4635,9 +5595,7 @@ JSON FORMAT:
         if (!targetObj.stimulus) targetObj.stimulus = {};
         targetObj.stimulus.image_url = matchedFig.image_url;
       } else {
-        targetObj.image_url = matchedFig.image_url;
-        targetObj.has_image = true;
-        targetObj.image_box = matchedFig.box;
+        attachCroppedImageLink(targetObj, matchedFig.image_url, matchedFig.box, targetObj.image_url);
       }
       if (onStatus) onStatus("Khớp hình " + matchedFig.figure_id + " (" + labelText + ")");
       return 1;
@@ -4661,9 +5619,7 @@ JSON FORMAT:
           if (!targetObj.stimulus) targetObj.stimulus = {};
           targetObj.stimulus.image_url = croppedUrl;
         } else {
-          targetObj.image_url = croppedUrl;
-          targetObj.has_image = true;
-          targetObj.image_box = rawBox;
+          attachCroppedImageLink(targetObj, croppedUrl, rawBox, targetObj.image_url);
         }
         cropped = 1;
       }
@@ -4677,7 +5633,7 @@ JSON FORMAT:
       return;
     }
 
-    var targetSubject = selectedSubject || "math";
+    var targetSubject = modalTargetSubject || selectedSubject || "math";
 
     var progressContainer = document.getElementById("qb-file-progress-container");
     var progressBar = document.getElementById("qb-file-progress-bar");
@@ -4841,6 +5797,8 @@ JSON FORMAT:
             function (msg) { setProgress(basePct + 4, msg); }
           );
           cleanTmaQuestionData(q, targetSubject);
+          q.explanation = "";
+          q.solution_details = "";
         }
 
         for (var gi = 0; gi < pageGroups.length; gi++) {
@@ -4862,6 +5820,8 @@ JSON FORMAT:
                 gq.question_no || (gqi + 1)
               );
               cleanTmaQuestionData(gq, targetSubject);
+              gq.explanation = "";
+              gq.solution_details = "";
             }
           }
         }
@@ -4872,35 +5832,25 @@ JSON FORMAT:
             if (Array.isArray(g.questions)) mathFromGroups = mathFromGroups.concat(g.questions);
           });
           var combinedMath = pageQuestions.concat(mathFromGroups);
-          var stagedMath = [];
-          try { stagedMath = JSON.parse(localStorage.getItem("tma_tsa_staged_math") || "[]"); } catch(e) {}
-          combinedMath.forEach(function(mq) {
-            cleanTmaQuestionData(mq, "math");
-            mq.question_no = sec.questions.length + 1;
-            sec.questions.push(mq);
-            stagedMath.push(mq);
-            totalExtractedQuestions++;
-          });
-          localStorage.setItem("tma_tsa_staged_math", JSON.stringify(stagedMath));
-          setProgress(basePct + 5, "Trang " + (idx + 1) + " xong!", "Đã tách " + combinedMath.length + " câu hỏi từ " + item.label + ".");
+          totalExtractedQuestions += enqueuePendingMathQuestions(combinedMath);
+          setProgress(basePct + 5, "Trang " + (idx + 1) + " xong!", "Đã tách " + combinedMath.length + " câu hỏi từ " + item.label + " (chờ duyệt).");
         } else {
-          var resIngest = ingestGroupsIntoSection(sec, targetSubject, pageGroups, pageQuestions, item.label, lastActiveGroup);
+          var resIngest = enqueuePendingGroups(targetSubject, pageGroups, pageQuestions, item.label, lastActiveGroup);
           lastActiveGroup = resIngest.latestGroup;
           totalExtractedQuestions += resIngest.addedCount;
-          setProgress(basePct + 5, "Trang " + (idx + 1) + " xong!", "Đã tách " + resIngest.addedCount + " câu hỏi thuộc ngữ liệu từ " + item.label + ".");
+          setProgress(basePct + 5, "Trang " + (idx + 1) + " xong!", "Đã tách " + resIngest.addedCount + " câu hỏi thuộc ngữ liệu từ " + item.label + " (chờ duyệt).");
         }
       }
 
-      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
-      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+      savePendingQueue();
 
-      setProgress(100, "Hoàn tất!", "Đã nhập " + totalExtractedQuestions + " câu hỏi và " + totalCroppedImages + " hình minh họa.");
+      setProgress(100, "Hoàn tất!", "Đã đưa " + totalExtractedQuestions + " câu hỏi và " + totalCroppedImages + " hình vào mục Vừa nhập gần đây.");
 
       setTimeout(function() {
         window.closeQuestionBankModal();
-        window.applyFilters();
+        window.switchSubjectTab("pending");
         if (window.lucide) window.lucide.createIcons();
-        showToast("✓ Đã quét và nhập " + totalExtractedQuestions + " câu vào " + getSubjectDisplayName(targetSubject) + "!");
+        showToast("✓ Đã đưa " + totalExtractedQuestions + " câu vào mục Vừa nhập gần đây. Kiểm tra xong hãy bấm Lưu để đưa vào Ngân hàng!");
       }, 650);
 
     } catch (err) {
@@ -4923,9 +5873,7 @@ JSON FORMAT:
       return;
     }
 
-    var targetSubject = selectedSubject || "math";
-    var sec = ensureTargetSection(targetSubject);
-
+    var targetSubject = modalTargetSubject || selectedSubject || "math";
     var cleanInput = repairLatexString(rawText.trim());
     var directParsed = null;
     if (cleanInput.startsWith("{") && cleanInput.endsWith("}")) {
@@ -4933,6 +5881,9 @@ JSON FORMAT:
     }
 
     if (directParsed && (directParsed.section_id || directParsed.questions || directParsed.groups || directParsed.group || directParsed.data)) {
+      if (directParsed.section_id === "math" || directParsed.section_id === "reading" || directParsed.section_id === "science") {
+        targetSubject = directParsed.section_id;
+      }
       var directQuestions = extractQuestionsFromParsed(directParsed);
       var directGroups = extractGroupsFromParsed(directParsed);
       var count = 0;
@@ -4941,21 +5892,15 @@ JSON FORMAT:
         directGroups.forEach(function (g) {
           if (Array.isArray(g.questions)) directQuestions = directQuestions.concat(g.questions);
         });
-        directQuestions.forEach(function(q) {
-          cleanTmaQuestionData(q, "math");
-          q.question_no = sec.questions.length + 1;
-          sec.questions.push(q);
-          count++;
-        });
+        count = enqueuePendingMathQuestions(directQuestions);
       } else {
-        count = ingestGroupsIntoSection(sec, targetSubject, directGroups, directQuestions, "Ngữ liệu JSON", null).addedCount;
+        count = enqueuePendingGroups(targetSubject, directGroups, directQuestions, "Ngữ liệu JSON", null).addedCount;
       }
 
-      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
-      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+      savePendingQueue();
       window.closeQuestionBankModal();
-      window.applyFilters();
-      showToast("✓ Đã nhập " + count + " câu vào " + getSubjectDisplayName(targetSubject) + "!");
+      window.switchSubjectTab("pending");
+      showToast("✓ Đã đưa " + count + " câu vào mục Vừa nhập gần đây để kiểm tra trước khi lưu!");
       return;
     }
 
@@ -4992,26 +5937,20 @@ JSON FORMAT:
         parsedGroups.forEach(function (g) {
           if (Array.isArray(g.questions)) parsedQuestions = parsedQuestions.concat(g.questions);
         });
-        parsedQuestions.forEach(function(q) {
-          cleanTmaQuestionData(q, "math");
-          q.question_no = sec.questions.length + 1;
-          sec.questions.push(q);
-          importedCount++;
-        });
+        importedCount = enqueuePendingMathQuestions(parsedQuestions);
       } else {
-        importedCount = ingestGroupsIntoSection(sec, targetSubject, parsedGroups, parsedQuestions, "Ngữ liệu AI", null).addedCount;
+        importedCount = enqueuePendingGroups(targetSubject, parsedGroups, parsedQuestions, "Ngữ liệu AI", null).addedCount;
       }
 
       if (importedCount === 0) {
         throw new Error("AI chưa trích xuất được câu hỏi nào. Vui lòng kiểm tra lại đoạn văn bản đầu vào.");
       }
 
-      localStorage.setItem("tma_tsa_exam_" + targetCode, JSON.stringify(examObj));
-      localStorage.setItem("tma_tsa_teacher_draft_" + targetCode, JSON.stringify(examObj));
+      savePendingQueue();
       if (statusEl) statusEl.style.display = "none";
       window.closeQuestionBankModal();
-      window.applyFilters();
-      showToast("✓ Đã tách và nhập " + importedCount + " câu vào " + getSubjectDisplayName(targetSubject) + "!");
+      window.switchSubjectTab("pending");
+      showToast("✓ Đã đưa " + importedCount + " câu vào mục Vừa nhập gần đây!");
     } catch(err) {
       if (statusEl) {
         statusEl.style.display = "block";
@@ -5176,9 +6115,16 @@ JSON FORMAT:
     });
   }
 
+  function isImageDropOrPasteTarget(target) {
+    if (!target) return false;
+    if (target.tagName === "TEXTAREA" && target.id !== "qb-ai-raw-text") return true;
+    if (target.tagName === "INPUT" && target.classList && target.classList.contains("qb-choice-input")) return true;
+    return false;
+  }
+
   document.addEventListener("paste", function (e) {
     var target = e.target;
-    if (!target || target.tagName !== "TEXTAREA" || target.id === "qb-ai-raw-text") return;
+    if (!isImageDropOrPasteTarget(target)) return;
     var clipboard = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
     var items = clipboard && clipboard.items;
     if (!items) return;
@@ -5196,7 +6142,7 @@ JSON FORMAT:
 
   document.addEventListener("dragover", function (e) {
     var target = e.target;
-    if (!target || target.tagName !== "TEXTAREA" || target.id === "qb-ai-raw-text") return;
+    if (!isImageDropOrPasteTarget(target)) return;
     var types = e.dataTransfer && e.dataTransfer.types;
     if (types && Array.prototype.indexOf.call(types, "Files") !== -1) {
       e.preventDefault();
@@ -5205,7 +6151,7 @@ JSON FORMAT:
 
   document.addEventListener("drop", function (e) {
     var target = e.target;
-    if (!target || target.tagName !== "TEXTAREA" || target.id === "qb-ai-raw-text") return;
+    if (!isImageDropOrPasteTarget(target)) return;
     var files = e.dataTransfer && e.dataTransfer.files;
     if (files && files.length > 0 && files[0].type && files[0].type.indexOf("image") === 0) {
       e.preventDefault();

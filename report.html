@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/report-page.css">
+  <link rel="stylesheet" href="css/report-page.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -31,33 +31,60 @@
 
   <main class="summary-viewer no-print" id="summary-view">
     <section class="summary-card" aria-label="Tổng hợp kết quả bài thi">
-      <div class="summary-watermark" aria-hidden="true">TMA TSA</div>
-
-      <h1 class="summary-exam-title" id="summary-exam-title">Đề ngẫu nhiên số 01</h1>
-      <div class="summary-meta">
-        <span class="summary-meta-item">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span id="summary-time">--:--:--</span>
-        </span>
-        <span class="summary-meta-item">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span id="summary-date">--/--/----</span>
-        </span>
+      <div class="summary-brand-header">
+        <img class="summary-brand-logo" src="https://assets.tmastudy.io.vn/assets/tsa.png" onerror="this.onerror=null;this.src='assets/tsa.png';" alt="TMA TSA">
       </div>
 
-      <div class="summary-body">
-        <div class="summary-donut-wrap">
-          <svg class="summary-donut-svg" width="210" height="210" viewBox="0 0 210 210">
-            <circle cx="105" cy="105" r="88" stroke="#f1f5f9" stroke-width="18" fill="none"></circle>
-            <circle id="summary-circle" cx="105" cy="105" r="88" stroke="#cc1828" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
-          </svg>
-          <div class="summary-donut-center">
-            <span class="summary-donut-label">Số câu đúng</span>
-            <strong class="summary-donut-value" id="summary-correct-total">0/100</strong>
+      <div class="summary-exam-banner">
+        <h1 class="summary-exam-title" id="summary-exam-title">THI THỬ ĐÁNH GIÁ TƯ DUY</h1>
+      </div>
+
+      <div class="summary-inner">
+        <div class="summary-candidate-box">
+          <div class="summary-cand-item">
+            <span class="summary-cand-label">Họ và tên</span>
+            <strong class="summary-cand-value" id="summary-candidate-name">--</strong>
+          </div>
+          <div class="summary-cand-item">
+            <span class="summary-cand-label">Số báo danh</span>
+            <strong class="summary-cand-value" id="summary-candidate-id">--</strong>
+          </div>
+          <div class="summary-cand-item">
+            <span class="summary-cand-label">Thời gian làm bài</span>
+            <strong class="summary-cand-value" id="summary-duration">-- phút</strong>
           </div>
         </div>
 
-        <div class="summary-subjects" id="summary-subjects"></div>
+        <div class="summary-meta">
+          <span class="summary-meta-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span id="summary-time">--:--:--</span>
+          </span>
+          <span class="summary-meta-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span id="summary-date">--/--/----</span>
+          </span>
+        </div>
+
+        <div class="summary-body">
+          <div class="summary-donut-wrap">
+            <svg class="summary-donut-svg" width="276" height="276" viewBox="0 0 276 276">
+              <circle cx="138" cy="138" r="112" stroke="#f1f5f9" stroke-width="22" fill="none"></circle>
+              <circle id="summary-circle" cx="138" cy="138" r="112" stroke="#c81e2b" stroke-width="22" fill="none" stroke-linecap="round" stroke-dasharray="703.72" stroke-dashoffset="703.72"></circle>
+            </svg>
+            <div class="summary-donut-center">
+              <span class="summary-donut-label">Số câu đúng</span>
+              <strong class="summary-donut-value" id="summary-correct-total">0/100</strong>
+            </div>
+          </div>
+
+          <div class="summary-subjects" id="summary-subjects"></div>
+        </div>
+
+        <div class="summary-footer-actions">
+          <button type="button" id="summary-cert-btn" class="summary-btn-cert">XEM CHỨNG CHỈ</button>
+          <a href="select.html" id="summary-home-btn" class="summary-btn-home">VỀ TRANG LUYỆN ĐỀ</a>
+        </div>
       </div>
     </section>
   </main>
@@ -67,12 +94,12 @@
       <div class="report-watermark">TMA</div>
 
       <header class="paper-header">
-        <img class="paper-brand-logo" src="https://assets.tmastudy.io.vn/passages/temp/mytsa.svg" alt="TMA">
+        <img class="paper-brand-logo" src="assets/mytsa.svg" onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTgiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA5OCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzFfMTE4KSI+CjxwYXRoIGQ9Ik0xOC4wMiAyNEgxMC41NFY1LjU2SDBWMEgyOC4yMlY1LjU2SDE4LjAyVjI0WiIgZmlsbD0iI0NEMTYyNyIvPgo8cGF0aCBkPSJNNTkuMTYgMTJDNTkuODIgMTMuMjQgNjAuMTQgMTQuNzkgNjAuMTQgMTYuNjRDNjAuMTQgMTkuMjMgNTkuNTYgMjEuMTEgNTguNDEgMjIuMjdDNTcuMjYgMjMuNDMgNTUuNDEgMjQuMDEgNTIuODYgMjQuMDFDNDkuODkgMjQuMDEgNDIuNjYgMjQuMDEgMzEuMTkgMjQuMDFWMTguODJDNDMuMSAxOC44MiA0OS4yNiAxOC44MiA0OS42OSAxOC44MkM1MC4xMiAxOC44MiA1MC41MSAxOC44IDUwLjg3IDE4Ljc2QzUxLjIzIDE4LjcyIDUxLjU2IDE4LjYzIDUxLjg2IDE4LjVDNTIuMTYgMTguMzcgNTIuNDEgMTguMTcgNTIuNTkgMTcuOUM1Mi43NyAxNy42NCA1Mi44NyAxNy4yOSA1Mi44NyAxNi44NkM1Mi44NyAxNi4zNyA1Mi43NCAxNS45OCA1Mi40OSAxNS42OEM1Mi4yNCAxNS4zOCA1MS45MSAxNS4xNyA1MS41IDE1LjA0QzUxLjA5IDE0LjkxIDUwLjY3IDE0LjgzIDUwLjIzIDE0Ljc5QzQ5Ljc5IDE0Ljc2IDQ5LjI2IDE0Ljc0IDQ4LjYyIDE0Ljc0QzQ4LjI0IDE0Ljc2IDQ3LjE1IDE0LjY4IDQ1LjM2IDE0LjYyQzQyLjU2IDE0LjUyIDQwLjggMTQuNDYgNDAuMDggMTQuNDNDMzkuMzYgMTQuNCAzOC42OSAxNC4zNyAzOC4wNiAxNC4zNEMzNy40MyAxNC4zMSAzNi44OSAxNC4yOCAzNi40NCAxNC4yNEMzNC4xOCAxNC4xMSAzMi41NyAxMy4zNyAzMS42IDEyQzMwLjkgMTAuOTkgMzAuNTYgOS40NyAzMC41NiA3LjQ1QzMwLjU2IDQuOTcgMzEuMDQgMy4xIDMyIDEuODZDMzIuOTUgMC42MiAzNC41NCAwIDM2Ljc2IDBDMzkuNzEgMCA0Ny4yMSAwIDU5LjI1IDBWNS4xOUM0Ny4zNCA1LjE5IDQxLjE4IDUuMTkgNDAuNzUgNS4xOUM0MC4zNCA1LjE5IDM5Ljk4IDUuMjEgMzkuNjUgNS4yNkMzOS4zMyA1LjMgMzkuMDIgNS4zOSAzOC43MyA1LjUyQzM4LjQ0IDUuNjUgMzguMjEgNS44NSAzOC4wNCA2LjExQzM3Ljg3IDYuMzcgMzcuNzggNi43MiAzNy43OCA3LjE2QzM3Ljg3IDcuOTMgMzguMDYgOC40MyAzOC42MSA4LjY3QzM5LjE2IDguOTEgMzkuOTIgOS4wNCA0MC45IDkuMDRINDEuNTRDNDEuODMgOS4wNCA0Mi4wMyA5LjA0IDQyLjE1IDkuMDRDNDIuNTIgOS4wNyA0My41OSA5LjExIDQ1LjM1IDkuMTdDNDcuNzkgOS4yNSA0OS40OSA5LjMxIDUwLjQ0IDkuMzVDNTEuMzkgOS4zOSA1Mi4xOSA5LjQyIDUyLjg0IDkuNDVDNTMuNDkgOS40OCA1NC4wMyA5LjUxIDU0LjQ2IDkuNTVDNTYuNyA5LjY5IDU4LjI3IDEwLjUgNTkuMTYgMTJaIiBmaWxsPSIjQ0QxNjI3Ii8+CjxwYXRoIGQ9Ik03Mi4xOSAxOS45Mkw2OS45NSAyNEg2MS42NUw3NC44MSAwSDg0LjM5TDk3LjQyIDI0SDg5LjEyTDg2LjkzIDE5LjkySDcyLjE5Wk03NC45IDE0Ljc0SDg0LjE3TDc5LjUzIDYuMTFMNzQuOSAxNC43NFoiIGZpbGw9IiNDRDE2MjciLz4KPHBhdGggZD0iTTk3LjQxIDBWMTIuOTlMOTAuMzYgMEg5Ny40MVoiIGZpbGw9IiMyMzFGMjAiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8xXzExOCI+CjxyZWN0IHdpZHRoPSI5Ny40MyIgaGVpZ2h0PSIyNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K';" alt="TSA">
         <div class="paper-brand-copy">
-          <span>TRUNG TÂM TMA STUDY</span>
-          <small>TMA STUDY CENTER</small>
-          <strong>HỘI ĐỒNG THI TMA STUDY</strong>
-          <i>TMA STUDY MOCK EXAM BOARD</i>
+          <span>HỆ THỐNG ĐÀO TẠO &amp; LUYỆN THI TMA STUDY</span>
+          <small>TMA STUDY TRAINING &amp; EXAM PREPARATION SYSTEM</small>
+          <strong>HỘI ĐỒNG ĐÁNH GIÁ TƯ DUY TMA</strong>
+          <i>TMA THINKING SKILLS ASSESSMENT BOARD</i>
         </div>
       </header>
 
@@ -155,6 +182,6 @@
     </article>
   </main>
 
-  <script src="js/report-page.js"></script>
+  <script src="js/report-page.js?v=3"></script>
 </body>
 </html>

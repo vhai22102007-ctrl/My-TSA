@@ -1,0 +1,627 @@
+{
+  "section_id": "math",
+  "questions": [
+    {
+      "question_no": 1,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Xét tính liên tục của hàm số $f(x) = \\begin{cases} \\dfrac{x-3}{\\sqrt{4-x}-1} & \\text{khi } x < 3 \\\\ -x+1 & \\text{khi } x \\ge 3 \\end{cases}$. Khẳng định nào dưới đây đúng?",
+      "options": [
+        { "key": "A", "text": "$f(x)$ không liên tục tại điểm $x = 4$." },
+        { "key": "B", "text": "$f(x)$ gián đoạn tại điểm $x = 3$." },
+        { "key": "C", "text": "$f(x)$ không liên tục trên khoảng $(0; 4)$." },
+        { "key": "D", "text": "$f(x)$ liên tục trên tập xác định của hàm số." }
+      ],
+      "correct_answer": "D",
+      "difficulty": 2,
+      "topic": "Hàm số liên tục",
+      "explanation": ""
+    },
+    {
+      "question_no": 2,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Với cùng một khối lượng công việc, ba bạn Tú, Duy, Huy có thể làm một mình và hoàn thành nó lần lượt trong 60 phút, 45 phút và 36 phút. Nếu 3 người cùng làm chung thì sau bao lâu sẽ hoàn thành xong khối lượng công việc đó?",
+      "options": [
+        { "key": "A", "text": "10 phút." },
+        { "key": "B", "text": "15 phút." },
+        { "key": "C", "text": "20 phút." },
+        { "key": "D", "text": "24 phút." }
+      ],
+      "correct_answer": "B",
+      "difficulty": 1,
+      "topic": "Toán thực tế",
+      "explanation": ""
+    },
+    {
+      "question_no": 3,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Trong không gian $Oxyz$, cho $\\vec{u} = (1; -2; -1)$ và $\\vec{v} = (2; 1; 3)$. Biết vectơ $\\vec{w}$ cùng chiều với $[\\vec{v}, \\vec{u}]$ và $|\\vec{w}| = 4\\sqrt{3}$. Cao độ của $\\vec{w}$ bằng",
+      "options": [
+        { "key": "A", "text": "$-4$." },
+        { "key": "B", "text": "$4$." },
+        { "key": "C", "text": "$-5$." },
+        { "key": "D", "text": "$5$." }
+      ],
+      "correct_answer": "A",
+      "difficulty": 2,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 4,
+      "question_type": "drag_drop",
+      "question": "Cho hàm số $y = f(x)$ có đồ thị là đường cong như hình vẽ.<br>[ Ảnh câu số 4 ]<br>Kéo chữ ở các ô vuông thả vào vị trí thích hợp trong các câu sau:",
+      "items": [
+        { "id": "i1", "text": "đứng" },
+        { "id": "i2", "text": "ngang" },
+        { "id": "i3", "text": "không đồng biến" },
+        { "id": "i4", "text": "xiên" },
+        { "id": "i5", "text": "trục đối xứng" },
+        { "id": "i6", "text": "đồng biến" },
+        { "id": "i7", "text": "nghịch biến" },
+        { "id": "i8", "text": "liên tục" }
+      ],
+      "body": [
+        { "type": "text", "content": "- Đường thẳng $x = -1$ là tiệm cận " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": " của đồ thị hàm số $f(x)$.<br>- Đường thẳng $y = 2$ là tiệm cận " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": " của đồ thị hàm số $f(x)$.<br>- Hàm số $f(x)$ " },
+        { "type": "blank", "id": "o3" },
+        { "type": "text", "content": " trên $\\mathbb{R}$." }
+      ],
+      "correct_answer": "o1=i1 | o2=i2 | o3=i3",
+      "difficulty": 2,
+      "topic": "Khảo sát hàm số",
+      "explanation": ""
+    },
+    {
+      "question_no": 5,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Cho tam giác $ABC$ có $AB = c$, $BC = a$, $CA = b$. Biết rằng $a$; $2b$; $c$ theo thứ tự tạo thành một cấp số cộng. Đẳng thức nào sau đây đúng?",
+      "options": [
+        { "key": "A", "text": "$\\tan\\dfrac{A}{2}\\cdot\\tan\\dfrac{C}{2} = \\dfrac{3}{5}$" },
+        { "key": "B", "text": "$\\tan\\dfrac{A}{2}\\cdot\\tan\\dfrac{C}{2} = 3$" },
+        { "key": "C", "text": "$\\tan\\dfrac{A}{2}\\cdot\\tan\\dfrac{C}{2} = \\dfrac{1}{2}$" },
+        { "key": "D", "text": "$\\tan\\dfrac{A}{2}\\cdot\\tan\\dfrac{C}{2} = 1$" }
+      ],
+      "correct_answer": "A",
+      "difficulty": 3,
+      "topic": "Lượng giác & Hệ thức lượng",
+      "explanation": ""
+    },
+    {
+      "question_no": 6,
+      "question_type": "numeric_answer",
+      "question": "Sau khi phát hiện một bệnh dịch, các chuyên gia y tế ước tính tổng số bệnh nhân nhiễm bệnh trong vòng 1 tháng, kể từ ngày xuất hiện ca bệnh đầu tiên, được xác định bởi công thức:<br>$$g(t) = 60t^2 - t^3 + 1, \\quad 0 \\le t \\le 30$$<br>trong đó $t$ là khoảng thời gian tính theo ngày kể từ ngày xuất hiện ca bệnh đầu. Biết rằng tốc độ gia tăng bệnh nhân tức thời tại thời điểm $t_0$ được xác định bởi công thức<br>$$\\lim_{t\\to t_0} \\dfrac{g(t) - g(t_0)}{t - t_0} \\text{ (người/ngày)}$$<br>Tính tốc độ gia tăng bệnh nhân tức thời (người/ngày) tại thời điểm ngày thứ 20, tức $t_0 = 20$?",
+      "correct_answer": "1200",
+      "difficulty": 2,
+      "topic": "Đạo hàm & Ứng dụng",
+      "explanation": ""
+    },
+    {
+      "question_no": 7,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Điểm cực tiểu của đồ thị hàm số $y = -x^4 + 8x^2 - 1$ là",
+      "options": [
+        { "key": "A", "text": "$y = -1$." },
+        { "key": "B", "text": "$x = 0$." },
+        { "key": "C", "text": "$x = 2$." },
+        { "key": "D", "text": "$M(0; -1)$." }
+      ],
+      "correct_answer": "D",
+      "difficulty": 1,
+      "topic": "Khảo sát hàm số",
+      "explanation": ""
+    },
+    {
+      "question_no": 8,
+      "question_type": "true_false",
+      "question": "Trong không gian $Oxyz$ cho bốn điểm $A(2; 1; -2)$, $B(-1; 3; 6)$, $C(8; -4; -4)$, $D(11; -6; -12)$. Trong các khẳng định sau, khẳng định nào đúng, khẳng định nào sai?",
+      "statements": [
+        { "id": "a", "text": "$A, B, C$ thẳng hàng." },
+        { "id": "b", "text": "Trọng tâm của tam giác $ABC$ là $G(3; 0; 0)$." },
+        { "id": "c", "text": "Tứ giác $ABDC$ là hình bình hành." }
+      ],
+      "correct_answer": { "a": false, "b": true, "c": false },
+      "difficulty": 2,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 9,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Trên khoảng $(-\\infty; -5)$, họ nguyên hàm của hàm số $f(x) = \\dfrac{1}{x+5}$ là",
+      "options": [
+        { "key": "A", "text": "$\\ln(-x - 5) + C.$" },
+        { "key": "B", "text": "$\\ln(x + 5) + C.$" },
+        { "key": "C", "text": "$\\dfrac{1}{\\ln(x + 5)} + C.$" },
+        { "key": "D", "text": "$-\\dfrac{1}{(x + 5)^2} + C.$" }
+      ],
+      "correct_answer": "A",
+      "difficulty": 1,
+      "topic": "Nguyên hàm & Tích phân",
+      "explanation": ""
+    },
+    {
+      "question_no": 10,
+      "question_type": "fill_blank",
+      "question": "Bạn Thành đi chợ và muốn mua một món đồ có giá 39000 đồng, biết rằng Thành chỉ có một sấp các tờ tiền cùng mệnh giá 5000 đồng và người bán chỉ có một sấp các tờ tiền cùng mệnh giá 2000 đồng. Biết hai người chỉ dùng các tờ tiền hiện có để thực hiện giao dịch, không vay nợ hay thay đổi giá sản phẩm.<br>- Thành phải trả trước cho người bán số tiền tối thiểu là [o1] đồng.<br>- Số tờ tiền tối thiểu mà người bán trả lại Thành là [o2].",
+      "correct_answer": "o1=45000 | o2=3",
+      "difficulty": 2,
+      "topic": "Số học & Logic",
+      "explanation": ""
+    },
+    {
+      "question_no": 11,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Trong 37 số tự nhiên đầu tiên, chọn ngẫu nhiên 3 số. Tính xác suất để 3 số chọn ra có ít nhất 1 số chẵn:",
+      "options": [
+        { "key": "A", "text": "$\\dfrac{1157}{1295}.$" },
+        { "key": "B", "text": "$\\dfrac{138}{1295}.$" },
+        { "key": "C", "text": "$\\dfrac{1159}{1295}.$" },
+        { "key": "D", "text": "$\\dfrac{136}{1295}.$" }
+      ],
+      "correct_answer": "C",
+      "difficulty": 2,
+      "topic": "Tổ hợp & Xác suất",
+      "explanation": ""
+    },
+    {
+      "question_no": 12,
+      "question_type": "drag_drop",
+      "question": "Thống kê điểm trung bình môn Toán của các học sinh lớp 12A1 và 12A2 như sau:<table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th></th><th>Khoảng điểm</th><th>[5;6)</th><th>[6;7)</th><th>[7;8)</th><th>[8;9)</th><th>[9;10)</th></tr><tr><td>12A1</td><td>Số học sinh</td><td>$4$</td><td>$12$</td><td>$16$</td><td>$6$</td><td>$2$</td></tr><tr><td>12A2</td><td>Số học sinh</td><td>$2$</td><td>$8$</td><td>$12$</td><td>$14$</td><td>$4$</td></tr></table>Kéo ô thích hợp và thả vào vị trí tương ứng.",
+      "items": [
+        { "id": "i1", "text": "12A1" },
+        { "id": "i2", "text": "12A2" },
+        { "id": "i3", "text": "8,2" },
+        { "id": "i4", "text": "8,3" },
+        { "id": "i5", "text": "8,4" }
+      ],
+      "body": [
+        { "type": "text", "content": "- Lớp có điểm trung bình cao hơn là " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": "<br>- Nhà trường gộp sĩ số của hai lớp trên và tiến hành chọn những bạn có điểm trung bình môn Toán thuộc top 25% điểm cao nhất của cả danh sách để học bồi dưỡng. Ngưỡng điểm tối thiểu chính là giá trị của tứ phân vị thứ 3, giá trị đó là " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": "." }
+      ],
+      "correct_answer": "o1=i2 | o2=i4",
+      "difficulty": 2,
+      "topic": "Thống kê",
+      "explanation": ""
+    },
+    {
+      "question_no": 13,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Cho hàm số $y = \\sin x$. Khẳng định nào sau đây đúng?",
+      "options": [
+        { "key": "A", "text": "Hàm số đạt cực đại tại $x = 3\\pi$." },
+        { "key": "B", "text": "Hàm số đạt cực tiểu tại $x = \\dfrac{7\\pi}{2}$." },
+        { "key": "C", "text": "Hàm số đạt cực tiểu tại $x = 4\\pi$." },
+        { "key": "D", "text": "Hàm số đồng biến trên $[3\\pi, 4\\pi]$." }
+      ],
+      "correct_answer": "B",
+      "difficulty": 1,
+      "topic": "Hàm số lượng giác",
+      "explanation": ""
+    },
+    {
+      "question_no": 14,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Trong không gian với hệ trục tọa độ $Oxyz$, cho bốn điểm $M = (1; 2; 3)$, $N = (4; 5; 6)$, $P = (4; 3; 3)$, $Q = (7; 2; 0)$. Biết một trong bốn điểm đó thuộc miền tam giác tạo bởi ba điểm còn lại. Điểm đó là",
+      "options": [
+        { "key": "A", "text": "$Q$." },
+        { "key": "B", "text": "$N$." },
+        { "key": "C", "text": "$M$." },
+        { "key": "D", "text": "$P$." }
+      ],
+      "correct_answer": "D",
+      "difficulty": 2,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 15,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Hệ ghi số La Mã là hệ thống từng được sử dụng khá phổ biến trong lịch sử. Người ta dùng bảy ký tự chỉ số lượng là $I$ (1), $V$ (5), $X$ (10), $L$ (50), $C$ (100), $D$ (500), $M$ (1000) ghi ký tự lớn bên trái, nhỏ bên phải rồi cộng dồn giá trị lại. Ngoài ra, hai quy định cần tuân thủ là:<br>- Các chữ số $I, X, C, M$ không được lặp lại quá 3 lần liên tiếp; các chữ số $V, L, D$ không được lặp lại quá 1 lần, do đó ký tự với giá trị nhỏ được đặt bên trái có ý nghĩa \"bớt đi\": $IV = 4$, $IX = 9$, $XL = 40$, $XC = 90$, $CD = 400$, $CM = 900$.<br>- Đối với những số lớn hơn (4000 trở lên), một dấu gạch ngang được đặt trên đầu số gốc để gấp giá trị của nó lên 1000 lần (chẳng hạn $\\overline{V} = 5000$).<br>Trong các số La Mã dưới đây, số nào có giá trị là bội của $IX$?",
+      "options": [
+        { "key": "A", "text": "$\\overline{IX}DCCCXXVIII.$" },
+        { "key": "B", "text": "$\\overline{VII}MMCLIV.$" },
+        { "key": "C", "text": "$MMMDCCXXI.$" },
+        { "key": "D", "text": "$\\overline{XII}MCCCXLII.$" }
+      ],
+      "correct_answer": "A",
+      "difficulty": 2,
+      "topic": "Số học & Logic",
+      "explanation": ""
+    },
+    {
+      "question_no": 16,
+      "question_type": "drag_drop",
+      "question": "Kéo ô thích hợp thả vào vị trí tương ứng để hoàn thành các câu sau:",
+      "items": [
+        { "id": "i1", "text": "độc lập" },
+        { "id": "i2", "text": "không độc lập" },
+        { "id": "i3", "text": "xung khắc" },
+        { "id": "i4", "text": "1/3" },
+        { "id": "i5", "text": "2/5" },
+        { "id": "i6", "text": "0,4" },
+        { "id": "i7", "text": "0,7" },
+        { "id": "i8", "text": "0,8" }
+      ],
+      "body": [
+        { "type": "text", "content": "Cho hai biến cố $A, B$ có $P(A) = 0,6;\\; P(B) = 0,5;\\; P(A \\cap B) = 0,2$. Khi đó, $A, B$ là hai biến cố " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": "; $P(B \\mid A) = $ " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": " và $P(A \\cup \\overline{B}) = $ " },
+        { "type": "blank", "id": "o3" },
+        { "type": "text", "content": "." }
+      ],
+      "correct_answer": "o1=i2 | o2=i4 | o3=i7",
+      "difficulty": 2,
+      "topic": "Tổ hợp & Xác suất",
+      "explanation": ""
+    },
+    {
+      "question_no": 17,
+      "question_type": "true_false",
+      "question": "Cho phương trình $2\\sin x + \\sin(2x) = 2\\cos x + 2\\sin^2 x$. Xét tính đúng/sai của các mệnh đề sau:",
+      "statements": [
+        { "id": "a", "text": "Phương trình có nghiệm dương bé nhất là $\\dfrac{\\pi}{4}$." },
+        { "id": "b", "text": "Có 4 điểm biểu diễn các họ nghiệm của phương trình trên đường tròn lượng giác." }
+      ],
+      "correct_answer": { "a": true, "b": false },
+      "difficulty": 2,
+      "topic": "Phương trình lượng giác",
+      "explanation": ""
+    },
+    {
+      "question_no": 18,
+      "question_type": "numeric_answer",
+      "question": "Bạn Kỳ muốn làm một chiếc thùng phi bằng tôn hình trụ có dung tích $3\\text{ m}^3$ (bỏ qua bề dày, các vết ghép nối, xem như cả mặt bên, đáy và nắp thùng làm cùng một loại tôn) sao cho tốn ít vật liệu nhất. Bạn Kỳ nên làm thùng phi với chiều cao bằng bao nhiêu cm? (Kết quả làm tròn đến hàng đơn vị)",
+      "correct_answer": "156",
+      "difficulty": 2,
+      "topic": "Hình học không gian & Cực trị",
+      "explanation": ""
+    },
+    {
+      "question_no": 19,
+      "question_type": "numeric_answer",
+      "question": "Cho dãy số $(u_n)$ thỏa mãn: $u_1 = 36$, $u_9 = 211$, $u_n = \\dfrac{1}{n-1}\\sum_{k=1}^{n-1} u_k$ ($\\forall n \\ge 3, n \\in \\mathbb{N}^*$). Khi đó, giá trị của $u_2$ bằng?",
+      "correct_answer": "386",
+      "difficulty": 2,
+      "topic": "Dãy số",
+      "explanation": ""
+    },
+    {
+      "question_no": 20,
+      "question_type": "drag_drop",
+      "question": "Kéo và thả các phương án thích hợp vào chỗ trống:<br>Điểm số trung bình của vận động viên X sau một số lần bắn là 8,58 điểm. Kết quả cụ thể được ghi trong bảng sau, trong đó có hai ô bị mờ không đọc được:<table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th>Điểm số của mỗi lần bắn</th><td>$10$</td><td>$9$</td><td>$8$</td><td>$7$</td><td>$6$</td></tr><tr><th>Số lần bắn tương ứng</th><td>$22$</td><td>$40$</td><td>Ô mờ 1</td><td>$20$</td><td>Ô mờ 2</td></tr></table>",
+      "items": [
+        { "id": "i1", "text": "8" },
+        { "id": "i2", "text": "15" },
+        { "id": "i3", "text": "100" }
+      ],
+      "body": [
+        { "type": "text", "content": "- Ô mờ 1 chứa giá trị là " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": ".<br>- Tổng số lần bắn được ghi lại của vận động viên X đó là " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": "." }
+      ],
+      "correct_answer": "o1=i2 | o2=i3",
+      "difficulty": 2,
+      "topic": "Thống kê",
+      "explanation": ""
+    },
+    {
+      "question_no": 21,
+      "question_type": "drag_drop",
+      "question": "Một công ty chuyên sản xuất nồi cơm điện và họ thấy rằng chi phí để sản xuất ra một chiếc nồi cơm điện KA-20 là 20 USD. Với những đơn hàng không quá 100 chiếc, công ty bán với giá bán lẻ 60 USD cho mỗi chiếc nồi cơm điện KA-20 này. Để khuyến khích người mua với số lượng lớn, công ty giảm giá cho những đơn hàng đặt mua nồi cơm điện KA-20 từ trên 100 chiếc đến dưới 200 chiếc như sau: cứ có $m$ chiếc vượt ngưỡng 100 thì giá của mỗi chiếc trong cả lô hàng giảm đi $0,2m$ so với giá bán lẻ. Những đơn hàng với số lượng lớn hơn, khách hàng sẽ được thỏa thuận trực tiếp với công ty. Kéo và thả các phương án thích hợp vào chỗ trống.",
+      "items": [
+        { "id": "i1", "text": "150" },
+        { "id": "i2", "text": "50" },
+        { "id": "i3", "text": "$80-0,2x$" },
+        { "id": "i4", "text": "$60x - 0,2x^2$" }
+      ],
+      "body": [
+        { "type": "text", "content": "- Nếu khách hàng đặt mua $x$ chiếc nồi cơm điện KA-20 $(100 < x < 200)$ thì giá bán mỗi chiếc trong đơn hàng này là " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": ".<br>- Khi đó, lợi nhuận thu được của công ty trong đơn hàng từ ý a. là " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": ".<br>- Với chính sách như trên, trong những đơn đặt hàng trên 100 chiếc đến dưới 200 chiếc nồi cơm điện KA-20, công ty đạt được lợi nhuận lớn nhất khi đơn hàng có giá bán là " },
+        { "type": "blank", "id": "o3" },
+        { "type": "text", "content": " USD." }
+      ],
+      "correct_answer": "o1=i3 | o2=i4 | o3=i2",
+      "difficulty": 2,
+      "topic": "Toán thực tế & Hàm số bậc hai",
+      "explanation": ""
+    },
+    {
+      "question_no": 22,
+      "question_type": "true_false",
+      "question": "Cho hình chóp $S.ABC$ có đáy là tam giác $ABC$ đều cạnh bằng $a$, $SA \\perp (ABC)$ và $SA = 2a$.<br>[ Ảnh câu số 22 ]<br>Xét tính đúng sai của những khẳng định dưới đây:",
+      "statements": [
+        { "id": "a", "text": "Khoảng cách từ điểm $B$ đến mặt phẳng $(SAC)$ là $\\dfrac{a\\sqrt{3}}{2}$" },
+        { "id": "b", "text": "Khoảng cách từ điểm $A$ đến mặt phẳng $(SBC)$ là $\\dfrac{a\\sqrt{15}}{\\sqrt{19}}$" },
+        { "id": "c", "text": "Khoảng cách giữa hai đường thẳng $AB$ và $SC$ là $\\dfrac{2a\\sqrt{57}}{19}$" }
+      ],
+      "correct_answer": { "a": true, "b": false, "c": true },
+      "difficulty": 3,
+      "topic": "Hình học không gian",
+      "explanation": ""
+    },
+    {
+      "question_no": 23,
+      "question_type": "true_false",
+      "question": "Cho hàm số $f(x) = \\dfrac{(x-2)^{\\lg(x+2)}}{(x+2)^{\\lg(x-2)}}$. Xét tính đúng/sai của các mệnh đề sau:",
+      "statements": [
+        { "id": "a", "text": "Đồ thị hàm số $y = \\lg(f(x))$ cắt trục tung tại duy nhất một điểm." },
+        { "id": "b", "text": "$f(x) = 1$ với $x > 2$." },
+        { "id": "c", "text": "Đồ thị của họ nguyên hàm của hàm số $y = \\int f(x)\\,dx$ luôn song song với đường thẳng $y = x$." }
+      ],
+      "correct_answer": { "a": false, "b": true, "c": false },
+      "difficulty": 2,
+      "topic": "Mũ & Logarit",
+      "explanation": ""
+    },
+    {
+      "question_no": 24,
+      "question_type": "fill_blank",
+      "question": "Trong một cuộc thi nấu ăn của trường, ba bạn Minh, Phong và Hiếu tham gia vòng thi làm bánh. Mỗi thí sinh có 30 phút để hoàn thành một chiếc bánh kem. Xác suất làm xong bánh đúng thời gian quy định của Minh, Phong, Hiếu lần lượt là $x, y$ và $0,2$ $(x < y)$. Biết rằng xác suất để ít nhất một người làm xong bánh đúng giờ là $0,76$ và xác suất để cả ba đều làm xong bánh đúng giờ là $0,04$. Xác suất để có đúng hai người làm xong bánh đúng thời gian là [o1]. Biết rằng các biến cố làm xong bánh đúng thời gian quy định của ba bạn là độc lập với nhau (Điền số thập phân thích hợp vào chỗ trống và dùng dấu phẩy phân cách giữa phần nguyên và phần thập phân)",
+      "correct_answer": "o1=0,26",
+      "accepted_answers": ["0.26"],
+      "difficulty": 2,
+      "topic": "Tổ hợp & Xác suất",
+      "explanation": ""
+    },
+    {
+      "question_no": 25,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Tổng tất cả các nghiệm của phương trình $\\dfrac{1}{2}\\log_{\\sqrt{3}}(x+8) + \\dfrac{1}{4}\\log_9(x-1)^8 = \\log_3(9x)$ là",
+      "options": [
+        { "key": "A", "text": "$4$." },
+        { "key": "B", "text": "$-4 + 6\\sqrt{2}$." },
+        { "key": "C", "text": "$6\\sqrt{2}$." },
+        { "key": "D", "text": "$2$." }
+      ],
+      "correct_answer": "B",
+      "difficulty": 2,
+      "topic": "Mũ & Logarit",
+      "explanation": ""
+    },
+    {
+      "question_no": 26,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Cho hình lăng trụ tam giác đều có cạnh đáy bằng $a$ và chiều cao bằng $8a$. Thể tích khối lăng trụ đã cho bằng",
+      "options": [
+        { "key": "A", "text": "$8a^3\\sqrt{3}.$" },
+        { "key": "B", "text": "$a^3\\sqrt{2}.$" },
+        { "key": "C", "text": "$4a^3\\sqrt{3}.$" },
+        { "key": "D", "text": "$2a^3\\sqrt{3}.$" }
+      ],
+      "correct_answer": "D",
+      "difficulty": 1,
+      "topic": "Hình học không gian",
+      "explanation": ""
+    },
+    {
+      "question_no": 27,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Giá trị lớn nhất của tham số $m$ để phương trình $\\ln\\big(m + \\ln(m + \\cos(3x))\\big) = \\cos(3x)$ có nghiệm thực là?",
+      "options": [
+        { "key": "A", "text": "$1$." },
+        { "key": "B", "text": "$e$." },
+        { "key": "C", "text": "$e - 1$." },
+        { "key": "D", "text": "$e + 1$." }
+      ],
+      "correct_answer": "C",
+      "difficulty": 3,
+      "topic": "Mũ & Logarit",
+      "explanation": ""
+    },
+    {
+      "question_no": 28,
+      "question_type": "fill_blank",
+      "question": "Một chiếc cốc hình trụ có đường kính đáy bằng $7$ (cm), chiều cao $10$ (cm) đang chứa đầy nước. Ta nghiêng cốc cho nước chảy từ từ ra ngoài đến khi mép nước ngang với đường kính của đáy cốc và nước sẽ vừa chạm tới miệng cốc. Khi đó, bề mặt nước trong cốc tạo thành một nửa hình ellipse. Diện tích bề mặt nước lúc đó bằng $a\\pi$, giá trị của $a$ bằng bao nhiêu (làm tròn đến hàng phần trăm)?<br>[ Ảnh câu số 28 ]",
+      "correct_answer": "22,08",
+      "accepted_answers": ["22.08"],
+      "difficulty": 3,
+      "topic": "Hình học không gian",
+      "explanation": ""
+    },
+    {
+      "question_no": 29,
+      "question_type": "true_false",
+      "question": "Cho hàm số $y = f(x)$ là một đa thức bậc năm và có đồ thị đạo hàm như hình minh họa.<br>[ Ảnh câu số 29 ]<br>Xét tính đúng/sai của các mệnh đề sau:",
+      "statements": [
+        { "id": "a", "text": "Hiệu $f(1) - f(0) < 0$." },
+        { "id": "b", "text": "Giá trị của $f''(2) = 0$." },
+        { "id": "c", "text": "Giới hạn $\\lim_{x\\to 3} \\dfrac{f(x) - f(3)}{x - 3} > 0$." }
+      ],
+      "correct_answer": { "a": false, "b": true, "c": false },
+      "difficulty": 2,
+      "topic": "Khảo sát hàm số",
+      "explanation": ""
+    },
+    {
+      "question_no": 30,
+      "question_type": "true_false",
+      "question": "Với mỗi số nguyên dương $n$, đặt $u_n = \\dfrac{n}{\\sqrt{9n^4+1}} + \\dfrac{n}{\\sqrt{9n^4+2}} + \\dots + \\dfrac{n}{\\sqrt{9n^4+n}}$. Mỗi phát biểu sau đây là đúng hay sai?",
+      "statements": [
+        { "id": "a", "text": "$\\lim_{n\\to +\\infty} \\dfrac{n}{\\sqrt{9n^4+1}} = 0$." },
+        { "id": "b", "text": "$\\lim_{n\\to +\\infty} u_n = 0$." },
+        { "id": "c", "text": "Tồn tại vô số số nguyên dương $n$ để $u_n > \\dfrac{10^{50}}{3\\cdot 10^{50}+1}$." }
+      ],
+      "correct_answer": { "a": true, "b": false, "c": true },
+      "difficulty": 3,
+      "topic": "Giới hạn dãy số",
+      "explanation": ""
+    },
+    {
+      "question_no": 31,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Cho đoạn thẳng $AB$ cố định. Tập hợp các điểm $G$ thỏa mãn diện tích $\\triangle GAB$ không đổi là",
+      "options": [
+        { "key": "A", "text": "Mặt nón." },
+        { "key": "B", "text": "Mặt cầu." },
+        { "key": "C", "text": "Đường thẳng." },
+        { "key": "D", "text": "Mặt trụ." }
+      ],
+      "correct_answer": "D",
+      "difficulty": 1,
+      "topic": "Hình học không gian",
+      "explanation": ""
+    },
+    {
+      "question_no": 32,
+      "question_type": "drag_drop",
+      "question": "Kéo và thả các phương án thích hợp vào chỗ trống. Xếp 8 chữ số thuộc dãy \"3; 3; 5; 5; 7; 7; 9; 9\" vào tám ô trống (2 hàng $\\times$ 4 ô).<br>[ Ảnh câu số 32 ]",
+      "items": [
+        { "id": "i1", "text": "2520" },
+        { "id": "i2", "text": "2515" },
+        { "id": "i3", "text": "$\\dfrac{8}{21}$" },
+        { "id": "i4", "text": "$\\dfrac{12}{21}$" },
+        { "id": "i5", "text": "$\\dfrac{43}{105}$" }
+      ],
+      "body": [
+        { "type": "text", "content": "- Số cách sắp xếp là " },
+        { "type": "blank", "id": "o1" },
+        { "type": "text", "content": ".<br>- Xác suất để hai số giống nhau không đứng cạnh nhau (trong cùng 1 hàng) là " },
+        { "type": "blank", "id": "o2" },
+        { "type": "text", "content": "." }
+      ],
+      "correct_answer": "o1=i1 | o2=i5",
+      "difficulty": 3,
+      "topic": "Tổ hợp & Xác suất",
+      "explanation": ""
+    },
+    {
+      "question_no": 33,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Gọi $S$ là tập hợp các giá trị của tham số $m$ để đồ thị $(C)$ của hàm số $y = \\dfrac{2x^2 - 4x + m}{(x-1)^3(x-2)}$ có đúng hai đường tiệm cận. Tổng các phần tử của $S$ bằng",
+      "options": [
+        { "key": "A", "text": "$2$." },
+        { "key": "B", "text": "$0$." },
+        { "key": "C", "text": "$4$." },
+        { "key": "D", "text": "$-2$." }
+      ],
+      "correct_answer": "B",
+      "difficulty": 2,
+      "topic": "Khảo sát hàm số",
+      "explanation": ""
+    },
+    {
+      "question_no": 34,
+      "question_type": "true_false",
+      "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình chữ nhật cạnh $AB = 2a$, $AD = a$. Điểm $H$ nằm trên cạnh $AB$ thỏa mãn $AH = \\dfrac{1}{3}HB$. Hai mặt phẳng $(SHC)$ và $(SHD)$ cùng vuông góc với mặt phẳng đáy. Cho biết $SA = \\dfrac{a\\sqrt{5}}{2}$.<br>[ Ảnh câu số 34 ]<br>Mỗi phát biểu sau đây là đúng hay sai?",
+      "statements": [
+        { "id": "a", "text": "Khoảng cách từ điểm $H$ đến mặt phẳng $(SBC)$ là $\\dfrac{3a}{\\sqrt{13}}$." },
+        { "id": "b", "text": "Cosin góc giữa đường thẳng $SD$ và $(SBC)$ là $\\dfrac{\\sqrt{689}}{39}$." }
+      ],
+      "correct_answer": { "a": true, "b": true },
+      "difficulty": 3,
+      "topic": "Hình học không gian",
+      "explanation": ""
+    },
+    {
+      "question_no": 35,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Có bao nhiêu giá trị thực của $m$ để phương trình:<br>$$(\\sin x - 1)\\left(2\\cos^2 x - (2m+1)\\cos x + m\\right) = 0$$<br>có đúng 4 nghiệm thực phân biệt thuộc đoạn $[0; 2\\pi]$?",
+      "options": [
+        { "key": "A", "text": "$2$." },
+        { "key": "B", "text": "$1$." },
+        { "key": "C", "text": "$4$." },
+        { "key": "D", "text": "$3$." }
+      ],
+      "correct_answer": "A",
+      "difficulty": 3,
+      "topic": "Phương trình lượng giác",
+      "explanation": ""
+    },
+    {
+      "question_no": 36,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Trong không gian $Oxyz$, cho mặt cầu $(S): (x-2)^2 + (y-1)^2 + (z-2)^2 = 16$ và điểm $A(a; 0; 0)$ thuộc trục hoành. Đường thẳng đi qua $A$ tiếp xúc với mặt cầu nếu đường thẳng này có đúng một điểm chung với mặt cầu (điểm này gọi là tiếp điểm). Có bao nhiêu giá trị nguyên âm của $a$ để có hai đường thẳng đi qua $A$ tiếp xúc với mặt cầu và hai đường thẳng này vuông góc nhau?",
+      "options": [
+        { "key": "A", "text": "$1$." },
+        { "key": "B", "text": "$3$." },
+        { "key": "C", "text": "$4$." },
+        { "key": "D", "text": "$2$." }
+      ],
+      "correct_answer": "D",
+      "difficulty": 3,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 37,
+      "question_type": "fill_blank",
+      "question": "Một kiến trúc sư muốn xây dựng 1 tòa nhà biểu tượng độc lạ cho thành phố. Trên bản thiết kế tòa nhà có hình dạng là một khối lăng trụ tam giác đều, có cạnh bên bằng cạnh đáy và dài $300$ mét (tham khảo hình vẽ). Kiến trúc sư muốn xây dựng một cây cầu $MN$ bắc xuyên tòa nhà (điểm đầu thuộc cạnh $A'C$, điểm cuối thuộc cạnh $BC'$) và cây cầu này sẽ được dát vàng với đơn giá $5$ tỷ đồng trên $1$ mét dài. Vì vậy để đáp ứng bài toán kinh tế, kiến trúc sư phải chọn vị trí cây cầu sao cho $MN$ ngắn nhất. Khi đó giá xây cây cầu này hết bao nhiêu tiền? (làm tròn đến hàng phần trăm)<br>[ Ảnh câu số 37 ]",
+      "correct_answer": "670,82",
+      "accepted_answers": ["670.82"],
+      "difficulty": 3,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 38,
+      "question_type": "single_choice",
+      "options_layout": "grid_2",
+      "question": "Trong mặt phẳng với hệ trục tọa độ $Oxy$, cho điểm $A(1; -2)$ và đường thẳng $d: y = 2x - 2$. Biết rằng đường thẳng $\\Delta$ cắt và vuông góc với đường thẳng $d$ tại điểm thuộc trục hoành (tham khảo hình vẽ).<br>[ Ảnh câu số 38 ]<br>Từ điểm $A$ ta lần lượt lấy đối xứng liên tiếp qua các đường thẳng $d$, $\\Delta$ và sau cùng là trục $Oy$ thì thu được điểm $A'''$. Khi ấy tọa độ của điểm $A'''$ chính là",
+      "options": [
+        { "key": "A", "text": "$A'''\\left(-\\dfrac{3}{5}; -\\dfrac{6}{5}\\right).$" },
+        { "key": "B", "text": "$A'''(-1; 1).$" },
+        { "key": "C", "text": "$A'''(1; 2).$" },
+        { "key": "D", "text": "$A'''(-1; 2).$" }
+      ],
+      "correct_answer": "D",
+      "difficulty": 2,
+      "topic": "Hình học tọa độ Oxy",
+      "explanation": ""
+    },
+    {
+      "question_no": 39,
+      "question_type": "single_choice",
+      "options_layout": "horizontal",
+      "question": "Trong không gian $Oxyz$ cho tam giác $ABC$, biết rằng ba điểm $M(2; 1; -1)$, $N(-2; 3; 1)$, $P(1; 0; 3)$ lần lượt là trung điểm của $AB, BC, AC$. Tọa độ của điểm $A$ là",
+      "options": [
+        { "key": "A", "text": "$A(5; -2; 1).$" },
+        { "key": "B", "text": "$A(5; 2; -1).$" },
+        { "key": "C", "text": "$A(-5; -2; 1).$" },
+        { "key": "D", "text": "$A(5; -2; -1).$" }
+      ],
+      "correct_answer": "A",
+      "difficulty": 1,
+      "topic": "Tọa độ Oxyz",
+      "explanation": ""
+    },
+    {
+      "question_no": 40,
+      "question_type": "numeric_answer",
+      "question": "Đặt $\\alpha = \\sqrt[60]{4} - 1$ và $\\beta_n = C_n^1 + C_n^2\\alpha + C_n^3\\alpha^2 + \\dots + C_n^n\\alpha^{n-1}$. Hiệu $\\beta_{301} - \\beta_{300}$ bằng?",
+      "correct_answer": "1024",
+      "difficulty": 3,
+      "topic": "Nhị thức Newton & Tổ hợp",
+      "explanation": ""
+    }
+  ]
+}

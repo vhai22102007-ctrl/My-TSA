@@ -1,0 +1,646 @@
+{
+  "section_id": "science",
+  "groups": [
+    {
+      "title": "TỤ ĐIỆN",
+      "topic": "Vật lí",
+      "difficulty": 2,
+      "passage": "Tụ điện là một linh kiện điện tử gồm 2 vật dẫn đặt gần nhau (gọi là 2 bản tụ) và ngăn cách nhau bởi môi trường cách điện (điện môi). Trong mạch điện, tụ điện có 2 vai trò chính:<br>- Tích điện: Để tích điện cho tụ điện, người ta nối 2 bản tụ điện với một nguồn điện một chiều. Bản nối với cực dương sẽ tích điện dương, bản nối với cực âm sẽ tích điện âm. Lúc này, điện tích ở 2 bản tụ điện trái dấu nhau nhưng có độ lớn bằng nhau.<br>- Phóng điện: Khi nối 2 bản tụ điện với một bóng đèn, ta sẽ thấy đèn phát sáng và điện tích trong tụ điện giảm nhanh.<br>Đại lượng đặc trưng cho khả năng tích điện của tụ là điện dung, ký hiệu $C$ (đơn vị là fara - $F$), được xác định bởi công thức $C = \\dfrac{Q}{U}$, và năng lượng điện trong tụ điện được tính bằng công thức: $W = 0,5 \\cdot C \\cdot U^2$ (trong đó $Q$ là điện tích (đơn vị là coulomb - $C$) và $U$ là hiệu điện thế ($V$)). Ngoài những tụ điện thông dụng trong mạch điện gia đình, người ta còn tạo ra loại tụ điện xoay - loại tụ điện có thể thay đổi giá trị điện dung.<br>Trong mạch điện, tụ điện có nhiều ứng dụng quan trọng: lọc nhiễu, tích và xả năng lượng, tạo dao động trong các mạch vô tuyến, hoặc khởi động động cơ điện xoay chiều. Ngoài ra, nhờ khả năng nạp và phóng điện nhanh, tụ điện còn được ứng dụng trong camera, máy xung laser và thậm chí cả xe điện hiện đại.<br>[ Ảnh bài đọc 1 - Một số tụ điện phổ biến ]",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "question": "Với cách sắp xếp nào dưới đây, ta thu được một tụ điện?",
+          "options": [
+            { "key": "A", "text": "Hai lớp sứ, ở giữa là nước muối loãng." },
+            { "key": "B", "text": "Hai bản nhôm, ở giữa là dung dịch nước vôi trong." },
+            { "key": "C", "text": "Hai lá sắt, ở giữa là nước cất." },
+            { "key": "D", "text": "Hai tờ giấy, ở giữa là một khối đồng." }
+          ],
+          "correct_answer": "C",
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "true_false",
+          "question": "Chọn đúng hoặc sai cho mỗi nhận định dưới đây:",
+          "statements": [
+            { "id": "a", "text": "Tụ xoay là tụ điện có khả năng biến đổi dòng điện một chiều thành dòng điện xoay chiều." },
+            { "id": "b", "text": "Với mỗi tụ điện, điện dung tỉ lệ thuận với điện tích của tụ và tỉ lệ nghịch với hiệu điện thế ở hai bản tụ." },
+            { "id": "c", "text": "Hai chức năng chính của tụ điện là tích điện và phóng điện." },
+            { "id": "d", "text": "Tụ điện có chức năng quan trọng trong các thiết bị điện." }
+          ],
+          "correct_answer": { "a": false, "b": false, "c": true, "d": true },
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "multiple_choice",
+          "question": "Một học sinh được cung cấp một nguồn điện, một tụ điện và một động cơ cánh quạt nhỏ. Theo yêu cầu của giáo viên, các học sinh cần làm cánh quạt quay mà không nối trực tiếp động cơ với nguồn điện. Chọn tất cả các phương án đúng dưới đây:",
+          "options": [
+            { "key": "A", "text": "Khi mắc thêm một điện trở nối tiếp với động cơ, động cơ sẽ quay mạnh hơn khi được gắn với nguồn điện." },
+            { "key": "B", "text": "Có thể xảy ra trường hợp cánh quạt không quay dù cách thực hiện yêu cầu của học sinh là đúng." },
+            { "key": "C", "text": "Cách làm đúng là nối cánh quạt với tụ điện để tụ xả năng lượng điện làm cánh quạt quay, sau đó nạp lại tụ điện bằng nguồn điện." },
+            { "key": "D", "text": "Với động cơ có công suất khoảng $2\\text{ W}$, và một tụ điện có ghi $4700\\mu\\text{F} - 16\\text{V}$, năng lượng của tụ điện khi được nạp đầy bằng năng lượng cánh quạt tiêu thụ trong khoảng $0,3$ giây khi hoạt động bình thường." }
+          ],
+          "correct_answer": "B, C, D",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "fill_blank",
+          "question": "Với tụ điện phẳng có cấu tạo đặc biệt, ta có công thức tính điện dung của tụ như sau:<br>$$C = \\dfrac{\\varepsilon\\varepsilon_0 S}{d} = \\dfrac{\\varepsilon S}{4\\pi k d}$$<br>Trong đó:<br>- $S$: diện tích của một bản tụ $(\\text{m}^2)$<br>- $k = 9\\cdot 10^9 \\dfrac{\\text{N}\\cdot\\text{m}^2}{\\text{C}^2}$<br>- $d$: khoảng cách giữa 2 bản tụ $(\\text{m})$<br>- $\\varepsilon$: hằng số điện môi.<br>Giả sử một tụ điện đơn giản được làm từ 2 bản tụ hình vuông cạnh là $20\\text{ cm}$ nhúng chìm trong dầu $(\\varepsilon = 4)$ đặt cách xa nhau $30\\text{ cm}$. Điện dung của tụ điện này bằng [o1] $\\text{pF}$ (làm tròn đến 1 chữ số thập phân).",
+          "correct_answer": "o1=4,7",
+          "accepted_answers": ["4.7"],
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "numeric_answer",
+          "question": "Bộ tụ điện trong bóng đèn của máy quay có điện dung $1000\\mu\\text{C}$ được tích đầy điện ở hiệu điện thế $370\\text{V}$. Khi chụp ảnh, bóng đèn nháy sáng trong thời gian $5\\text{ms}$. Công suất phóng điện của tụ là bao nhiêu $\\text{W}$?",
+          "correct_answer": "13690",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "ẢNH HƯỞNG CỦA CHẤT XÚC TÁC ĐẾN TỐC ĐỘ PHẢN ỨNG HÓA HỌC",
+      "topic": "Hóa học",
+      "difficulty": 2,
+      "passage": "Các yếu tố làm tăng tốc độ phản ứng bao gồm nồng độ (đối với dung dịch), áp suất (đối với chất khí), nhiệt độ, diện tích tiếp xúc của các chất và chất xúc tác. Trong đó, chất xúc tác là yếu tố khác với các yếu tố còn lại. Khi tăng 4 yếu tố còn lại thì tốc độ phản ứng tăng còn đối với chất xúc tác thì sự có mặt của nó làm cho tốc độ phản ứng tăng mà khối lượng và bản chất của nó không bị thay đổi sau khi phản ứng kết thúc.<br>Chất xúc tác có thể được chia thành hai nhóm chính: chất xúc tác đồng thể và chất xúc tác dị thể. Trong một phản ứng dị thể, chất xúc tác ở một pha khác (rắn, lỏng hoặc khí) so với các chất phản ứng. Trong một phản ứng đồng thể, chất xúc tác ở cùng pha với các chất phản ứng. Các xúc tác dị thể đều trải qua giai đoạn giống nhau.<br>Học sinh làm thí nghiệm chuyển hóa propanol thành propene sử dụng xúc tác là bột nhôm, sau đó tiếp tục chuyển hóa propene thành propanol với xúc tác là palladium.<br><strong>Thí nghiệm 1:</strong><br>Hai ống tiêm thủy tinh được nối với ống xúc tác có chứa bột nhôm (Hình 1). Ống tiêm có thể tích $1\\text{ ml}$ chứa đầy $1\\text{ ml}$ propanol. Tiếp theo, thiết bị được giữ trên ngọn lửa của đèn đốt và ống xúc tác bột nhôm được làm nóng nhẹ trong khi propanol lỏng được đưa từ từ vào ống xúc tác. Chất lỏng chảy qua ống cho đến khi chạm vào vùng nóng, sau đó nó bay hơi, bị hấp phụ bởi chất xúc tác và thoát ra khỏi ống xúc tác dưới dạng khí propene vào ống tiêm thu khí có thể tích là $60\\text{ ml}$. Quy trình được lặp lại với lượng propanol và bột nhôm khác nhau và lượng propene dạng khí thu được được ghi lại (Bảng 1).<br>[ Ảnh bài đọc 2 - Hình 1: Mô hình thí nghiệm 1 ]<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"4\">Bảng 1. Kết quả của thí nghiệm</th></tr><tr><th>Thử nghiệm</th><th>Thể tích của propanol (mL)</th><th>Khối lượng của hạt nhôm (g)</th><th>Thể tích của propen (mL)</th></tr><tr><td>$1$</td><td>$1$</td><td>$1,75$</td><td>$58$</td></tr><tr><td>$2$</td><td>$1$</td><td>$1$</td><td>$49$</td></tr><tr><td>$3$</td><td>$0,5$</td><td>$1,75$</td><td>$28$</td></tr><tr><td>$4$</td><td>$0,75$</td><td>$1,75$</td><td>$45$</td></tr></table><br><strong>Thí nghiệm 2:</strong><br>Một ống tiêm chất phản ứng chứa đầy thể tích hydrogen và propene bằng nhau. Ống tiêm chất phản ứng và ống tiêm thu sản phẩm được nối với ống xúc tác chứa đầy palladium rắn như trong hình 2. Sau đó hỗn hợp hydrogen - propene được truyền từ từ qua chất xúc tác, phản ứng xảy ra và propane được thu vào ống tiêm thu. Quy trình được lặp lại nhiều lần, thay đổi khoảng thời gian chất phản ứng được truyền qua chất xúc tác. Kết quả được thể hiện ở bảng 2.<br>[ Ảnh bài đọc 2 - Hình 2: Mô hình thí nghiệm 2 ]<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"5\">Bảng 2. Kết quả thực hiện thí nghiệm</th></tr><tr><th>Thử nghiệm</th><th>Thể tích của hiđro (mL)</th><th>Thể tích của propen (g)</th><th>Thời gian chất phản ứng đi qua chất xúc tác (giây)</th><th>Thể tích của ống sản phẩm (mL)</th></tr><tr><td>$1$</td><td>$30$</td><td>$30$</td><td>$60$</td><td>$56$</td></tr><tr><td>$2$</td><td>$30$</td><td>$30$</td><td>$45$</td><td>$52$</td></tr><tr><td>$3$</td><td>$30$</td><td>$30$</td><td>$30$</td><td>$49$</td></tr><tr><td>$4$</td><td>$30$</td><td>$30$</td><td>$15$</td><td>$0$</td></tr></table>",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "question": "Điều nào sau đây mô tả đúng nhất điều gì đã xảy ra với ống tiêm $60\\text{ml}$ trong thí nghiệm 1? Khi bơm propanol vào ống xúc tác, khoảng cách từ đầu pittông đến đầu ống tiêm là:",
+          "options": [
+            { "key": "A", "text": "giảm chậm trong 30 giây." },
+            { "key": "B", "text": "tăng ngay lập tức, sau đó giảm dần khi phản ứng xảy ra." },
+            { "key": "C", "text": "giữ nguyên cho đến khi xảy ra phản ứng rồi giảm dần." },
+            { "key": "D", "text": "giữ nguyên cho đến khi xảy ra phản ứng và sau đó tăng lên." }
+          ],
+          "correct_answer": "D",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "drag_drop",
+          "question": "Kéo thả số thứ tự phù hợp của mỗi giai đoạn trong phản ứng xúc tác dị thể",
+          "items": [
+            { "id": "i1", "text": "1" },
+            { "id": "i2", "text": "2" },
+            { "id": "i3", "text": "3" },
+            { "id": "i4", "text": "4" }
+          ],
+          "body": [
+            { "type": "text", "content": "Các giai đoạn của phản ứng có xúc tác dị thể đều trải qua các giai đoạn giống nhau:<br>- Giai đoạn " },
+            { "type": "blank", "id": "o1" },
+            { "type": "text", "content": ": Có một số loại tương tác giữa bề mặt chất xúc tác và các phân tử chất phản ứng, khiến chúng phản ứng mạnh hơn.<br>- Giai đoạn " },
+            { "type": "blank", "id": "o2" },
+            { "type": "text", "content": ": Phản ứng xảy ra.<br>- Giai đoạn " },
+            { "type": "blank", "id": "o3" },
+            { "type": "text", "content": ": Một hoặc nhiều chất phản ứng được hấp phụ lên bề mặt chất xúc tác.<br>- Giai đoạn " },
+            { "type": "blank", "id": "o4" },
+            { "type": "text", "content": ": Các phân tử sản phẩm được giải hấp, nghĩa là các phân tử sản phẩm bị tách ra khỏi chất xúc tác." }
+          ],
+          "correct_answer": "o1=i2 | o2=i3 | o3=i1 | o4=i4",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "fill_blank",
+          "question": "Điền vào ô trống 1 giá trị thích hợp:<br>Dựa vào khái niệm về xúc tác đồng thể và xúc tác dị thể của ngữ liệu, hãy điền số 1 vào bên cạnh nếu phản ứng có sự tham gia của xúc tác đồng thể, điền số 2 nếu phản ứng có sự tham gia của xúc tác dị thể.<br>- Phản ứng tách nước ethanol (dạng hơi) với xúc tác $Al_2O_3$: [o1]<br>- Phản ứng hydrate hóa ethylene bằng xúc tác $H_3PO_4$: [o2]<br>- Phản ứng cộng hydrogen vào ethylene với xúc tác Nickel: [o3]<br>- Phản ứng ester hóa giữa methyl alcohol và acetic acid, xúc tác là sulfuric acid đặc: [o4]",
+          "correct_answer": "o1=2 | o2=2 | o3=2 | o4=1",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "multiple_choice",
+          "question": "Chọn tất cả đáp án đúng dưới đây:<br>Từ những thí nghiệm trên, có thể kết luận được rằng:",
+          "options": [
+            { "key": "A", "text": "Thời gian chất phản ứng đi qua chất xúc tác đồng biến với lượng sản phẩm thu được." },
+            { "key": "B", "text": "Để có phản ứng, chất xúc tác cần tồn tại dưới dạng khác thể tồn tại của chất phản ứng." },
+            { "key": "C", "text": "Chất xúc tác giúp phản ứng xảy ra mà không cần điều kiện nào khác." },
+            { "key": "D", "text": "Chất xúc tác được bảo toàn trong phản ứng." }
+          ],
+          "correct_answer": "A, D",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "true_false",
+          "question": "Những nhận định dưới đây là đúng hay sai?",
+          "statements": [
+            { "id": "a", "text": "Trong thí nghiệm 2, propane được tạo ra ở giai đoạn 2." },
+            { "id": "b", "text": "Trong thí nghiệm 1, sau phản ứng có bột nhôm ở ống tiêm thu sản phẩm." },
+            { "id": "c", "text": "Từ kết quả của thí nghiệm 2, có thể dự đoán rằng khi thời gian chất phản ứng đi qua chất xúc tác là 10 giây, thể tích của piston chứa sản phẩm sẽ nhỏ hơn $49\\text{ml}$." }
+          ],
+          "correct_answer": { "a": false, "b": false, "c": true },
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "ĐỘT BIẾN TẠO RA BIẾN DỊ",
+      "topic": "Sinh học",
+      "difficulty": 2,
+      "passage": "Đột biến là những biến đổi xảy ra trong vật chất di truyền ($ADN$ hoặc nhiễm sắc thể) làm xuất hiện các allele mới từ đó sẽ xuất hiện kiểu gene và kiểu hình mới. Đây là nguồn cung cấp nguyên liệu sơ cấp cho tiến hóa và chọn giống. Mặc dù phần lớn đột biến là có hại hoặc trung tính, nhưng những đột biến có lợi sẽ được chọn lọc tự nhiên giữ lại, góp phần hình thành sự đa dạng sinh học và tiến hóa của loài.<br>Hình dưới đây minh họa cách đột biến và sinh sản hữu tính tương tác để tạo ra biến dị di truyền, từ đó dẫn đến sự lan rộng của các đặc điểm có lợi trong quần thể. Được biết dấu $X$ thể hiện cá thể đó sẽ không có khả năng sống sót.<br>[ Ảnh bài đọc 3 - Hình 1: Cơ chế đột biến tạo ra biến dị ]",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "fill_blank",
+          "question": "Điền từ thích hợp vào ô trống.<br>Bản chất của đột biến là những biến đổi xảy ra trong vật chất di truyền làm xuất hiện các [o1] mới.",
+          "correct_answer": "o1=allele",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Nhận định sau đây là đúng hay sai?<br>Phần lớn các đột biến xảy ra trong vật chất di truyền đều mang lại lợi thế sinh tồn, qua đó trực tiếp thúc đẩy sự tiến hóa của loài.",
+          "options": [
+            { "key": "A", "text": "Đúng" },
+            { "key": "B", "text": "Sai" }
+          ],
+          "correct_answer": "B",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "single_choice",
+          "options_layout": "grid_2",
+          "question": "Ngoài nhân tố tiến hóa đột biến thì Hình 1 còn mô tả thêm một nhân tố nổi bật khác là?",
+          "options": [
+            { "key": "A", "text": "Phiêu bạt di truyền." },
+            { "key": "B", "text": "Giao phối không ngẫu nhiên." },
+            { "key": "C", "text": "Chọn lọc tự nhiên." },
+            { "key": "D", "text": "Di - nhập cư." }
+          ],
+          "correct_answer": "C",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "single_choice",
+          "question": "Dựa vào Hình 1, một bạn học sinh kết luận: “những cá thể ở thế hệ (II) có khả năng thích nghi tốt hơn với môi trường hiện tại so với cá thể A”. Kết luận của bạn học sinh là đúng hay sai, tại sao?",
+          "options": [
+            { "key": "A", "text": "Đúng, vì tất cả các cá thể ở thế hệ (II) mang đột biến nên có khả năng thích nghi tốt hơn so với các cá thể A" },
+            { "key": "B", "text": "Sai, vì đột biến chỉ tạo ra các allele mới, không phải tất cả đột biến đều có lợi; hình cho thấy chỉ một số cá thể (màu đậm) mang đột biến có lợi sống sót và sinh sản nhiều hơn, trong khi nhiều cá thể khác bị chết" },
+            { "key": "C", "text": "Đúng, vì ở thế hệ (II) các cá thể đều có sự sống sót còn các cá thể A không có mặt nên có thể nói cá thể ở thế hệ (II) thích nghi tốt hơn các cá thể A" },
+            { "key": "D", "text": "Sai, vì đột biến phần lớn là có hại nên thế hệ (II) sẽ thích nghi kém hơn các cá thể A" }
+          ],
+          "correct_answer": "B",
+          "difficulty": 2,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "drag_drop",
+          "question": "Kéo thả đáp án chính xác vào ô trống.",
+          "items": [
+            { "id": "i1", "text": "có lợi" },
+            { "id": "i2", "text": "sống sót" }
+          ],
+          "body": [
+            { "type": "text", "content": "Sự gia tăng số lượng của nhóm cá thể màu sẫm ở thế hệ (II) minh chứng cho việc chúng mang đột biến " },
+            { "type": "blank", "id": "o1" },
+            { "type": "text", "content": ", giúp chúng có nhiều khả năng " },
+            { "type": "blank", "id": "o2" },
+            { "type": "text", "content": " và tiếp tục sinh sản." }
+          ],
+          "correct_answer": "o1=i1 | o2=i2",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "ẢNH HƯỞNG CỦA CHẤT TAN ĐẾN NHIỆT ĐỘ SÔI VÀ NHIỆT ĐỘ ĐÔNG ĐẶC CỦA NƯỚC",
+      "topic": "Hóa học",
+      "difficulty": 2,
+      "passage": "Các thí nghiệm sau đây đã được thực hiện để khảo sát ảnh hưởng của việc thêm các chất hòa tan khác nhau với số lượng khác nhau đến nhiệt độ sôi và nhiệt độ đông đặc của $H_2O$. Biết rằng, ở áp suất khí quyển, $H_2O$ tinh khiết đóng băng ở $0^\\circ\\text{C}$ và sôi ở $100^\\circ\\text{C}$.<br><strong>Thí nghiệm 1:</strong> Một sinh viên hòa tan $0,01\\text{ mol}$ sodium chloride ($NaCl$) vào $100\\text{ g } H_2O$. Khi $NaCl$ hòa tan trong $H_2O$ thì $1\\text{ mol}$ phân tử $NaCl$ phân li ra $2\\text{ mol}$ ion trong dung dịch (gồm $1\\text{ mol}$ ion sodium ($Na^+$) và $1\\text{ mol}$ ion chloride ($Cl^-$)) theo phương trình điện li sau:<br>$$NaCl \\longrightarrow Na^+ + Cl^-$$<br>Sau khi $NaCl$ tan hết, tiến hành xác định nhiệt độ đông đặc của dung dịch. Quy trình này được lặp lại bằng cách sử dụng các lượng sodium chloride ($NaCl$) và sucrose ($C_{12}H_{22}O_{11}$) khác nhau. Trong đó, sucrose là chất không điện li (không phân li ra ion). Kết quả được thể hiện trong Bảng 1.<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"4\">Bảng 1. Nhiệt độ đông đặc của dung dịch khi thêm $NaCl$ và $C_{12}H_{22}O_{11}$ với lượng khác nhau</th></tr><tr><th>Thử nghiệm</th><th>Chất thêm vào trong $H_2O$</th><th>Lượng chất thêm vào (mol)</th><th>Nhiệt độ đông đặc ($^\\circ\\text{C}$)</th></tr><tr><td>$1$</td><td>$NaCl$</td><td>$0,01$</td><td>$-0,3$</td></tr><tr><td>$2$</td><td>$NaCl$</td><td>$0,05$</td><td>$-1,7$</td></tr><tr><td>$3$</td><td>$NaCl$</td><td>$0,1$</td><td>$-3,4$</td></tr><tr><td>$4$</td><td>$NaCl$</td><td>$0,2$</td><td>$-6,9$</td></tr><tr><td>$5$</td><td>Sucrose</td><td>$0,01$</td><td>$-0,2$</td></tr><tr><td>$6$</td><td>Sucrose</td><td>$0,05$</td><td>$-1,0$</td></tr><tr><td>$7$</td><td>Sucrose</td><td>$0,1$</td><td>$-2,1$</td></tr><tr><td>$8$</td><td>Sucrose</td><td>$0,2$</td><td>$-4,6$</td></tr><tr><td colspan=\"4\"><em>Lưu ý: Nhiệt độ đông đặc được đo ở áp suất khí quyển.</em></td></tr></table><br><strong>Thí nghiệm 2:</strong> Một sinh viên hòa tan $0,01\\text{ mol } NaCl$ vào $100\\text{ g } H_2O$. Tiến hành xác định nhiệt độ sôi của dung dịch khi $NaCl$ đã tan hết. Quy trình này được lặp lại bằng cách sử dụng các lượng $NaCl$ khác nhau. Kết quả được thể hiện trong Bảng 2.<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"3\">Bảng 2. Nhiệt độ sôi của dung dịch khi thêm $NaCl$ với các lượng khác nhau</th></tr><tr><th>Thử nghiệm</th><th>Lượng $NaCl$ thêm vào (mol)</th><th>Nhiệt độ sôi ($^\\circ\\text{C}$)</th></tr><tr><td>$9$</td><td>$0,01$</td><td>$100,1$</td></tr><tr><td>$10$</td><td>$0,05$</td><td>$100,5$</td></tr><tr><td>$11$</td><td>$0,1$</td><td>$101,0$</td></tr><tr><td>$12$</td><td>$0,2$</td><td>$102,0$</td></tr><tr><td colspan=\"3\"><em>Lưu ý: Nhiệt độ sôi được đo ở áp suất khí quyển.</em></td></tr></table>",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Chất điện li là những chất khi tan trong nước phân li ra ion. Ví dụ về chất điện li mạnh là",
+          "options": [
+            { "key": "A", "text": "$Na_2SO_4.$" },
+            { "key": "B", "text": "$C_6H_{12}O_6.$" },
+            { "key": "C", "text": "$CH_3COOH.$" },
+            { "key": "D", "text": "$C_2H_5OH.$" }
+          ],
+          "correct_answer": "A",
+          "difficulty": 1,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "true_false",
+          "question": "Chọn đúng hoặc sai cho các mệnh đề sau:",
+          "statements": [
+            { "id": "a", "text": "Ở áp suất khí quyển, khi cho thêm $0,05\\text{ mol}$ sucrose vào $100\\text{ g } H_2O$, nhiệt độ đông đặc của nước tăng thêm $1^\\circ\\text{C}$." },
+            { "id": "b", "text": "Ở bảng 2, có thể dự đoán dưới áp suất khí quyển, nhiệt độ sôi của nước sẽ tăng thêm $3^\\circ\\text{C}$ khi cho thêm $0,3\\text{ g}$ muối vào $100\\text{ g}$ nước." },
+            { "id": "c", "text": "Từ thí nghiệm trên, ta kết luận rằng chỉ những hợp chất ion khi hòa tan vào trong nước mới có thể làm thay đổi nhiệt độ sôi của nước." },
+            { "id": "d", "text": "Với cùng một lượng mol chất, $NaCl$ làm nhiệt độ đông đặc của nước giảm sâu hơn so với sucrose." }
+          ],
+          "correct_answer": { "a": false, "b": false, "c": false, "d": true },
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "fill_blank",
+          "question": "Điền 1 từ/cụm từ có trong ngữ liệu thích hợp cho cả 2 chỗ trống dưới đây:<br>Dựa trên kết quả của thí nghiệm 1, ta thấy rằng chất [o1] như $NaCl$ làm nhiệt độ đông đặc của nước bị thay đổi nhiều hơn các chất không [o2] như sucrose.",
+          "correct_answer": "o1=điện li | o2=điện li",
+          "difficulty": 1,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "single_choice",
+          "options_layout": "grid_2",
+          "question": "Dựa vào thông tin này, hãy trả lời câu hỏi số 19 và 20 sau đây: Biết rằng độ giảm nhiệt độ đông đặc, độ tăng nhiệt độ sôi có liên quan đến số lượng ion mà chất hòa tan đó phân li ra. Nếu thay $NaCl$ bằng $MgCl_2$ (giả sử điện li hoàn toàn, thay thế cùng 1 lượng mol 2 chất), thì nhiệt độ đông đặc sẽ thay đổi như thế nào?",
+          "options": [
+            { "key": "A", "text": "Giảm ít hơn so với $NaCl$." },
+            { "key": "B", "text": "Giảm mạnh hơn so với $NaCl$." },
+            { "key": "C", "text": "Giảm bằng so với $NaCl$." },
+            { "key": "D", "text": "Không thay đổi so với nước tinh khiết." }
+          ],
+          "correct_answer": "B",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "single_choice",
+          "options_layout": "grid_2",
+          "question": "Hãy dự đoán nếu hòa tan hoàn toàn $10\\text{ g } CaCl_2$ vào $100\\text{ g}$ nước, nhiệt độ đông đặc của dung dịch lúc đó sẽ nằm ở khoảng nào?",
+          "options": [
+            { "key": "A", "text": "Dưới $-1,7^\\circ\\text{C}$." },
+            { "key": "B", "text": "Từ $-3,4^\\circ\\text{C}$ đến $-6,9^\\circ\\text{C}$." },
+            { "key": "C", "text": "Từ $-1,7^\\circ\\text{C}$ đến $-3,4^\\circ\\text{C}$." },
+            { "key": "D", "text": "Dưới $-6,9^\\circ\\text{C}$." }
+          ],
+          "correct_answer": "B",
+          "difficulty": 3,
+          "topic": "Hóa học",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "QUÁ TRÌNH CHUYỂN ĐỘNG VỚI GIA TỐC KHÔNG ĐỔI",
+      "topic": "Vật lí",
+      "difficulty": 2,
+      "passage": "Thí nghiệm sau đây nghiên cứu về quá trình chuyển động với gia tốc không đổi của các vật.<br>[ Ảnh bài đọc 5 - Hình 1: Mô hình ròng rọc vật X và vật Y ]<br><em>Nghiên cứu 1:</em> Bố trí thí nghiệm như hình vẽ, hai vật có khối lượng lần lượt là $m_X, m_Y$. Kéo vật $X$ xuống và giữ cố định để $Y$ cao hơn sàn $1,5\\text{m}$. Sau đó thả cho $X$ chuyển động, đo lực tác dụng lên sợi dây và thời gian để $Y$ rơi xuống sàn. Sợi dây có khối lượng không đáng kể và không dãn. Kết quả được cho trong bảng 1:<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"5\">Bảng 1</th></tr><tr><th>Lần</th><th>$m_X$ (kg)</th><th>$m_Y$ (kg)</th><th>$F$ (N)</th><th>$t$ (s)</th></tr><tr><td>$1$</td><td>$0,2$</td><td>$0,2$</td><td>$1,96$</td><td>Không rơi</td></tr><tr><td>$2$</td><td>$0,2$</td><td>$0,4$</td><td>$2,61$</td><td>$0,96$</td></tr><tr><td>$3$</td><td>$0,2$</td><td>$0,6$</td><td>$2,94$</td><td>$0,78$</td></tr><tr><td>$4$</td><td>$0,2$</td><td>$0,8$</td><td>$3,14$</td><td>$0,71$</td></tr><tr><td>$5$</td><td>$0,4$</td><td>$0,4$</td><td>$3,92$</td><td>Không rơi</td></tr><tr><td>$6$</td><td>$0,4$</td><td>$0,6$</td><td>$4,7$</td><td>$1,24$</td></tr><tr><td>$7$</td><td>$0,4$</td><td>$0,8$</td><td>$5,23$</td><td>$0,96$</td></tr><tr><td>$8$</td><td>$0,6$</td><td>$0,6$</td><td>$5,88$</td><td>Không rơi</td></tr><tr><td>$9$</td><td>$0,6$</td><td>$0,8$</td><td>$6,72$</td><td>$1,46$</td></tr><tr><td>$10$</td><td>$0,8$</td><td>$0,8$</td><td>$7,84$</td><td>Không rơi</td></tr></table><br><em>Nghiên cứu 2:</em> Thực hiện tính toán để xác định gia tốc chuyển động của vật $Y$ từ kết quả về thời gian rơi $t(\\text{s})$ được cho trong bảng 1. Kết quả được ghi lại trong bảng 2.<br><table border=\"1\" style=\"border-collapse:collapse;width:100%;margin:10px 0;text-align:center;\"><tr><th colspan=\"4\">Bảng 2</th></tr><tr><th>Lần</th><th>$a\\text{ (m/s}^2\\text{)}$</th><th>Lần</th><th>$a\\text{ (m/s}^2\\text{)}$</th></tr><tr><td>$1$</td><td>$0$</td><td>$6$</td><td>$1,96$</td></tr><tr><td>$2$</td><td>$3,27$</td><td>$7$</td><td>$3,27$</td></tr><tr><td>$3$</td><td>$4,9$</td><td>$8$</td><td>$0$</td></tr><tr><td>$4$</td><td>$5,88$</td><td>$9$</td><td>$1,4$</td></tr><tr><td>$5$</td><td>$0$</td><td>$10$</td><td>$0$</td></tr></table>",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Giả sử rằng trong Nghiên cứu 1, một thử nghiệm đã được thực hiện trong đó Khối $Y$ được kéo xuống và sau đó được thả ra khi Khối $X$ ở độ cao $1,5\\text{m}$ so với mặt sàn. Giả sử thêm rằng trong thử nghiệm này, $m_X$ là $0,8\\text{kg}$ và $m_Y$ là $0,6\\text{kg}$. Lực tác dụng lên sợi dây trong thử nghiệm này rất có thể gần với giá trị nào sau đây nhất?",
+          "options": [
+            { "key": "A", "text": "$3\\text{N}$" },
+            { "key": "B", "text": "$5\\text{N}$" },
+            { "key": "C", "text": "$7\\text{N}$" },
+            { "key": "D", "text": "$3\\text{N}$" }
+          ],
+          "correct_answer": "C",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "single_choice",
+          "question": "Giả sử, $X$ được thả xuống đến khi $Y$ ở độ cao $100\\text{cm}$ so với sàn. Liệu các giá trị của $t$ được ghi trong Nghiên cứu 1 có nhiều khả năng lớn hơn hoặc nhỏ hơn giá trị trong Bảng 1 không?",
+          "options": [
+            { "key": "A", "text": "Lớn hơn, vì Khối $Y$ sẽ rơi một khoảng cách xa hơn." },
+            { "key": "B", "text": "Lớn hơn, vì Khối $Y$ sẽ rơi ở khoảng cách ngắn hơn." },
+            { "key": "C", "text": "Ít hơn, vì Khối $Y$ sẽ rơi một khoảng cách xa hơn." },
+            { "key": "D", "text": "Ít hơn, vì Khối $Y$ sẽ rơi ở khoảng cách ngắn hơn." }
+          ],
+          "correct_answer": "D",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "multiple_choice",
+          "question": "Khi khối lượng $X$ được giữ cố định và khối lượng $Y$ tăng lên thì các giá trị nào sau đây cũng tăng lên:",
+          "options": [
+            { "key": "A", "text": "lực tác dụng $F$" },
+            { "key": "B", "text": "gia tốc chuyển động" },
+            { "key": "C", "text": "thời gia $Y$ rơi xuống" }
+          ],
+          "correct_answer": "A, B",
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "fill_blank",
+          "question": "Điền từ/cụm từ thích hợp vào mỗi chỗ trống:<br>Xét trong thử nghiệm khối lượng $X$ và $Y$ khác nhau. Lấy mốc thế năng là mặt đất, khi vật $X$ được thả ra thì thế năng của vật $Y$ sẽ [o1] dần vì [o2] của vật $Y$ đang giảm dần.",
+          "correct_answer": "o1=giảm | o2=độ cao",
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "drag_drop",
+          "question": "Kéo thả cụm từ thích hợp vào chỗ trống:",
+          "items": [
+            { "id": "i1", "text": "tăng" },
+            { "id": "i2", "text": "giảm" },
+            { "id": "i3", "text": "không đổi" }
+          ],
+          "body": [
+            { "type": "text", "content": "Giả sử mốc thế năng lấy ở mặt sàn. Trong quá trình chuyển động đi xuống của vật $Y$, động năng của vật $Y$ sẽ " },
+            { "type": "blank", "id": "o1" },
+            { "type": "text", "content": " và thế năng hấp dẫn của vật sẽ " },
+            { "type": "blank", "id": "o2" },
+            { "type": "text", "content": "." }
+          ],
+          "correct_answer": "o1=i1 | o2=i2",
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "ENZYME",
+      "topic": "Sinh học",
+      "difficulty": 2,
+      "passage": "Chất phản ứng mà enzyme tác động đến được gọi là cơ chất của enzyme. Enzyme liên kết với cơ chất (hoặc các cơ chất khi có hai hay nhiều chất phản ứng) tạo nên một phức hệ enzyme - cơ chất. Trong khi enzyme và cơ chất kết hợp, hoạt động xúc tác của enzyme biến cơ chất thành sản phẩm (hoặc các sản phẩm) của phản ứng. Một ví dụ về quá trình này có thể tóm tắt như sau:<br>[ Ảnh bài đọc 6 - Hình 1: Cơ chế tác động của enzyme ]<br>Phản ứng được enzyme xúc tác có tính đặc hiệu cao, mỗi enzyme có thể nhận biết cơ chất đặc hiệu của nó thậm chí trong số các chất là đồng phân của nhau. Ví dụ, enzyme saccharase sẽ chỉ tác động trên saccharose và sẽ không liên kết với các đường đôi khác như maltose. Tính đặc hiệu của một enzyme bắt nguồn từ cấu hình của nó mà cấu hình là hệ quả của trình tự sắp xếp các amino acid trong protein enzyme.<br>Chỉ một vùng hạn chế của phân tử enzyme liên kết được với cơ chất. Vùng này được gọi là trung tâm hoạt động (vùng hoạt động), điển hình là cái túi hay hố lõm trên bề mặt của protein trong đó xảy ra sự xúc tác của enzyme. Thông thường, trung tâm hoạt động được hình thành nhờ một số amino acid của enzyme, phần còn lại của phân tử protein quy định khung để xác định cấu hình của vị trí hoạt động. Tính đặc hiệu của một enzyme được cho là do sự phù hợp giữa hình dạng của vị trí hoạt động với hình dạng của cơ chất. Tuy nhiên, vị trí hoạt động không phải là một chỗ chứa cứng nhắc đối với cơ chất. Khi cơ chất xâm nhập vào vị trí hoạt động, các tương tác giữa các nhóm hóa học của nó với các nhóm R (chuỗi bên) của amino acid tạo ra vị trí hoạt động của enzyme làm cho enzyme biến đổi hình dạng một cách tinh tế đến nỗi vị trí hoạt động khớp khít đều hơn bao quanh cơ chất. Sự phù hợp cảm ứng này giống như hai bàn tay khớp với nhau khi bắt tay. Sự phù hợp cảm ứng đưa các nhóm hóa học của vị trí hoạt động vào vị trí làm tăng cường khả năng xúc tác phản ứng hóa học.",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "options_layout": "grid_2",
+          "question": "Cơ chất liên kết với enzyme thông qua vùng cấu trúc không gian được gọi là.",
+          "options": [
+            { "key": "A", "text": "Trung tâm điều hành." },
+            { "key": "B", "text": "Trung tâm xúc tác." },
+            { "key": "C", "text": "Trung tâm vận chuyển." },
+            { "key": "D", "text": "Trung tâm hoạt động." }
+          ],
+          "correct_answer": "D",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "fill_blank",
+          "question": "Điền từ/cụm từ thích hợp vào chỗ trống.<br>Cơ chất của enzyme saccharase được mô tả trong quá trình 1 là [o1].",
+          "correct_answer": "o1=saccharose",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "drag_drop",
+          "question": "Kéo thả ô vào vị trí thích hợp:",
+          "items": [
+            { "id": "i1", "text": "hình thành phức hợp enzyme - cơ chất" },
+            { "id": "i2", "text": "enzyme xúc tác cho phản ứng" },
+            { "id": "i3", "text": "tạo sản phẩm và giải phóng enzyme tự do" }
+          ],
+          "body": [
+            { "type": "text", "content": "Cơ chế xúc tác các phản ứng nhờ enzyme như sau:<br>" },
+            { "type": "blank", "id": "o1" },
+            { "type": "text", "content": " $\\rightarrow$ " },
+            { "type": "blank", "id": "o2" },
+            { "type": "text", "content": " $\\rightarrow$ " },
+            { "type": "blank", "id": "o3" }
+          ],
+          "correct_answer": "o1=i1 | o2=i2 | o3=i3",
+          "difficulty": 1,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "single_choice",
+          "question": "Ví dụ nào sau đây nói lên tính đặc hiệu của enzyme?",
+          "options": [
+            { "key": "A", "text": "Trong một phút, một phân tử amylase thủy phân được 1 triệu phân tử amylopectin." },
+            { "key": "B", "text": "Amylase chỉ thủy phân được tinh bột, không thủy phân được cellulose." },
+            { "key": "C", "text": "Amylase bị bất hoạt ở nhiệt độ trên $60^\\circ\\text{C}$ hoặc dưới $0^\\circ\\text{C}$." },
+            { "key": "D", "text": "Amylase có hoạt tính xúc tác mạnh ở môi trường có pH từ 7 đến 8." }
+          ],
+          "correct_answer": "B",
+          "difficulty": 2,
+          "topic": "Sinh học",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "true_false",
+          "question": "Các phát biểu sau đây đúng hay sai?",
+          "statements": [
+            { "id": "a", "text": "Sau phản ứng, sản phẩm được giải phóng, enzyme xúc tác bị phân hủy, các phản ứng mới được tiếp tục với các enzyme mới." },
+            { "id": "b", "text": "Enzyme có bản chất là protein nên có thể bị biến tính dưới tác động nhiệt độ cao." },
+            { "id": "c", "text": "Enzyme là thành phần không thể thiếu trong sản phẩm của các phản ứng sinh hóa mà nó xúc tác." },
+            { "id": "d", "text": "Cơ chất là phức hợp được tạo ra khi enzyme liên kết với chất phản ứng." }
+          ],
+          "correct_answer": { "a": false, "b": true, "c": false, "d": false },
+          "difficulty": 2,
+          "topic": "Sinh học",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "GIÁC HƠI",
+      "topic": "Vật lí",
+      "difficulty": 2,
+      "passage": "Phương trình trạng thái của chất khí mô tả mối quan hệ giữa áp suất ($p$), thể tích ($V$) và nhiệt độ tuyệt đối ($T$) của một lượng khí nhất định. Phương trình có dạng:<br>$$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$$<br>Trong đó:<br>- $p$: áp suất của khí ($\\text{Pa}$)<br>- $V$: thể tích của khí ($\\text{m}^3$)<br>- $T$: nhiệt độ tuyệt đối ($\\text{K}$)<br>Phương trình này cho phép ta xác định sự thay đổi của một đại lượng khi hai đại lượng còn lại biến đổi, với giả thiết khối lượng khí không đổi. Giác hơi là một phương thức trị liệu có nguồn gốc từ Trung Quốc, còn có tên gọi khác là hỏa liệu pháp đồng thời là một ứng dụng thực tế của quá trình biến đổi trạng thái khí. Cơ chế của giác hơi là dùng những chiếc cốc chuyên dụng để đặt lên da người bệnh. Mục đích là tạo áp suất âm trong những chiếc cốc này và gây sung huyết mạch máu tại chỗ, giúp giảm đau, giảm viêm, giải độc hoặc phòng và điều trị một số bệnh lý.<br>Các phương pháp giác hơi hiện nay bao gồm các loại sau:<br>- Giác hơi khô: Phương pháp này thực hiện bằng cách đun nóng bên trong cốc bằng que lửa, đốt cồn, thảo mộc, giấy. Khi lửa tắt thì người giác hơi nhanh chóng úp cốc vào da người bệnh, khi không khí bên trong nguội đi sẽ tạo ra áp suất âm để kéo da vào bên trong cốc.<br>- Giác hơi khí: Đây là phương pháp giác hơi thay vì sử dụng một ngọn lửa để đốt, cốc giác được áp lên da và hút không khí trong cốc bằng một bơm chuyên dụng để tạo ra chân không.<br>- Giác hơi ướt: Giác hơi bằng cách này sẽ kết hợp chích lể da trước khi đặt cốc giác. Khi cốc giác được áp vào da và da được hút lên, một lượng nhỏ máu có thể chảy ra từ vị trí chích với tác dụng giúp loại bỏ các chất độc ra khỏi cơ thể.<br>Theo Y học hiện đại, áp suất âm bên trong cốc giác hơi có tác dụng kéo da vào vùng bên trong cốc giác, giúp các lỗ chân lông mở ra, kích thích sự lưu thông của máu trong lòng mạch, đồng thời còn tạo ra một lỗ thông để loại trừ các độc tố trong cơ thể.<br>Bên cạnh đó, môi trường chân không bên trong cốc giác còn giúp các mô giãn nở cục bộ, chính việc này tạo điều kiện cho mạch máu giãn nở và tăng lưu lượng máu đến các mô bệnh lý, tăng cung cấp oxy, tăng chuyển hóa tế bào và giúp kháng viêm, giảm đau hiệu quả.",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "fill_blank",
+          "question": "Điền từ có 3 tiếng thích hợp vào chỗ trống<br>Cơ chế của giác hơi là dùng các cốc chuyên dụng và đặt lên bề mặt da của người bệnh. Mục đích chính của việc trên là tạo ra [o1] trong những chiếc cốc này, giúp giải độc tố trong cơ thể người bệnh.",
+          "correct_answer": "o1=áp suất âm",
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "multiple_choice",
+          "question": "Chọn các đáp án đúng trong các nhận định sau<br>Khi giác hơi, các vùng da trong cốc lồi lên, các độc tố được giải phóng và giảm đau. Các giải thích nào sau đây đúng cho quá trình trên?",
+          "options": [
+            { "key": "A", "text": "Trong cốc có áp suất làm da bị kéo căng làm lỗ chân lông mở rộng kích thích lưu thông máu." },
+            { "key": "B", "text": "Khi lỗ chân lông được mở rộng, đồng thời tạo ra các lỗ thông để thoát độc tố ra ngoài." },
+            { "key": "C", "text": "Các mô không giãn nở trong cốc giác hơi." },
+            { "key": "D", "text": "Trong quá trình giác hơi, các tế bào được chuyển hóa mạnh mẽ và giảm đau hiệu quả." }
+          ],
+          "correct_answer": "A, B, D",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "true_false",
+          "question": "Phát biểu nào sau đây là đúng hay sai?<br>Trong một lần điều trị, tại thời điểm ban đầu không khí trong lọ được làm nóng đến nhiệt độ $t = 340^\\circ\\text{C}$ và nhiệt độ của không khí môi trường xung quanh là $t_0 = 27^\\circ\\text{C}$. Áp suất khí quyển là $p_0 = 10^5\\text{ Pa}$. Miệng cốc có diện tích là $30\\text{ cm}^2$. Bỏ qua sự thay đổi thể tích trong bình.",
+          "statements": [
+            { "id": "a", "text": "Quá trình trên là đẳng nhiệt" },
+            { "id": "b", "text": "Quá trình trên là đẳng tích" },
+            { "id": "c", "text": "Quá trình trên là đẳng áp" }
+          ],
+          "correct_answer": { "a": false, "b": true, "c": false },
+          "difficulty": 1,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Xác định áp suất khí trong cốc khi nhiệt độ trong cốc bằng với nhiệt độ môi trường là:",
+          "options": [
+            { "key": "A", "text": "$4,8\\cdot 10^4\\text{ Pa}$" },
+            { "key": "B", "text": "$1,04\\cdot 10^4\\text{ Pa}$" },
+            { "key": "C", "text": "$2,04\\cdot 10^4\\text{ atm}$" },
+            { "key": "D", "text": "$1,14\\cdot 10^4\\text{ atm}$" }
+          ],
+          "correct_answer": "A",
+          "difficulty": 2,
+          "topic": "Vật lí",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Thực tế, bề mặt da bị phồng lên nên thể tích trong cốc giảm đi $10\\%$. Khi đó, áp suất bên trong và ngoài chênh lệch là:",
+          "options": [
+            { "key": "A", "text": "$5,3\\cdot 10^3\\text{ Pa}$" },
+            { "key": "B", "text": "$4,8\\cdot 10^4\\text{ Pa}$" },
+            { "key": "C", "text": "$5,3\\cdot 10^4\\text{ Pa}$" },
+            { "key": "D", "text": "$5,3\\cdot 10^4\\text{ atm}$" }
+          ],
+          "correct_answer": "B",
+          "difficulty": 3,
+          "topic": "Vật lí",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "title": "PHƯƠNG PHÁP KJELDAHL",
+      "topic": "Hóa học",
+      "difficulty": 2,
+      "passage": "Trong công nghệ thực phẩm, dược phẩm; phương pháp Kjeldahl được ứng dụng rộng rãi để định lượng nguyên tố Nitrogen. Với độ chính xác, khả năng áp dụng rộng rãi và ý nghĩa thực tiễn cao, phương pháp này đã trở thành tiêu chuẩn quốc tế trong phân tích thực phẩm, thức ăn chăn nuôi,... dù ngày nay đã có nhiều kĩ thuật hiện đại mới ra đời. Phương pháp trên có thể tiến hành qua 3 giai đoạn chính như sau:<br>- Giai đoạn I: Cân chính xác $m_1$ gam mẫu cần phân tích, cho vào ống nghiệm chứa chất xúc tác và dung dịch $H_2SO_4$ 98%. Đun nóng ống nghiệm. Toàn bộ nitrogen có trong các chất hữu cơ trong mẫu như protein, nucleic acid sẽ được chuyển hóa thành ammonium sulfate ($(NH_4)_2SO_4$).<br>- Giai đoạn II: Cho hỗn hợp sau phản ứng trên tác dụng với dung dịch $NaOH$ dư, thu được chất $X$ chứa nitrogen. Do bản thân $X$ là một chất khí tuy tan tốt trong nước nhưng rất dễ bay hơi, nên ta có thể chưng cất bằng hơi nước hỗn hợp chứa chất $X$, sau đó dẫn sản phẩm đến bình chứa $V_1\\text{ ml}$ dung dịch $HCl$ để toàn bộ $X$ bị hấp thụ. Phương trình minh họa cho các phản ứng trên như sau (các hệ số đã cân bằng):<br>$$(NH_4)_2SO_4 + 2NaOH \\longrightarrow 2X + 2H_2O + 2Na_2SO_4$$<br>$$X + HCl \\longrightarrow XH^+Cl^-$$<br>- Giai đoạn III: Lượng $HCl$ dư được xác định bằng phương pháp chuẩn độ acid - base bằng dung dịch chuẩn $NaOH\\ 10^{-1}\\text{ M}$, đến khi đạt điểm tương đương, thấy tiêu tốn $V_2\\text{ ml}$ dung dịch.",
+      "questions": [
+        {
+          "question_no": 1,
+          "question_type": "single_choice",
+          "options_layout": "horizontal",
+          "question": "Chất $X$ là chất nào trong số các chất dưới đây?",
+          "options": [
+            { "key": "A", "text": "$N_2$" },
+            { "key": "B", "text": "$NH_3$" },
+            { "key": "C", "text": "$NH_4Cl$" },
+            { "key": "D", "text": "$NH_4NO_3$" }
+          ],
+          "correct_answer": "B",
+          "difficulty": 1,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 2,
+          "question_type": "single_choice",
+          "options_layout": "grid_2",
+          "question": "Công thức nào sau đây đúng khi liên hệ $m_1, V_1, V_2$ với phần trăm khối lượng nitrogen ($\\%N$) trong mẫu?",
+          "options": [
+            { "key": "A", "text": "$\\%N = \\dfrac{14\\cdot 10^{-1}\\cdot (V_1 - V_2)}{m_1}.$" },
+            { "key": "B", "text": "$\\%N = \\dfrac{14\\cdot 10^{-4}\\cdot (V_1 - V_2)}{m_1}.$" },
+            { "key": "C", "text": "$\\%N = \\dfrac{14\\cdot 10^{-3}\\cdot (V_1 - V_2)}{m_1}.$" },
+            { "key": "D", "text": "$\\%N = \\dfrac{14\\cdot 10^{-7}\\cdot (V_1 - V_2)}{m_1}.$" }
+          ],
+          "correct_answer": "B",
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 3,
+          "question_type": "true_false",
+          "question": "Chọn Đúng hoặc Sai cho những nhận định sau:",
+          "statements": [
+            { "id": "a", "text": "Ở giai đoạn II, có thể thay thế dung dịch $HCl$ bằng dung dịch $HNO_3$." },
+            { "id": "b", "text": "Đây là phương pháp lỗi thời, đem lại độ chính xác thấp và còn nhiều hạn chế." },
+            { "id": "c", "text": "Biết $AgCl$ là một muối bạc kết tủa trong nước. Ở giai đoạn III, thay vì chuẩn độ phức tạp, có thể dùng dung dịch $AgNO_3$ để $HCl$ phản ứng tạo kết tủa, dựa vào lượng kết tủa để tính được lượng $HCl$ còn dư." },
+            { "id": "d", "text": "Phương pháp chưng cất hơi nước được sử dụng ở giai đoạn II dựa trên tính tan trong nước của chất $X$." }
+          ],
+          "correct_answer": { "a": true, "b": false, "c": false, "d": false },
+          "difficulty": 2,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 4,
+          "question_type": "fill_blank",
+          "question": "Điền I, II, III vào các ô trống thích hợp:<br>- Chuẩn độ acid-base: [o1]<br>- Hấp thụ chất $X$: [o2]<br>- Phân hủy mẫu: [o3]<br>- Thêm chất chỉ thị để nhận biết điểm tương đương: [o4]<br>- Cân khối lượng mẫu: [o5]<br>- Thu được đủ số liệu để thực hiện tính toán: [o6]",
+          "correct_answer": "o1=III | o2=II | o3=I | o4=III | o5=I | o6=III",
+          "difficulty": 1,
+          "topic": "Hóa học",
+          "explanation": ""
+        },
+        {
+          "question_no": 5,
+          "question_type": "fill_blank",
+          "question": "Điền một giá trị thích hợp vào ô trống sau (làm tròn đến 2 chữ số thập phân).<br>Phương pháp Kjeldahl là một phương pháp được dùng phổ biến để định lượng nồng độ đạm trong các thực phẩm chức năng, sữa,... Tuy nhiên, không phải nguồn đạm nào từ chất hữu cơ con người cũng có thể hấp thụ được, trong khi phương pháp này định lượng đạm từ tất cả chất hữu cơ. Lợi dụng điểm yếu này, năm 2008, một số công ty đã trộn lẫn melamine vào sữa để gian lận độ đạm có trong sữa. Đây là chất phụ gia sử dụng trong sản xuất đồ nhựa và keo dán, không có giá trị dinh dưỡng, thậm chí còn gây nhiều bệnh lý nguy hiểm như sỏi thận, sỏi bàng quang,... Melamine có công thức dưới đây:<br>[ Ảnh câu số 40 ]<br>Coi nitrogen chiếm $19,81\\%$ khối lượng protein trong mẫu sữa, lượng protein bị gian lận khi định lượng mẫu sữa bị lẫn $2\\text{ g}$ melamine bằng phương pháp Kjeldahl là [o1] $\\text{g}$.",
+          "correct_answer": "o1=6,73",
+          "accepted_answers": ["6.73"],
+          "difficulty": 3,
+          "topic": "Hóa học",
+          "explanation": ""
+        }
+      ]
+    }
+  ]
+}

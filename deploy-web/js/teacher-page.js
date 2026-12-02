@@ -559,64 +559,34 @@
 
     // KHO TÀI LIỆU (DRIVE LINKS) MANAGEMENT (FULLY DYNAMIC)
     var currentMaterialsList = [];
+    var hasInitializedMaterials = false;
 
     function initializeMaterialsList() {
+      hasInitializedMaterials = true;
       var savedLinks = null;
       try {
-        savedLinks = JSON.parse(localStorage.getItem("tmaTsaDriveLinks") || "{}");
+        savedLinks = JSON.parse(localStorage.getItem("tmaTsaDriveLinks") || "[]");
       } catch(e) {}
-      
-      var defaultMaterials = [
-        { title: "Đề TSA số 01", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề TSA số 02", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề TSA số 03", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề TSA số 04", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề TSA số 05", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề TSA số 06", category: "ĐGTD", subject: "TOÁN" },
-        { title: "Đề HSA số 01", category: "ĐGNL", subject: "TOÁN" },
-        { title: "Đề HSA số 02", category: "ĐGNL", subject: "TOÁN" },
-        { title: "Đề HSA số 03", category: "ĐGNL", subject: "TOÁN" },
-        { title: "Đề HSA số 04", category: "ĐGNL", subject: "TOÁN" },
-        { title: "Đề THPTQG số 01", category: "LỚP 12", subject: "TOÁN" },
-        { title: "Đề THPTQG số 02", category: "LỚP 12", subject: "TOÁN" },
-        { title: "Đề THPTQG số 03", category: "LỚP 12", subject: "TOÁN" },
-        { title: "Đề THPTQG số 04", category: "LỚP 12", subject: "TOÁN" }
-      ];
 
-      if (savedLinks && typeof savedLinks === "object" && !Array.isArray(savedLinks)) {
-        currentMaterialsList = defaultMaterials.map(function(m, idx) {
-          return {
-            id: "doc_" + Date.now() + "_" + idx,
-            title: m.title,
-            category: m.category,
-            subject: m.subject,
-            url: savedLinks[idx] || ""
-          };
-        });
-      } else if (Array.isArray(savedLinks)) {
+      if (Array.isArray(savedLinks)) {
         currentMaterialsList = savedLinks.map(function(m) {
-          var cat = m.category;
+          var cat = m && m.category;
           if (cat === "TSA") cat = "ĐGTD";
           else if (cat === "HSA") cat = "ĐGNL";
           else if (cat === "THPT") cat = "LỚP 12";
           return {
-            id: m.id || "doc_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-            title: m.title || "",
+            id: (m && m.id) || ("doc_" + Date.now() + "_" + Math.floor(Math.random() * 1000)),
+            title: (m && m.title) || "",
             category: cat || "ĐGTD",
-            subject: m.subject || "TOÁN",
-            url: m.url || ""
+            subject: (m && m.subject) || "TOÁN",
+            url: (m && m.url) || "",
+            note: (m && m.note) || "",
+            views: m && m.views != null ? m.views : 0,
+            date: (m && m.date) || new Date().toLocaleDateString("vi-VN")
           };
         });
       } else {
-        currentMaterialsList = defaultMaterials.map(function(m, idx) {
-          return {
-            id: "doc_" + Date.now() + "_" + idx,
-            title: m.title,
-            category: m.category,
-            subject: m.subject,
-            url: ""
-          };
-        });
+        currentMaterialsList = [];
       }
     }
 
@@ -711,7 +681,7 @@
       var container = document.getElementById("teacher-materials-inputs");
       if (!container) return;
       
-      if (currentMaterialsList.length === 0) {
+      if (!hasInitializedMaterials) {
         initializeMaterialsList();
       }
 
@@ -983,8 +953,9 @@
         return;
       }
       currentMaterialsList = [];
+      hasInitializedMaterials = true;
       renderManageDocuments();
-      localStorage.removeItem("tmaTsaDriveLinks");
+      localStorage.setItem("tmaTsaDriveLinks", "[]");
       autoSaveDocuments();
     }
 
@@ -5688,7 +5659,8 @@
             
             for (var url of possibleUrls) {
               try {
-                var response = await fetch(url, { cache: "default" });
+                var sep = url.indexOf("?") === -1 ? "?" : "&";
+                var response = await fetch(url + sep + "t=" + Date.now(), { cache: "no-store" });
                 if (response.ok) {
                   var data = await response.json();
                   if (data && data.exam_code) {
@@ -9214,7 +9186,7 @@ YÊU CẦU QUAN TRỌNG:
         // Sync teacher caches from Cloudflare R2.
         if (window.TMA_STORAGE_CONFIG) {
           var r2ExamsUrl = window.TMA_STORAGE_CONFIG.examsBaseUrl;
-          fetch(`${r2ExamsUrl}index.json`, { cache: "default" })
+          fetch(`${r2ExamsUrl}index.json?t=${Date.now()}`, { cache: "no-store" })
             .then(res => {
               if (res.ok) return res.json();
             })
@@ -9245,17 +9217,15 @@ YÊU CẦU QUAN TRỌNG:
             })
             .catch(err => console.warn("Cannot sync index from R2 on start:", err));
 
-          fetch(`${r2ExamsUrl}drive_links.json`, { cache: "default" })
+          fetch(`${r2ExamsUrl}drive_links.json?t=${Date.now()}`, { cache: "no-store" })
             .then(res => {
               if (res.ok) return res.json();
             })
             .then(data => {
-              if (data && typeof data === "object") {
+              if (Array.isArray(data)) {
                 localStorage.setItem('tmaTsaDriveLinks', JSON.stringify(data));
-                var activePanel = document.querySelector("#dashboard-container .tab-panel.active");
-                if (activePanel && activePanel.id === "tab-manage-documents") {
-                  renderManageDocuments();
-                }
+                initializeMaterialsList();
+                renderManageDocuments();
               }
             })
             .catch(err => console.warn("Cannot sync documents index from R2 on start:", err));

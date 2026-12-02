@@ -65,6 +65,11 @@
     str = str.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     str = str.replace(/\+\+(.*?)\+\+/g, '<strong>$1</strong>');
 
+    // Unify pure numeric cells in HTML data tables to MathJax style (matching inline numbers like $1,5$)
+    str = str.replace(/<td>\s*(-?\d+(?:[.,]\d+)?)\s*<\/td>/gi, function (_m, num) {
+      return "<td>$" + num + "$</td>";
+    });
+
     // Clean up double escaped backslashes
     str = str.replace(/\\\\/g, '\\');
     
@@ -528,8 +533,91 @@
       bodyEl.appendChild(instDiv);
     }
 
-    if (question && question.image_url) {
+    if (question && question.image_url && !hasInlineImageUrl(rawText, question.image_url)) {
       bodyEl.appendChild(createImage(question.image_url, "Ảnh câu hỏi " + (question.question_no || ""), question.image_width));
+    }
+  }
+
+  function hasInlineImageUrl(rawText, imageUrl) {
+    if (!rawText || !imageUrl) return false;
+    var target = String(imageUrl).trim();
+    if (!target) return false;
+    if (rawText.indexOf(target) !== -1) return true;
+    var tail = target.split("/").pop().split("?")[0];
+    return !!(tail && rawText.indexOf(tail) !== -1 && (/\[IMG:/i.test(rawText) || /<img/i.test(rawText)));
+  }
+
+  function isSolutionHighlighted(options) {
+    return !!(options && (options.showSolution === true || options.showAnswers === true || options.isTeacherPreview === true));
+  }
+
+  function parseCorrectAnswerValue(question) {
+    var corr = question ? question.correct_answer : undefined;
+    if (typeof corr === "string") {
+      var trimmed = corr.trim();
+      if ((trimmed.startsWith("{") && trimmed.endsWith("}")) ||
+          (trimmed.startsWith("[") && trimmed.endsWith("]")) ||
+          (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+        try { return JSON.parse(trimmed); } catch (e) {}
+      }
+    }
+    return corr;
+  }
+
+  function normalizeAnswerKeySet(rawCorr) {
+    var list = Array.isArray(rawCorr)
+      ? rawCorr
+      : String(rawCorr == null ? "" : rawCorr).split(/[\s,|;]+/);
+    var set = new Set();
+    list.forEach(function (item) {
+      var k = String(item == null ? "" : item).trim().toUpperCase();
+      if (k) set.add(k);
+    });
+    return set;
+  }
+
+  function parseKeyedAnswerMap(rawCorr) {
+    if (!rawCorr) return {};
+    if (typeof rawCorr === "object" && !Array.isArray(rawCorr)) return rawCorr;
+    var out = {};
+    var str = String(rawCorr).trim();
+    if (!str) return out;
+    if (str.indexOf("=") !== -1) {
+      str.split("|").forEach(function (pair) {
+        var idx = pair.indexOf("=");
+        if (idx !== -1) {
+          var k = pair.slice(0, idx).trim();
+          var v = pair.slice(idx + 1).trim();
+          if (k) out[k] = v;
+        }
+      });
+    } else {
+      out.o1 = str;
+      out.blank = str;
+    }
+    return out;
+  }
+
+  function parseStatementExpectedBool(val) {
+    if (val === true || val === 1) return true;
+    if (val === false || val === 0) return false;
+    if (typeof val === "string") {
+      var low = val.trim().toLowerCase();
+      if (low === "true" || low === "t" || low === "đ" || low === "d" || low === "đúng" || low === "1") return true;
+      if (low === "false" || low === "f" || low === "s" || low === "sai" || low === "0") return false;
+    }
+    return null;
+  }
+
+  function applyChoiceLayoutClasses(wrap, question, optsCount) {
+    var layout = (question && question.options_layout) || "vertical";
+    if (layout === "horizontal") {
+      wrap.classList.add("is-layout-horizontal");
+      wrap.style.setProperty("--tma-choice-cols", String(Math.max(1, optsCount || 4)));
+    } else if (layout === "grid_2") {
+      wrap.classList.add("is-layout-grid-2");
+    } else {
+      wrap.classList.add("is-layout-vertical");
     }
   }
 
@@ -537,34 +625,49 @@
     if (typeof onAnswerChange === "function") onAnswerChange(value);
   }
 
-  function renderSingleChoice(question, savedAnswer, onAnswerChange, container) {
+  function renderSingleChoice(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
     var wrap = document.createElement("div");
     wrap.className = "choices-container is-single-choice";
     if (question.question_type === "single_choice_2") {
       wrap.classList.add("is-single-choice-2");
     }
-    
+
+    var optsList = ensureArray(question.options);
     var isImageOptions = question.options_are_images === true;
     if (isImageOptions) {
       wrap.classList.add("has-image-options");
       wrap.style.cssText = "display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; width: 100%; margin-top: 10px;";
+    } else {
+      applyChoiceLayoutClasses(wrap, question, optsList.length);
     }
 
-    ensureArray(question.options).forEach(function (opt) {
+    var showSol = isSolutionHighlighted(options);
+    var correctKey = showSol ? String(parseCorrectAnswerValue(question) || "").trim().toUpperCase() : "";
+    var savedKey = savedAnswer == null ? "" : String(savedAnswer).trim().toUpperCase();
+
+    optsList.forEach(function (opt) {
       var key = opt.key || "";
+      var keyUpper = String(key).trim().toUpperCase();
       var label = document.createElement("label");
       label.className = "choice-item";
       if (isImageOptions) {
         label.style.cssText = "display: flex; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;";
       }
-      if (String(savedAnswer || "") === String(key)) label.classList.add("is-selected");
+      if (savedKey && savedKey === keyUpper) label.classList.add("is-selected");
+      if (showSol && correctKey) {
+        if (keyUpper === correctKey) {
+          label.classList.add("is-solution-correct");
+        } else if (savedKey && savedKey === keyUpper) {
+          label.classList.add("is-solution-wrong");
+        }
+      }
 
       var input = document.createElement("input");
       input.type = "radio";
       input.name = "single_" + getQuestionId(question);
       input.value = key;
-      input.checked = String(savedAnswer || "") === String(key);
+      input.checked = savedKey !== "" && savedKey === keyUpper;
       input.className = "choice-input";
 
       var text = document.createElement("span");
@@ -595,32 +698,46 @@
     container.appendChild(wrap);
   }
 
-  function renderMultipleChoice(question, savedAnswer, onAnswerChange, container) {
+  function renderMultipleChoice(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
-    var current = new Set(Array.isArray(savedAnswer) ? savedAnswer.map(String) : []);
+    var current = new Set(Array.isArray(savedAnswer) ? savedAnswer.map(function (v) { return String(v).trim().toUpperCase(); }) : []);
     var wrap = document.createElement("div");
     wrap.className = "choices-container is-multiple-choice";
-    
+
+    var optsList = ensureArray(question.options);
     var isImageOptions = question.options_are_images === true;
     if (isImageOptions) {
       wrap.classList.add("has-image-options");
       wrap.style.cssText = "display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; width: 100%; margin-top: 10px;";
+    } else {
+      applyChoiceLayoutClasses(wrap, question, optsList.length);
     }
 
-    ensureArray(question.options).forEach(function (opt) {
+    var showSol = isSolutionHighlighted(options);
+    var correctSet = showSol ? normalizeAnswerKeySet(parseCorrectAnswerValue(question)) : new Set();
+
+    optsList.forEach(function (opt) {
       var key = opt.key || "";
+      var keyUpper = String(key).trim().toUpperCase();
       var label = document.createElement("label");
       label.className = "choice-item";
       if (isImageOptions) {
         label.style.cssText = "display: flex; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;";
       }
-      if (current.has(String(key))) label.classList.add("is-selected");
+      if (current.has(keyUpper)) label.classList.add("is-selected");
+      if (showSol && correctSet.size > 0) {
+        if (correctSet.has(keyUpper)) {
+          label.classList.add("is-solution-correct");
+        } else if (current.has(keyUpper)) {
+          label.classList.add("is-solution-wrong");
+        }
+      }
 
       var input = document.createElement("input");
       input.type = "checkbox";
       input.name = "multiple_" + getQuestionId(question) + "_" + key;
       input.value = key;
-      input.checked = current.has(String(key));
+      input.checked = current.has(keyUpper);
       input.className = "choice-input";
 
       var text = document.createElement("span");
@@ -640,10 +757,10 @@
 
       input.addEventListener("change", function () {
         if (input.checked) {
-          current.add(String(key));
+          current.add(keyUpper);
           label.classList.add("is-selected");
         } else {
-          current.delete(String(key));
+          current.delete(keyUpper);
           label.classList.remove("is-selected");
         }
         notify(onAnswerChange, Array.from(current));
@@ -656,11 +773,15 @@
     container.appendChild(wrap);
   }
 
-  function renderTrueFalse(question, savedAnswer, onAnswerChange, container) {
+  function renderTrueFalse(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
     var current = savedAnswer && typeof savedAnswer === "object" && !Array.isArray(savedAnswer)
       ? Object.assign({}, savedAnswer)
       : {};
+
+    var showSol = isSolutionHighlighted(options);
+    var parsedCorr = showSol ? parseCorrectAnswerValue(question) : null;
+    var corrObj = (parsedCorr && typeof parsedCorr === "object" && !Array.isArray(parsedCorr)) ? parsedCorr : null;
 
     var shell = document.createElement("div");
     shell.className = "true-false-answer-shell";
@@ -720,6 +841,20 @@
       falseBtn.setAttribute("aria-pressed", current[id] === false ? "true" : "false");
       if (current[id] === false) falseBtn.classList.add("is-active");
 
+      if (showSol && corrObj) {
+        var rawExpected = corrObj.hasOwnProperty(id)
+          ? corrObj[id]
+          : (corrObj.hasOwnProperty(String(id).toLowerCase()) ? corrObj[String(id).toLowerCase()] : corrObj[String(id).toUpperCase()]);
+        var expectedBool = parseStatementExpectedBool(rawExpected);
+        if (expectedBool === true) {
+          trueBtn.classList.add("is-solution-correct");
+          if (current[id] === false) falseBtn.classList.add("is-solution-wrong");
+        } else if (expectedBool === false) {
+          falseBtn.classList.add("is-solution-correct");
+          if (current[id] === true) trueBtn.classList.add("is-solution-wrong");
+        }
+      }
+
       trueBtn.addEventListener("click", function () {
         if (current[id] === true) {
           delete current[id];
@@ -762,7 +897,15 @@
     container.appendChild(shell);
   }
 
-  function renderFillBlank(question, savedAnswer, onAnswerChange, container) {
+  function appendSolutionInlineBadge(parentEl, textVal) {
+    if (!parentEl || !textVal) return;
+    var badge = document.createElement("span");
+    badge.className = "solution-inline-correct";
+    badge.innerHTML = sanitizeHTML(String(textVal));
+    parentEl.appendChild(badge);
+  }
+
+  function renderFillBlank(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
     var wrap = document.createElement("div");
     wrap.className = "short-answer";
@@ -775,10 +918,30 @@
     input.addEventListener("input", function () { notify(onAnswerChange, input.value); });
 
     wrap.appendChild(input);
+
+    if (isSolutionHighlighted(options)) {
+      var corrVal = parseCorrectAnswerValue(question);
+      var expectedText = (corrVal && typeof corrVal === "object")
+        ? Object.keys(corrVal).map(function (k) { return corrVal[k]; }).filter(Boolean).join(" | ")
+        : (corrVal == null ? "" : String(corrVal));
+      if (expectedText.trim()) {
+        var userTrim = String(input.value || "").trim().toLowerCase();
+        var expTrim = expectedText.trim().toLowerCase();
+        if (userTrim && userTrim === expTrim) {
+          input.classList.add("is-solution-correct");
+        } else {
+          if (userTrim) input.classList.add("is-solution-wrong");
+          else input.classList.add("is-solution-correct");
+          if (!userTrim) input.value = expectedText;
+          else appendSolutionInlineBadge(wrap, "Đáp án đúng: " + expectedText);
+        }
+      }
+    }
+
     container.appendChild(wrap);
   }
 
-  function renderNumericAnswer(question, savedAnswer, onAnswerChange, container) {
+  function renderNumericAnswer(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
     var wrap = document.createElement("div");
     wrap.className = "short-answer";
@@ -793,14 +956,49 @@
     });
 
     wrap.appendChild(input);
+
+    if (isSolutionHighlighted(options)) {
+      var corrVal = parseCorrectAnswerValue(question);
+      var expectedText = corrVal == null ? "" : String(corrVal).trim();
+      if (expectedText) {
+        var userStr = String(input.value || "").trim();
+        var uNum = Number(userStr.replace(",", "."));
+        var eNum = Number(expectedText.replace(",", "."));
+        var tol = Number(question && question.tolerance) || 0;
+        var isMatch = userStr !== "" && (userStr === expectedText || (!isNaN(uNum) && !isNaN(eNum) && Math.abs(uNum - eNum) <= tol));
+        if (isMatch) {
+          input.classList.add("is-solution-correct");
+        } else if (userStr === "") {
+          input.value = expectedText;
+          input.classList.add("is-solution-correct");
+        } else {
+          input.classList.add("is-solution-wrong");
+          appendSolutionInlineBadge(wrap, "Đáp án đúng: " + expectedText);
+        }
+      }
+    }
+
     container.appendChild(wrap);
   }
 
-  function renderDragDrop(question, savedAnswer, onAnswerChange, container) {
+  function resolveDragCorrectItemId(question, rawExpectedVal) {
+    if (!rawExpectedVal) return "";
+    var items = ensureArray(question && question.items);
+    var found = items.find(function (it) {
+      return it.id === rawExpectedVal ||
+             it.text === rawExpectedVal ||
+             (typeof rawExpectedVal === "string" && it.id.replace("item", "i") === rawExpectedVal.toLowerCase());
+    });
+    return found ? found.id : String(rawExpectedVal);
+  }
+
+  function renderDragDrop(question, savedAnswer, onAnswerChange, container, options) {
     if (!container) return;
     var current = savedAnswer && typeof savedAnswer === "object" && !Array.isArray(savedAnswer)
       ? Object.assign({}, savedAnswer)
       : {};
+    var showSol = isSolutionHighlighted(options);
+    var solCorrMap = showSol ? parseKeyedAnswerMap(parseCorrectAnswerValue(question)) : {};
 
     function openMatchingSelectionModal(blankId, rowNum) {
       var overlay = document.createElement("div");
@@ -894,7 +1092,7 @@
           }
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
-          renderDragDrop(question, current, onAnswerChange, container);
+          renderDragDrop(question, current, onAnswerChange, container, options);
           typesetMath([container]);
           document.body.removeChild(overlay);
         };
@@ -930,12 +1128,32 @@
 
           input.style.width = "120px";
 
+          if (showSol && solCorrMap[part.id] !== undefined) {
+            var expText = String(solCorrMap[part.id] || "").trim();
+            var curText = String(input.value || "").trim();
+            if (!curText && expText) {
+              input.value = expText;
+              input.classList.add("is-solution-correct");
+            } else if (curText.toLowerCase() === expText.toLowerCase()) {
+              input.classList.add("is-solution-correct");
+            } else {
+              input.classList.add("is-solution-wrong");
+            }
+          }
+
           input.addEventListener("input", function () {
             current[part.id] = input.value;
             notify(onAnswerChange, Object.assign({}, current));
           });
 
           textBlock.appendChild(input);
+          if (showSol && solCorrMap[part.id] !== undefined) {
+            var expVal = String(solCorrMap[part.id] || "").trim();
+            var userVal = String(current[part.id] || "").trim();
+            if (userVal && expVal && userVal.toLowerCase() !== expVal.toLowerCase()) {
+              appendSolutionInlineBadge(textBlock, expVal);
+            }
+          }
           return;
         }
 
@@ -1012,16 +1230,32 @@
       if (current[blankId]) usedItemIds.add(current[blankId]);
     });
 
+    function formatDragChipText(rawText) {
+      var text = rawText == null ? "" : String(rawText);
+      var trimmed = text.trim();
+      if (/^[+-]?\d+\/\d+$/.test(trimmed)) {
+        var sign = "";
+        var body = trimmed;
+        if (body.charAt(0) === "-" || body.charAt(0) === "+") {
+          sign = body.charAt(0);
+          body = body.slice(1);
+        }
+        var parts = body.split("/");
+        return "\\(" + sign + "\\dfrac{" + parts[0].trim() + "}{" + parts[1].trim() + "}\\)";
+      }
+      if (/^[+-]?\d+(?:[.,]\d+)?%?$/.test(trimmed)) {
+        return "\\(" + trimmed.replace(/,/g, "{,}").replace(/%$/, "\\%") + "\\)";
+      }
+      return text;
+    }
+
     var selectedChipId = null;
 
     ensureArray(question.items).forEach(function (item, idx) {
       var chip = document.createElement("div");
       chip.className = "drag-chip";
       
-      var displayText = item.text || "";
-      if (typeof displayText === "string" && /^\d+\/\d+$/.test(displayText.trim())) {
-        displayText = "\\(\\dfrac{" + displayText.split("/")[0].trim() + "}{" + displayText.split("/")[1].trim() + "}\\)";
-      }
+      var displayText = formatDragChipText(item.text);
 
       if (isMatchingLayout) {
         chip.style.cssText = "background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: all 0.2s ease; margin: 0; min-height: 48px; box-sizing: border-box;";
@@ -1123,7 +1357,7 @@
         current[blankId] = itemId;
         notify(onAnswerChange, Object.assign({}, current));
         container.innerHTML = "";
-        renderDragDrop(question, current, onAnswerChange, container);
+        renderDragDrop(question, current, onAnswerChange, container, options);
         typesetMath([container]);
       });
 
@@ -1132,7 +1366,7 @@
           delete current[blankId];
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
-          renderDragDrop(question, current, onAnswerChange, container);
+          renderDragDrop(question, current, onAnswerChange, container, options);
           typesetMath([container]);
         } else if (selectedChipId) {
           var itemId = selectedChipId;
@@ -1147,7 +1381,7 @@
           current[blankId] = itemId;
           notify(onAnswerChange, Object.assign({}, current));
           container.innerHTML = "";
-          renderDragDrop(question, current, onAnswerChange, container);
+          renderDragDrop(question, current, onAnswerChange, container, options);
           typesetMath([container]);
         }
       });
@@ -1243,14 +1477,23 @@
             zone.appendChild(emptyCircle);
 
              var placedItemId = current[blankId];
-            if (placedItemId) {
+             var expectedItemId = showSol && solCorrMap[blankId] ? resolveDragCorrectItemId(question, solCorrMap[blankId]) : "";
+             var displayItemId = placedItemId || (showSol ? expectedItemId : "");
+            if (displayItemId) {
               zone.classList.add("has-item");
               zone.style.borderStyle = "solid";
-              zone.style.borderColor = "#cbd5e1";
+              if (showSol && expectedItemId) {
+                var isMatchedRight = displayItemId === expectedItemId;
+                zone.classList.add(isMatchedRight ? "is-solution-correct" : "is-solution-wrong");
+                zone.style.borderColor = isMatchedRight ? "#16a34a" : "#dc2626";
+                zone.style.background = isMatchedRight ? "#f0fdf4" : "#fef2f2";
+              } else {
+                zone.style.borderColor = "#cbd5e1";
+              }
               emptyCircle.style.display = "none";
 
               var matchedItem = ensureArray(question.items).find(function (item) {
-                return item.id === placedItemId;
+                return item.id === displayItemId;
               });
               if (matchedItem) {
                 var matchedIdx = ensureArray(question.items).findIndex(function(it) {
@@ -1260,18 +1503,15 @@
                   var letterLabel = String.fromCharCode(65 + matchedIdx);
                   var letterCircle = document.createElement("span");
                   letterCircle.className = "tma-matching-num";
-                  letterCircle.style.cssText = "position: absolute; left: -15px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: #c2272d; color: #fff; border-radius: 50%; font-size: 13.5px; font-weight: 800; flex-shrink: 0; z-index: 5; box-shadow: 0 1px 3px rgba(0,0,0,0.1);";
+                  var circleColor = (showSol && expectedItemId) ? (displayItemId === expectedItemId ? "#16a34a" : "#dc2626") : "#c2272d";
+                  letterCircle.style.cssText = "position: absolute; left: -15px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: " + circleColor + "; color: #fff; border-radius: 50%; font-size: 13.5px; font-weight: 800; flex-shrink: 0; z-index: 5; box-shadow: 0 1px 3px rgba(0,0,0,0.1);";
                   letterCircle.textContent = letterLabel;
                   zone.appendChild(letterCircle);
                 }
                 
                 var textSpan = document.createElement("span");
                 textSpan.style.cssText = "font-size: 14px; color: #334155; font-weight: 600; line-height: 1.4; text-align: left; white-space: normal; word-break: break-word; flex-grow: 1;";
-                var displayText = matchedItem.text || "";
-                if (typeof displayText === "string" && /^\d+\/\d+$/.test(displayText.trim())) {
-                  displayText = "\\(\\dfrac{" + displayText.split("/")[0].trim() + "}{" + displayText.split("/")[1].trim() + "\\)";
-                }
-                textSpan.innerHTML = sanitizeHTML(displayText);
+                textSpan.innerHTML = sanitizeHTML(formatDragChipText(matchedItem.text));
                 zone.appendChild(textSpan);
               }
             } else {
@@ -1286,6 +1526,10 @@
               openMatchingSelectionModal(blankId, rowNum);
             };
             row.appendChild(zone);
+            if (showSol && expectedItemId && placedItemId && placedItemId !== expectedItemId) {
+              var expMatchingItem = ensureArray(question.items).find(function (it) { return it.id === expectedItemId; });
+              appendSolutionInlineBadge(row, "Đúng: " + (expMatchingItem ? expMatchingItem.text : expectedItemId));
+            }
             rowsContainer.appendChild(row);
           })(matchingRowIndex, part.id, currentTextPart);
           currentTextPart = "";
@@ -1313,21 +1557,30 @@
         zone.dataset.blankId = part.id;
 
         var placedItemId = current[part.id];
-        if (placedItemId) {
+        var expectedItemId = showSol && solCorrMap[part.id] ? resolveDragCorrectItemId(question, solCorrMap[part.id]) : "";
+        var displayItemId = placedItemId || (showSol ? expectedItemId : "");
+        if (displayItemId) {
           zone.classList.add("has-item");
+          if (showSol && expectedItemId) {
+            zone.classList.add(displayItemId === expectedItemId ? "is-solution-correct" : "is-solution-wrong");
+          }
           var matchedItem = ensureArray(question.items).find(function (item) {
-            return item.id === placedItemId;
+            return item.id === displayItemId;
           });
           if (matchedItem) {
             var placedChip = document.createElement("div");
             placedChip.className = "drag-chip";
-            placedChip.textContent = matchedItem.text;
+            placedChip.innerHTML = sanitizeHTML(formatDragChipText(matchedItem.text));
             zone.appendChild(placedChip);
           }
         }
 
         bindZoneEvents(zone, part.id, placedItemId);
         textBlock.appendChild(zone);
+        if (showSol && expectedItemId && placedItemId && placedItemId !== expectedItemId) {
+          var expItem = ensureArray(question.items).find(function (it) { return it.id === expectedItemId; });
+          appendSolutionInlineBadge(textBlock, "Đúng: " + (expItem ? expItem.text : expectedItemId));
+        }
         return;
       }
 
@@ -1450,6 +1703,8 @@
             : (savedAnswer || "");
         }
 
+        var showInlineSol = isSolutionHighlighted(options);
+        var inlineCorrMap = showInlineSol ? parseKeyedAnswerMap(parseCorrectAnswerValue(question)) : {};
         var lastIdx = 0;
         var regex = /\[(o\d+|blank)\]/g;
         var match;
@@ -1470,6 +1725,20 @@
             input.placeholder = "";
             input.style.width = "120px";
 
+            var expInline = inlineCorrMap[bId] !== undefined ? inlineCorrMap[bId] : (inlineCorrMap.o1 !== undefined ? inlineCorrMap.o1 : inlineCorrMap.blank);
+            var expInlineStr = expInline == null ? "" : String(expInline).trim();
+            var userInlineStr = String(input.value || "").trim();
+            if (showInlineSol && expInlineStr) {
+              if (!userInlineStr) {
+                input.value = expInlineStr;
+                input.classList.add("is-solution-correct");
+              } else if (userInlineStr.toLowerCase() === expInlineStr.toLowerCase()) {
+                input.classList.add("is-solution-correct");
+              } else {
+                input.classList.add("is-solution-wrong");
+              }
+            }
+
             input.addEventListener("input", function () {
               if (isMultiBlank) {
                 currentAnswers[bId] = input.value;
@@ -1480,6 +1749,9 @@
               }
             });
             lead.appendChild(input);
+            if (showInlineSol && expInlineStr && userInlineStr && userInlineStr.toLowerCase() !== expInlineStr.toLowerCase()) {
+              appendSolutionInlineBadge(lead, expInlineStr);
+            }
           })(blankId);
 
           lastIdx = regex.lastIndex;
@@ -1493,7 +1765,7 @@
         }
 
         bodyEl.appendChild(lead);
-        if (question.image_url) {
+        if (question.image_url && !hasInlineImageUrl(rawText, question.image_url)) {
           bodyEl.appendChild(createImage(question.image_url, "Ảnh câu hỏi " + (question.question_no || ""), question.image_width));
         }
       }
@@ -1516,7 +1788,7 @@
         clear(answerEl);
         var renderer = Object.prototype.hasOwnProperty.call(QUESTION_RENDERERS, type) ? QUESTION_RENDERERS[type] : null;
         if (typeof renderer === "function") {
-          renderer(question, savedAnswer, onAnswerChange, answerEl);
+          renderer(question, savedAnswer, onAnswerChange, answerEl, options);
         } else {
           answerEl.innerHTML = '<div class="render-error">Không hỗ trợ dạng câu hỏi: ' + escapeHTML(type) + '</div>';
         }
@@ -1524,101 +1796,32 @@
     }
 
     // Check if answer container is provided and solution should be shown (ONLY when options.showSolution is true)
-    if (answerEl && options && (options.showSolution === true || options.showAnswers === true || options.isTeacherPreview === true)) {
+    if (answerEl && isSolutionHighlighted(options)) {
       var previewControls = document.createElement("div");
       previewControls.className = "preview-answer-drawer-container";
-      previewControls.style.cssText = "margin-top: 20px; border-top: 1.5px dashed #cbd5e1; padding-top: 16px; width: 100%; font-family: inherit;";
-      
-      // Determine the answer string to display
-      var answerStr = "";
-      var corr = question.correct_answer;
-      if (typeof corr === "string" && (corr.startsWith("{") || corr.startsWith("[") || corr.startsWith('"'))) {
-        try { corr = JSON.parse(corr); } catch(e) {}
-      }
-      if (corr !== undefined && corr !== null) {
-        if (type === "single_choice" || type === "multiple_choice" || type === "single_choice_2") {
-          if (Array.isArray(corr)) {
-            answerStr = corr.join(", ");
-          } else {
-            answerStr = String(corr);
-          }
-        } else if (type === "true_false") {
-          if (typeof corr === "object") {
-            answerStr = Object.keys(corr).map(function(k) {
-              return k.toUpperCase() + ": " + (corr[k] ? "Đúng" : "Sai");
-            }).join(" | ");
-          } else {
-            answerStr = String(corr);
-          }
-        } else if (type === "drag_drop") {
-          if (typeof corr === "object") {
-            var items = question.items || [];
-            var htmlParts = Object.keys(corr).map(function(k) {
-              var valId = corr[k];
-              var foundItem = items.find(function(it) { 
-                return it.id === valId || it.text === valId ||
-                       (valId && it.id.replace("item", "i") === valId.toLowerCase());
-              });
-              var displayText = foundItem ? foundItem.text : valId;
-              if (typeof displayText === "string" && /^\d+\/\d+$/.test(displayText.trim())) {
-                displayText = "\\(\\dfrac{" + displayText.split("/")[0].trim() + "}{" + displayText.split("/")[1].trim() + "}\\)";
-              }
-              var label = k.replace(/^o(\d+)/i, "Ô $1");
-              return `<span style="font-weight: 600; color: #475569; margin-right: 4px;">${label}:</span>` +
-                     `<span class="drag-chip" style="background: #ecfdf5; border: 1.5px solid #059669; color: #065f46; cursor: default; margin: 0 8px 0 0; padding: 4px 12px; font-size: 13px; font-weight: 700; border-radius: 6px; box-shadow: none; display: inline-block; vertical-align: middle;">${displayText}</span>`;
-            });
-            answerStr = `<div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle;">${htmlParts.join("")}</div>`;
-          } else {
-            answerStr = String(corr);
-          }
-        } else if (type === "fill_blank") {
-          if (corr && typeof corr === "object") {
-            answerStr = Object.keys(corr).map(function(k) {
-              return k.replace(/^o(\d+)/i, "Ô $1") + ": " + corr[k];
-            }).join(" | ");
-          } else {
-            answerStr = String(corr);
-          }
-        } else {
-          answerStr = String(corr);
-        }
-      } else {
-        answerStr = "Chưa có đáp án cấu hình.";
-      }
-      
+      previewControls.style.cssText = "margin-top: 18px; padding-top: 10px; width: 100%; font-family: inherit;";
+
       var rawExp = (question.explanation || question.solution_details || question.solution_detail || question.solution || "").trim() || "Chưa có lời giải chi tiết.";
       var safeExplanation = sanitizeHTML(rawExp);
-      
+
       if (window.isAnswerDrawerOpen === undefined) {
-        window.isAnswerDrawerOpen = true; // Open by default so teacher sees answer and solution live while editing
+        window.isAnswerDrawerOpen = true;
       }
       var isDrawerOpen = window.isAnswerDrawerOpen;
       var displayStyle = isDrawerOpen ? "block" : "none";
-      var btnLabel = isDrawerOpen ? "Lời giải ▾" : "Lời giải ▾";
+      var btnLabel = isDrawerOpen ? "Lời giải ▴" : "Lời giải ▾";
 
       previewControls.innerHTML = `
-        <button type="button" class="btn" style="background: #a81c21; color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; margin-bottom: 8px;" onmouseover="this.style.background='#881317';" onmouseout="this.style.background='#a81c21';" onclick="window.togglePreviewAnswerDrawer(this)">
+        <button type="button" class="btn" style="background: #a81c21; color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; margin-bottom: 6px;" onmouseover="this.style.background='#881317';" onmouseout="this.style.background='#a81c21';" onclick="window.togglePreviewAnswerDrawer(this)">
           ${btnLabel}
         </button>
-        <div class="preview-answer-content" style="display: ${displayStyle}; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 4px; font-family: inherit;">
-          <div style="margin-bottom: 10px; font-size: 13.5px;">
-            <strong style="color: #0f172a; font-weight: 700;">Đáp án đúng:</strong> 
-            ${(function() {
-              if (type === "drag_drop") {
-                return answerStr;
-              } else {
-                return `<span class="badge" style="background: #ecfdf5; color: #065f46; font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 13px; border: 1px solid #a7f3d0; margin-left: 6px;">${answerStr}</span>`;
-              }
-            })()}
-          </div>
-          <div style="border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px;">
-            <div style="font-weight: 700; color: #0f172a; font-size: 13.5px; margin-bottom: 8px;">Lời giải chi tiết:</div>
-            <div class="explanation-text-body" style="font-size: 13.5px; color: #334155; line-height: 1.75; text-align: left; word-break: break-word; white-space: pre-wrap;">${safeExplanation}</div>
-          </div>
+        <div class="preview-answer-content" style="display: ${displayStyle}; background: transparent; border: none; border-radius: 0; padding: 6px 0 0; margin-top: 4px; font-family: inherit;">
+          <div class="solution-centered-title" style="text-align: center; font-weight: 800; font-size: 15px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; margin: 6px 0 14px;">Lời giải chi tiết</div>
+          <div class="explanation-text-body" style="font-size: 14.5px; color: #1e293b; line-height: 1.8; text-align: left; word-break: break-word; white-space: pre-wrap;">${safeExplanation}</div>
         </div>
       `;
       answerEl.appendChild(previewControls);
-      
+
       window.togglePreviewAnswerDrawer = function(btn) {
         var content = btn.nextElementSibling;
         if (content.style.display === "none") {
@@ -1683,7 +1886,9 @@
 
     var content = document.createElement("div");
     content.className = "stimulus-content";
-    content.innerHTML = sanitizeHTML((group && group.stimulus && group.stimulus.content) || "");
+    var rawStimulus = (group && group.stimulus && group.stimulus.content) || "";
+    rawStimulus = String(rawStimulus).replace(/(^|>|\n)\s*(\[\d+\])(?=\s|$|<)/gm, "$1<strong>$2</strong>");
+    content.innerHTML = sanitizeHTML(rawStimulus);
     box.appendChild(content);
 
     if (group && group.stimulus && group.stimulus.image_url) {
@@ -1816,6 +2021,7 @@
   }
 
   global.TMASanitizeHTML = sanitizeContentHTML;
+  global.TMAParseRichHTML = sanitizeHTML;
   global.preloadAllExamImages = preloadAllExamImages;
   global.QUESTION_RENDERERS = QUESTION_RENDERERS;
   global.renderQuestion = renderQuestion;
